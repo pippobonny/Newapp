@@ -5,6 +5,7 @@ def parse(fn,strip=True):
         line=line.rstrip('\n')
         if not line or ' ⇒ ' not in line: continue
         a,b=line.split(' ⇒ ',1)
+        a,b=a.replace('\\n','\n'),b.replace('\\n','\n')  # 2026-11-29: \n scritto nel file = a capo
         if strip: a,b=a.strip(),b.strip()
         out.append((a,b))
     return out

@@ -11,6 +11,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SeevaCalendarPlugin.class);
         // "Continua con Google" nativo (2026-11-29), vedi SeevaGoogleSignInPlugin.
         registerPlugin(SeevaGoogleSignInPlugin.class);
+        // Vibrazione leggera e impronta/volto (2026-11-29), come l'iPhone.
+        registerPlugin(SeevaHapticsPlugin.class);
+        registerPlugin(SeevaBiometricPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -860,3 +860,27 @@ Chi non è su seeva non compare nella ricerca: usa il link a tutti. ⇒ People w
 Nessuno con questo nome su seeva ⇒ Nobody with this name on seeva
 Non è ancora iscritto/a? Condividi il link a tutti: chi lo apre entra nell'evento. ⇒ Not signed up yet? Share the link to everyone: whoever opens it joins the event.
 Usa il link a tutti ⇒ Use the link to everyone
+Scegli dalla rubrica ⇒ Choose from contacts
+Dalla rubrica, già su seeva ⇒ From your contacts, already on seeva
+Dalla rubrica, non ancora su seeva ⇒ From your contacts, not on seeva yet
+1 contatto non è ancora su seeva ⇒ 1 contact isn't on seeva yet
+{n} contatti non sono ancora su seeva ⇒ {n} contacts aren't on seeva yet
+Mandagli il link: si iscrivono in un attimo. ⇒ Send them the link: signing up takes a moment.
+Invita col link ⇒ Invite with the link
+Cerca nella rubrica ⇒ Search your contacts
+Non riesco ad aprire la rubrica ⇒ I can't open your contacts
+Vuoi vedere chi di loro è già su seeva?\n\nPer controllarlo mandiamo solo un codice cifrato delle loro email: niente nomi, numeri o email in chiaro, e non salviamo nulla. ⇒ Do you want to see who's already on seeva?\n\nTo check, we only send an encrypted code of their email addresses: no names, numbers or readable emails, and we don't save anything.
+Sì, controlla ⇒ Yes, check
+No, grazie ⇒ No, thanks
+Il prossimo evento ⇒ Next event
+Niente in programma. Apri seeva per organizzare. ⇒ Nothing planned. Open seeva to organise something.
+Blocca con Face ID ⇒ Lock with Face ID
+Blocca con Touch ID ⇒ Lock with Touch ID
+Blocca con il codice del telefono ⇒ Lock with your phone passcode
+Sblocca seeva ⇒ Unlock seeva
+Attiva il blocco di seeva ⇒ Turn on the seeva lock
+Blocco disattivato ⇒ Lock turned off
+Blocco attivo: ti chiederemo di sbloccare quando riapri seeva ⇒ Lock on: we'll ask you to unlock when you reopen seeva
+No ⇒ No
+Mostra password ⇒ Show password
+Blocca con impronta o volto ⇒ Lock with fingerprint or face

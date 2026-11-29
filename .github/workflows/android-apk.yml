@@ -29,6 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Versione unica (file VERSION nella radice, usato anche da iPhone)
+      - name: Leggi la versione
+        run: echo "SEEVA_VERSION=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -106,6 +110,6 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            File da caricare su Google Play Console, n. ${{ github.run_number }} (versionCode ${{ github.run_number }}, versione 1.0.1) — commit ${{ github.sha }}
+            File da caricare su Google Play Console, n. ${{ github.run_number }} (versionCode ${{ github.run_number }}, versione ${{ env.SEEVA_VERSION }}) — commit ${{ github.sha }}
             NON si installa sul telefono: per provare l'app usa seeva-test.apk.
           files: seeva-play.aab

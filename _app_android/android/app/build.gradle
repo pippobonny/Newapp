@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Versione dell'app: un solo file, App/VERSION (vedi VERSIONE.md)
+def seevaVersion() {
+    def f = new File(rootProject.projectDir, "../../VERSION")
+    if (!f.exists()) throw new GradleException("Manca il file VERSION: " + f.canonicalPath)
+    return f.text.trim()
+}
+
 android {
     namespace = "it.seeva.app"
     buildFeatures { resValues = true }
@@ -11,9 +18,10 @@ android {
         // Ogni compilazione su GitHub ha un numero crescente (GITHUB_RUN_NUMBER):
         // così il nuovo APK si installa SOPRA il vecchio senza disinstallare.
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
-        // 2026-11-29: stessa versione dell'app iPhone (1.0.1); tra parentesi
+        // 2026-11-29: versione UNICA letta dal file VERSION nella radice del
+        // progetto (App/VERSION), la stessa che usa l'app iPhone. Tra parentesi
         // il numero della build GitHub (= versionCode), per riconoscerla.
-        versionName "1.0.1 (" + (System.getenv("GITHUB_RUN_NUMBER") ?: "0") + ")"
+        versionName seevaVersion() + " (" + (System.getenv("GITHUB_RUN_NUMBER") ?: "0") + ")"
         // "Continua con Google" nativo (2026-11-29): Client ID Web di Google,
         // dalla variabile GitHub GOOGLE_WEB_CLIENT_ID (non è un segreto).
         // Vuoto = tasto Google nascosto nell'app, come prima.
@@ -76,6 +84,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Impronta/volto per riaprire l'app (2026-11-29, SeevaBiometricPlugin)
+    implementation "androidx.biometric:biometric:1.1.0"
     // "Continua con Google" nativo (Credential Manager, 2026-11-29)
     implementation "androidx.credentials:credentials:1.5.0"
     implementation "androidx.credentials:credentials-play-services-auth:1.5.0"

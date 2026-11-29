@@ -1,8 +1,10 @@
 /* Funzioni native dell'app iPhone di seeva (2026-11-27).
    Questo file lo carica SOLO l'app (prepara-web.mjs aggiunge il tag
    <script src="ios-nativo.js"> alle pagine dentro l'app); il sito non lo usa.
-   Fuori dall'app iPhone (browser, PWA, Android) non fa niente: espone solo
-   window.SeevaIOS con tutto "non disponibile".
+   Fuori dall'app (browser, PWA) non fa niente: espone solo window.SeevaIOS
+   con tutto "non disponibile". Dal 2026-11-29 haptics e faceid girano anche
+   nell'app ANDROID (SeevaHapticsPlugin.java, SeevaBiometricPlugin.java, stessi
+   nomi di plugin e metodi); widget, contatti e share restano solo iPhone.
 
    Blocchi indipendenti (ognuno si spegne mettendo false qui sotto):
    - widget:   passa al widget "Il prossimo evento" i dati della Home;
@@ -17,8 +19,9 @@
   var ON = { widget: true, contatti: true, share: true, haptics: true, faceid: true };
 
   var C = window.Capacitor;
-  var isIOS = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform()
-    && typeof C.getPlatform === 'function' && C.getPlatform() === 'ios');
+  var isNativeApp = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform() && typeof C.getPlatform === 'function');
+  var isIOS = isNativeApp && C.getPlatform() === 'ios';
+  var isAndroid = isNativeApp && C.getPlatform() === 'android';
 
   function tr(s, vars) { return typeof window.t === 'function' ? window.t(s, vars) : s; }
 
@@ -44,7 +47,7 @@
     haptic: function () {}
   };
   window.SeevaIOS = api;
-  if (!isIOS) return;
+  if (!isIOS && !isAndroid) return;
 
   function hasAccount() {
     try { return !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount()); } catch (err) { return false; }
@@ -68,7 +71,7 @@
   }
 
   /* ---------- 4. Condivisione: foglio di iOS ---------- */
-  if (ON.share && C.Plugins && C.Plugins.Share && navigator) {
+  if (ON.share && isIOS && C.Plugins && C.Plugins.Share && navigator) {
     var webShare = navigator.share ? navigator.share.bind(navigator) : null;
     try {
       navigator.share = function (data) {
@@ -88,7 +91,7 @@
   }
 
   /* ---------- 2. Widget "Il prossimo evento" ---------- */
-  if (ON.widget) {
+  if (ON.widget && isIOS) {
     var WIDGET_KEY = 'seeva:widgetLast';
     var sendWidget = function (payload) {
       var json = JSON.stringify(payload);
@@ -133,7 +136,7 @@
   }
 
   /* ---------- 3. Rubrica ---------- */
-  if (ON.contatti) {
+  if (ON.contatti && isIOS) {
     var MATCH_OK_KEY = 'seeva:contactsMatchOk';
     var sha256Hex = function (text) {
       return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
@@ -199,7 +202,8 @@
     var sGet = function (k) { try { return sessionStorage.getItem(k); } catch (err) { return null; } };
     var sSet = function (k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (err) { /* ignora */ } };
     var bioLabel = function (type) {
-      return type === 'faceID' ? tr('Blocca con Face ID') : type === 'touchID' ? tr('Blocca con Touch ID') : tr('Blocca con il codice del telefono');
+      return type === 'faceID' ? tr('Blocca con Face ID') : type === 'touchID' ? tr('Blocca con Touch ID')
+        : type === 'biometric' ? tr('Blocca con impronta o volto') : tr('Blocca con il codice del telefono');
     };
     var lockEl = null, locking = false;
 

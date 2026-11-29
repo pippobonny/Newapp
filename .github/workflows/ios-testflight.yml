@@ -187,6 +187,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/seeva.xcarchive" \
             SEEVA_TEAM_ID="$TEAM_ID" SEEVA_PROFILE_NAME="$PROFILE_NAME" \
             SEEVA_WIDGET_PROFILE_NAME="${WIDGET_PROFILE_NAME:-}" \
+            MARKETING_VERSION="$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/VERSION")" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive | tail -n 60
 
