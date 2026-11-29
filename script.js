@@ -65,7 +65,7 @@
      scaricare l'app dall'App Store. Android resta com'e'.
      DOPO L'APPROVAZIONE APPLE: metti APP_STORE_LIVE = true (unico punto).
      Finche' e' false resta il comportamento di prima. */
-  var APP_STORE_LIVE = false;
+  var APP_STORE_LIVE = true;
   var APP_STORE_URL = 'https://apps.apple.com/it/app/id6839325334';
 
   function isIosDevice() {
