@@ -60,6 +60,7 @@ Non sono riuscito ad aggiungere la voce ( ⇒ Couldn't add the item (
 Non sono riuscito ad aggiungerli ( ⇒ Couldn't add them (
 Non sono riuscito ad annullare ( ⇒ Couldn't cancel (
 Non sono riuscito ad aprire l'accesso Google ( ⇒ Couldn't open Google sign-in (
+Non sono riuscito ad accedere con Google ( ⇒ Couldn't sign in with Google (
 Non sono riuscito a ⇒ Couldn't
 Non sono riuscito: ⇒ Couldn't do it:
 Nuova proposta di ⇒ New event by

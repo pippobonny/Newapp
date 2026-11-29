@@ -22,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_STORE_KEY: ${{ secrets.SEEVA_UPLOAD_KEYSTORE != '' }}
+      # "Continua con Google" nativo (2026-11-29): Client ID Web di Google,
+      # variabile (non segreto) in Settings > Secrets and variables > Actions >
+      # Variables. Se manca, l'app si costruisce lo stesso, col tasto Google nascosto.
+      GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +65,7 @@ jobs:
       - name: Compila l'APK
         working-directory: _app_android/android
         run: |
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then echo "Accesso con Google: Client ID presente"; else echo "Accesso con Google: Client ID ASSENTE (tasto nascosto)"; fi
           ./gradlew assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/seeva-test.apk"
 
@@ -101,6 +106,6 @@ jobs:
           prerelease: true
           make_latest: false
           body: |
-            File da caricare su Google Play Console, n. ${{ github.run_number }} — commit ${{ github.sha }}
+            File da caricare su Google Play Console, n. ${{ github.run_number }} (versionCode ${{ github.run_number }}, versione 1.0.1) — commit ${{ github.sha }}
             NON si installa sul telefono: per provare l'app usa seeva-test.apk.
           files: seeva-play.aab

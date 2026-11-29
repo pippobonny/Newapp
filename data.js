@@ -691,6 +691,12 @@
   async function logOut() {
     try { await unlinkPushForLogout(); } catch (err) { /* si esce comunque */ }
     try { await supabase.auth.signOut(); } catch (err) { /* usciamo comunque in locale */ }
+    // App Android con "Continua con Google" nativo (2026-11-29): Google
+    // dimentica l'account scelto. Mai bloccante (max 2 secondi).
+    try {
+      var gP = googleNativePlugin();
+      if (gP) await Promise.race([gP.signOut({}).catch(function () {}), new Promise(function (r) { global.setTimeout(r, 2000); })]);
+    } catch (err) { /* ignora */ }
     try {
       window.localStorage.removeItem(ACCOUNT_KEY);
       window.localStorage.removeItem(GUEST_KEY);
@@ -1906,6 +1912,78 @@
         await supabase.auth.updateUser({ data: { given_name: given, family_name: family, full_name: (given + ' ' + family).trim() } });
       } catch (err) { /* non grave: il nome si può scrivere dopo nel profilo */ }
     }
+    return getGoogleSignupState();
+  }
+
+  /* ---------- "Continua con Google" NATIVO (solo app Android, 2026-11-29) ----------
+     Nella WebView dell'app Google blocca il login web (disallowed_useragent):
+     il riquadro con gli account Google lo apre il plugin nativo
+     SeevaGoogleSignIn (SeevaGoogleSignInPlugin.java, Credential Manager), che
+     restituisce un ID token; Supabase lo verifica (provider Google, Client ID
+     Web) e poi si prosegue come col login Google del sito: profilo già fatto
+     -> dentro; prima volta -> nome utente + data di nascita
+     (getGoogleSignupState / completeGoogleProfile).
+     Sul sito e sull'iPhone non cambia niente: googleNativePlugin() è null. */
+  var googleNativePluginRef = null;
+  function googleNativePlugin() {
+    var C = global.Capacitor;
+    if (!isNativeApp() || !C || typeof C.getPlatform !== 'function' || C.getPlatform() !== 'android') return null;
+    if (!googleNativePluginRef) {
+      if (typeof C.registerPlugin === 'function') googleNativePluginRef = C.registerPlugin('SeevaGoogleSignIn');
+      else if (C.Plugins && C.Plugins.SeevaGoogleSignIn) googleNativePluginRef = C.Plugins.SeevaGoogleSignIn;
+      else return null;
+    }
+    return googleNativePluginRef;
+  }
+  /* true se il tasto Google nativo si può mostrare: app Android con il
+     plugin dentro (APK nuovo) E Client ID configurato nella build.
+     APK vecchio o Client ID mancante -> false, tasto nascosto come prima. */
+  var googleNativeAvailablePromise = null;
+  function isGoogleNativeAvailable() {
+    if (!googleNativeAvailablePromise) {
+      var P = googleNativePlugin();
+      googleNativeAvailablePromise = !P ? Promise.resolve(false)
+        : Promise.resolve().then(function () { return P.isAvailable({}); })
+          .then(function (r) { return !!(r && r.available); }, function () { return false; });
+    }
+    return googleNativeAvailablePromise;
+  }
+  function isGoogleNativeApp() {
+    return !!googleNativePlugin();
+  }
+  // Classe su <html> per il CSS: mostra "Continua con Google" nell'app Android.
+  if (isNativeApp() && global.document && global.document.documentElement) {
+    isGoogleNativeAvailable().then(function (ok) {
+      if (ok) global.document.documentElement.classList.add('seeva-google-native');
+    });
+  }
+  async function signInWithGoogleNative() {
+    var P = googleNativePlugin();
+    if (!P) throw new Error('L\'accesso con Google nativo funziona solo nell\'app Android.');
+    // nonce come per Apple: a Google va la versione "hashata", a Supabase quella vera.
+    var rawNonce = null, hashedNonce = null;
+    try {
+      if (global.crypto && global.crypto.subtle && global.crypto.getRandomValues) {
+        var bytes = new Uint8Array(16);
+        global.crypto.getRandomValues(bytes);
+        rawNonce = Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        hashedNonce = await sha256Hex(rawNonce);
+      }
+    } catch (err) { rawNonce = null; hashedNonce = null; }
+
+    var r;
+    try {
+      r = await P.signIn(hashedNonce ? { nonce: hashedNonce } : {});
+    } catch (err) {
+      if (err && (err.code === 'CANCELED' || /cancel|annull/i.test(String(err.message || '')))) return null;
+      throw err;
+    }
+    if (!r || !r.idToken) throw new Error('Google non ha risposto, riprova.');
+
+    var opts = { provider: 'google', token: r.idToken };
+    if (rawNonce) opts.nonce = rawNonce;
+    var res = await supabase.auth.signInWithIdToken(opts);
+    if (res.error) throwSupabaseError(res.error);
     return getGoogleSignupState();
   }
 
@@ -5099,6 +5177,9 @@
     resetPassword: resetPassword,
     signInWithGoogle: signInWithGoogle,
     signInWithApple: signInWithApple,
+    signInWithGoogleNative: signInWithGoogleNative,
+    isGoogleNativeApp: isGoogleNativeApp,
+    isGoogleNativeAvailable: isGoogleNativeAvailable,
     isAppleSignInAvailable: isAppleSignInAvailable,
     getGoogleSignupState: getGoogleSignupState,
     completeGoogleProfile: completeGoogleProfile

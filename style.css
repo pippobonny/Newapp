@@ -3992,8 +3992,11 @@ a.notif-item:active { background: var(--track-soft); }
 /* App Android (Capacitor, 2026-10-24): il login Google della pagina web
    dentro l'app non funziona (Google blocca le WebView). Nascosto finché
    non c'è il login nativo (fase 2). Email/password resta. */
-html.seeva-native #googleSignInBtn { display: none !important; }
-html.seeva-native:not(.seeva-ios) #googleSignInWrap { display: none !important; }
+html.seeva-native:not(.seeva-google-native) #googleSignInBtn { display: none !important; }
+html.seeva-native:not(.seeva-ios):not(.seeva-google-native) #googleSignInWrap { display: none !important; }
+/* 2026-11-29: nell'app Android con "Continua con Google" NATIVO
+   (SeevaGoogleSignInPlugin, classe seeva-google-native messa da data.js
+   solo se il plugin c'è e il Client ID è configurato) il tasto si vede. */
 
 /* "Continua con Apple" (Fil, 2026-10-29): solo nell'app iPhone. Nero con
    la mela bianca come chiede Apple; in modalità scura bianco con mela nera. */

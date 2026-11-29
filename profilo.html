@@ -1014,6 +1014,28 @@
       googleSignInBtn.addEventListener('click', async function () {
         createError.textContent = '';
         googleSignInBtn.disabled = true;
+        /* App Android (2026-11-29): login Google NATIVO (riquadro di sistema,
+           niente redirect), poi come "Continua con Apple". Sul sito e
+           sull'iPhone isGoogleNativeApp() è false: flusso web invariato. */
+        if (SeevaData.isGoogleNativeApp && SeevaData.isGoogleNativeApp()) {
+          var gState;
+          try {
+            gState = await SeevaData.signInWithGoogleNative();
+          } catch (err) {
+            createError.textContent = 'Non sono riuscito ad accedere con Google (' + SeevaData.friendlyErrorMessage(err) + ').';
+            googleSignInBtn.disabled = false;
+            return;
+          }
+          googleSignInBtn.disabled = false;
+          if (!gState) return; // riquadro chiuso senza accedere
+          if (!gState.needsProfile) {
+            if (window.SeevaUI) await window.SeevaUI.offerPushPromptIfNeeded();
+            window.location.href = 'index.html';
+          } else {
+            showGoogleProfileView(gState.suggested);
+          }
+          return;
+        }
         try {
           await SeevaData.signInWithGoogle();
         } catch (err) {

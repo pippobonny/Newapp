@@ -2,6 +2,7 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = "it.seeva.app"
+    buildFeatures { resValues = true }
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "it.seeva.app"
@@ -10,7 +11,13 @@ android {
         // Ogni compilazione su GitHub ha un numero crescente (GITHUB_RUN_NUMBER):
         // così il nuovo APK si installa SOPRA il vecchio senza disinstallare.
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
-        versionName "0.1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        // 2026-11-29: stessa versione dell'app iPhone (1.0.1); tra parentesi
+        // il numero della build GitHub (= versionCode), per riconoscerla.
+        versionName "1.0.1 (" + (System.getenv("GITHUB_RUN_NUMBER") ?: "0") + ")"
+        // "Continua con Google" nativo (2026-11-29): Client ID Web di Google,
+        // dalla variabile GitHub GOOGLE_WEB_CLIENT_ID (non è un segreto).
+        // Vuoto = tasto Google nascosto nell'app, come prima.
+        resValue "string", "seeva_google_web_client_id", (System.getenv("GOOGLE_WEB_CLIENT_ID") ?: "").trim()
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -69,6 +76,10 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // "Continua con Google" nativo (Credential Manager, 2026-11-29)
+    implementation "androidx.credentials:credentials:1.5.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.5.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
