@@ -5417,3 +5417,15 @@ html.sheet-open .toast, .toast.at-top { position: fixed; z-index: 85; top: calc(
    ora è un bottone ben visibile in fondo alla Home. */
 .hm-foot.hm-foot-cancelled { margin: 16px 0 8px; }
 .hm-foot.hm-foot-cancelled a { display: block; width: 100%; text-align: center; box-sizing: border-box; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--card); box-shadow: 0 2px 8px rgba(58,50,90,0.10); padding: 12px 14px; border-radius: 14px; }
+
+/* Occhio mostra/nascondi password (1.0.1) */
+.pw-wrap { position: relative; display: block; width: 100%; }
+.pw-wrap input { padding-right: 48px !important; }
+.pw-eye {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 12px;
+  color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pw-eye:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -4px; }

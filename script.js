@@ -3597,7 +3597,7 @@
     var p = (location.pathname || '').toLowerCase();
     var page = p.slice(p.lastIndexOf('/') + 1);
     if (page !== '' && page !== 'index.html' && page !== 'index' && page !== 'profilo.html' && page !== 'profilo') return false;
-    if (/[?&](token|share|t|id|invito|list|lista)=/i.test(location.search || '')) return false;
+    if (/[?&](token|share|t|id|invito|list|lista|resetToken)=/i.test(location.search || '')) return false;
     return true;
   }
   function hasGuestInvite() {
@@ -3694,5 +3694,68 @@
   }
   function start() { if (shouldShow()) open(); }
   window.SeevaOnboarding = { open: open };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* =========================================================
+   Occhio "mostra / nascondi password" (1.0.1)
+   Si applica da solo a OGNI campo password della pagina, anche a quelli
+   creati dopo (es. il form di amico.html). Il campo resta lo stesso
+   (stesso id, stesso autocomplete): cambia solo type password <-> text.
+   ========================================================= */
+(function () {
+  var ICON_SHOW = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  var ICON_HIDE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle><line x1="3" y1="3" x2="21" y2="21"></line></svg>';
+  function tr(s) { try { return typeof window.t === 'function' ? window.t(s) : s; } catch (e) { return s; } }
+
+  function decorate(input) {
+    if (!input || input.__pwEye || !input.parentNode) return;
+    input.__pwEye = true;
+    var wrap = document.createElement('span');
+    wrap.className = 'pw-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pw-eye';
+    btn.setAttribute('data-no-i18n', '');
+    function paint() {
+      var shown = input.type === 'text';
+      btn.innerHTML = shown ? ICON_HIDE : ICON_SHOW;
+      btn.setAttribute('aria-label', tr(shown ? 'Nascondi password' : 'Mostra password'));
+      btn.setAttribute('aria-pressed', shown ? 'true' : 'false');
+    }
+    // non togliere il focus dal campo (la tastiera resta aperta)
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('touchstart', function (e) { e.preventDefault(); btn.click(); }, { passive: false });
+    btn.addEventListener('click', function () {
+      var start = null, end = null;
+      try { start = input.selectionStart; end = input.selectionEnd; } catch (e) { /* ok */ }
+      input.type = input.type === 'password' ? 'text' : 'password';
+      paint();
+      try { input.focus(); if (start != null) input.setSelectionRange(start, end); } catch (e) { /* ok */ }
+    });
+    paint();
+    wrap.appendChild(btn);
+  }
+
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('input[type="password"]');
+    for (var i = 0; i < list.length; i++) decorate(list[i]);
+  }
+  function start() {
+    scan(document);
+    if (window.MutationObserver) {
+      new MutationObserver(function (recs) {
+        for (var i = 0; i < recs.length; i++) {
+          for (var j = 0; j < recs[i].addedNodes.length; j++) {
+            var n = recs[i].addedNodes[j];
+            if (n.nodeType === 1) { if (n.matches && n.matches('input[type="password"]')) decorate(n); else scan(n); }
+          }
+        }
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
