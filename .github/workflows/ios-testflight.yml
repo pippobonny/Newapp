@@ -18,6 +18,8 @@
 #   ASC_KEY_ID                chiave API di App Store Connect: Key ID
 #   ASC_ISSUER_ID             chiave API di App Store Connect: Issuer ID
 #   ASC_KEY_P8                chiave API di App Store Connect: contenuto del file .p8
+#   IOS_WIDGET_PROFILE        (facoltativo, 2026-11-27) profilo "App Store" per it.seeva.app.widget,
+#                             in base64: accende il widget "Il prossimo evento"
 name: App iPhone
 
 on:
@@ -105,6 +107,73 @@ jobs:
           mkdir -p "$RUNNER_TEMP/asc"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8"
 
+      # ---- Funzioni iPhone facoltative (2026-11-27) ----
+      # Si accendono DA SOLE solo se il profilo di firma le permette, cosi'
+      # finche' Filippo non rifa' il profilo su Apple Developer la build resta
+      # identica a prima (niente errori "profile doesn't include ...").
+      #  - Universal link (applinks:seeva.it): servono "Associated Domains" sull'App ID;
+      #  - App Group (group.it.seeva.app, dati per il widget): serve "App Groups".
+      - name: Funzioni facoltative (universal link, App Group)
+        if: ${{ env.HAS_APPLE_SECRETS == 'true' }}
+        run: |
+          ENT="_app_android/ios/App/App/App-Release.entitlements"
+          PROF="$RUNNER_TEMP/profile.plist"
+          PB=/usr/libexec/PlistBuddy
+          if $PB -c "Print :Entitlements:com.apple.developer.associated-domains" "$PROF" >/dev/null 2>&1; then
+            $PB -c "Delete :com.apple.developer.associated-domains" "$ENT" >/dev/null 2>&1 || true
+            $PB -c "Add :com.apple.developer.associated-domains array" -c "Add :com.apple.developer.associated-domains:0 string applinks:seeva.it" "$ENT"
+            echo "Universal link: ATTIVI (applinks:seeva.it)"
+          else
+            echo "::notice::Universal link spenti: il profilo non ha Associated Domains (vedi _store_apple/FUNZIONI-IPHONE-PASSI-MANUALI.md)"
+          fi
+          if $PB -c "Print :Entitlements:com.apple.security.application-groups" "$PROF" 2>/dev/null | grep -q "group.it.seeva.app"; then
+            $PB -c "Delete :com.apple.security.application-groups" "$ENT" >/dev/null 2>&1 || true
+            $PB -c "Add :com.apple.security.application-groups array" -c "Add :com.apple.security.application-groups:0 string group.it.seeva.app" "$ENT"
+            echo "APP_GROUP_OK=true" >> "$GITHUB_ENV"
+            echo "App Group: ATTIVO (group.it.seeva.app)"
+          else
+            echo "::notice::App Group spento: il profilo non ha group.it.seeva.app (il widget resta fuori)"
+          fi
+          cat "$ENT"
+
+      # Widget "Il prossimo evento": si aggiunge al progetto SOLO se c'e' il
+      # profilo del widget (segreto IOS_WIDGET_PROFILE), se l'App Group e'
+      # attivo E se il widget si compila davvero (prova su una copia). Se una
+      # cosa manca o fallisce, l'app esce lo stesso, senza widget.
+      - name: Widget (facoltativo)
+        if: ${{ env.HAS_APPLE_SECRETS == 'true' }}
+        env:
+          WIDGET_PROFILE_BASE64: ${{ secrets.IOS_WIDGET_PROFILE }}
+        run: |
+          if [ -z "$WIDGET_PROFILE_BASE64" ]; then echo "::notice::Widget spento: manca il segreto IOS_WIDGET_PROFILE"; exit 0; fi
+          if [ "$APP_GROUP_OK" != "true" ]; then echo "::notice::Widget spento: il profilo dell'app non ha l'App Group"; exit 0; fi
+          WP="$RUNNER_TEMP/widget.mobileprovision"
+          echo -n "$WIDGET_PROFILE_BASE64" | base64 --decode > "$WP" || { echo "::warning::Profilo widget non leggibile"; exit 0; }
+          security cms -D -i "$WP" > "$RUNNER_TEMP/widget.plist" || { echo "::warning::Profilo widget non valido"; exit 0; }
+          if ! /usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.security.application-groups" "$RUNNER_TEMP/widget.plist" 2>/dev/null | grep -q "group.it.seeva.app"; then
+            echo "::warning::Widget spento: il profilo del widget non ha l'App Group group.it.seeva.app"; exit 0
+          fi
+          W_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" "$RUNNER_TEMP/widget.plist")
+          W_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" "$RUNNER_TEMP/widget.plist")
+          ruby -e 'require "xcodeproj"' 2>/dev/null || gem install --user-install xcodeproj --no-document || { echo "::warning::Widget spento: xcodeproj non installabile"; exit 0; }
+          # Prova su una copia (stessa profondita' di cartelle, per i pacchetti Swift)
+          cp -R _app_android/ios/App _app_android/ios/AppWidgetCheck
+          if ! ruby _app_android/ios/script-widget/aggiungi-widget.rb _app_android/ios/AppWidgetCheck/App.xcodeproj; then
+            echo "::warning::Widget spento: non riesco ad aggiungere il target"; exit 0
+          fi
+          if ! (cd _app_android/ios/AppWidgetCheck && xcodebuild -project App.xcodeproj -target SeevaWidget -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/widget-check.log" 2>&1); then
+            tail -n 40 "$RUNNER_TEMP/widget-check.log"
+            echo "::warning::Widget spento: non si compila (log sopra). L'app esce senza widget."; exit 0
+          fi
+          echo "Widget: si compila."
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; cp "$WP" "$d/$W_UUID.mobileprovision"
+          done
+          ruby _app_android/ios/script-widget/aggiungi-widget.rb _app_android/ios/App/App.xcodeproj || { echo "::warning::Widget spento"; exit 0; }
+          echo "WIDGET_PROFILE_NAME=$W_NAME" >> "$GITHUB_ENV"
+          echo "WIDGET_ON=true" >> "$GITHUB_ENV"
+          echo "Widget: ATTIVO ($W_NAME)"
+
       - name: Costruisci l'app firmata (archive)
         if: ${{ env.HAS_APPLE_SECRETS == 'true' }}
         working-directory: _app_android/ios/App
@@ -117,6 +186,7 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/seeva.xcarchive" \
             SEEVA_TEAM_ID="$TEAM_ID" SEEVA_PROFILE_NAME="$PROFILE_NAME" \
+            SEEVA_WIDGET_PROFILE_NAME="${WIDGET_PROFILE_NAME:-}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             archive | tail -n 60
 
@@ -128,6 +198,9 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           set -o pipefail
+          # Widget (se attivo): il suo profilo va indicato anche qui
+          WIDGET_ENTRY=""
+          if [ "${WIDGET_ON:-}" = "true" ]; then WIDGET_ENTRY="<key>it.seeva.app.widget</key><string>$WIDGET_PROFILE_NAME</string>"; fi
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -139,7 +212,7 @@ jobs:
             <key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
             <key>provisioningProfiles</key>
-            <dict><key>it.seeva.app</key><string>$PROFILE_NAME</string></dict>
+            <dict><key>it.seeva.app</key><string>$PROFILE_NAME</string>$WIDGET_ENTRY</dict>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict>
@@ -163,4 +236,4 @@ jobs:
         if: ${{ always() && env.HAS_APPLE_SECRETS == 'true' }}
         run: |
           security delete-keychain "$RUNNER_TEMP/seeva.keychain-db" || true
-          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/seeva.mobileprovision" "$RUNNER_TEMP/profile.plist"
+          rm -rf "$RUNNER_TEMP/asc" "$RUNNER_TEMP/seeva.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/widget.mobileprovision" "$RUNNER_TEMP/widget.plist"

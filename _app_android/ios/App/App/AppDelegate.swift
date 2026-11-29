@@ -7,7 +7,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Pulsanti "Ci sono / Non ci sono" sulle notifiche (2026-11-27, SeevaNotificationActions.swift)
+        SeevaNotificationActions.register()
         return true
     }
 

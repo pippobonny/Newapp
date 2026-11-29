@@ -205,6 +205,8 @@
         var weekEndISO = weekEnd.getFullYear() + '-' + ('0' + (weekEnd.getMonth() + 1)).slice(-2) + '-' + ('0' + weekEnd.getDate()).slice(-2);
         var thisWeek = upcoming.filter(function (i) { return i.dateISO && i.dateISO <= weekEndISO; });
         var later = upcoming.filter(function (i) { return thisWeek.indexOf(i) === -1; });
+        // 2026-11-27: widget iPhone "Il prossimo evento" (lo ascolta ios-nativo.js, solo nell'app)
+        try { window.dispatchEvent(new CustomEvent('seeva:next-event', { detail: upcoming[0] || null })); } catch (err) { /* ignora */ }
         if (thisWeek.length) {
           html += '<div class="hm-week-title">' + esc('In programma questa settimana') + '</div>'
             + '<div class="hm-rows">' + thisWeek.map(rowHTML).join('') + '</div>';

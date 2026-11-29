@@ -90,10 +90,4 @@ public class SeevaCalendarPlugin: CAPPlugin, CAPBridgedPlugin, EKEventEditViewDe
     }
 }
 
-/* Schermata principale dell'app: uguale a quella di Capacitor, ma registra
-   anche il plugin del calendario (plugin locali, non da npm). */
-class SeevaBridgeViewController: CAPBridgeViewController {
-    override open func capacitorDidLoad() {
-        bridge?.registerPluginInstance(SeevaCalendarPlugin())
-    }
-}
+/* Il plugin viene registrato in SeevaViewController (SceneDelegate.swift). */

@@ -285,11 +285,18 @@
   var calendarPluginRef = null;
   function nativeCalendarPlugin() {
     var C = global.Capacitor;
-    if (!isNativeApp() || !C || typeof C.getPlatform !== 'function' || (C.getPlatform() !== 'android' && C.getPlatform() !== 'ios') || typeof C.registerPlugin !== 'function') return null;
+    if (!isNativeApp() || !C || typeof C.getPlatform !== 'function' || (C.getPlatform() !== 'android' && C.getPlatform() !== 'ios')) return null;
     // 2026-11-25: niente controllo isPluginAvailable (non è chiaro perché desse
     // falso con il plugin dentro): si prova a chiamarlo, e solo se
     // risponde "non implementato" si passa al ripiego Google Calendar.
-    if (!calendarPluginRef) calendarPluginRef = C.registerPlugin('SeevaCalendar');
+    if (!calendarPluginRef) {
+      if (typeof C.registerPlugin === 'function') calendarPluginRef = C.registerPlugin('SeevaCalendar');
+      // 2026-11-27: nell'app iPhone window.Capacitor non ha registerPlugin (vedi
+      // appleSignInPlugin): si passa da Capacitor.Plugins o nativePromise.
+      else if (C.Plugins && C.Plugins.SeevaCalendar && typeof C.Plugins.SeevaCalendar.addEvent === 'function') calendarPluginRef = C.Plugins.SeevaCalendar;
+      else if (typeof C.nativePromise === 'function') calendarPluginRef = { addEvent: function (o) { return global.Capacitor.nativePromise('SeevaCalendar', 'addEvent', o); } };
+      else return null;
+    }
     return calendarPluginRef;
   }
   // 2026-11-25: se l'APK installato è vecchio (senza il plugin SeevaCalendar)
@@ -357,10 +364,12 @@
       var msg = String((err && (err.code || err.message)) || err).toLowerCase();
       if (msg.indexOf('unimplemented') !== -1 || msg.indexOf('not implemented') !== -1 || msg.indexOf('not available') !== -1 || msg.indexOf('not found') !== -1) {
         // iPhone: senza plugin si torna al vecchio metodo (.ics), non a Google Calendar.
-        if (global.Capacitor.getPlatform() === 'ios') return false;
+        // iPhone: niente piu' ripiego silenzioso, si mostra il motivo vero (toast in evento.js).
+        if (global.Capacitor.getPlatform() === 'ios') throw new Error('Plugin calendario iPhone non registrato: ' + msg);
         global.open(googleCalendarUrl(event, dateISO, timeLabel), '_blank');
         return true;
       }
+      if (global.Capacitor && global.Capacitor.getPlatform && global.Capacitor.getPlatform() === 'ios') throw new Error('Calendario iPhone: ' + msg);
       throw err;
     }
     return true;
@@ -1235,6 +1244,15 @@
     // Tocco sulla notifica: si apre la pagina giusta dentro l'app.
     P.addListener('pushNotificationActionPerformed', function (a) {
       var d = (a && a.notification && a.notification.data) || {};
+      // 2026-11-27: pulsanti "Ci sono / Non ci sono" dell'iPhone
+      // (SeevaNotificationActions.swift): si apre l'evento con ?rsvp=yes|no,
+      // che salva la risposta come i pulsanti del sito (sw.js).
+      var act = a && a.actionId;
+      if (d.url && (act === 'rsvp_yes' || act === 'rsvp_no')) {
+        var path = nativeLinkToPath(d.url);
+        global.location.href = path + (path.indexOf('?') === -1 ? '?' : '&') + 'rsvp=' + (act === 'rsvp_yes' ? 'yes' : 'no');
+        return;
+      }
       if (d.url) global.location.href = nativeLinkToPath(d.url);
     });
     // Notifica arrivata con l'app aperta: avviso dentro l'app.
@@ -1669,6 +1687,22 @@
       if (res.error) return [];
       return (res.data || []).map(function (row) {
         return { id: row.id, username: row.username, avatarUrl: row.avatar_url, fullName: row.full_name || '' };
+      });
+    } catch (err) { return []; }
+  }
+
+  /* Rubrica iPhone (2026-11-27, ios-nativo.js): chi dei contatti scelti è
+     già su seeva. Arrivano SOLO impronte SHA-256 delle email (mai nomi,
+     numeri o email in chiaro), e solo dopo il consenso della persona.
+     Se la funzione sul server non c'è ancora (SQL da applicare) -> []. */
+  async function matchContactHashes(hashes) {
+    var list = (hashes || []).filter(function (h) { return /^[0-9a-f]{64}$/.test(String(h)); }).slice(0, 300);
+    if (!list.length || !hasAccount()) return [];
+    try {
+      var res = await supabase.rpc('match_contact_emails', { p_hashes: list });
+      if (res.error) return [];
+      return (res.data || []).map(function (row) {
+        return { id: row.id, username: row.username, avatarUrl: row.avatar_url, fullName: row.full_name || '', hash: row.email_hash };
       });
     } catch (err) { return []; }
   }
@@ -4913,6 +4947,7 @@
     setGuestName: setGuestName,
     getAccount: getAccount,
     hasAccount: hasAccount,
+    matchContactHashes: matchContactHashes,
     setGuestLock: setGuestLock,
     getGuestLock: getGuestLock,
     clearGuestLock: clearGuestLock,

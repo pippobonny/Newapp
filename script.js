@@ -2452,6 +2452,22 @@
      già vecchie -- ipotesi di Fil, 2026-10-04: restavano lì dopo aver già
      visto tutto dall'app, e toccarle dopo non portava da nessuna parte. */
   function initNotificationHousekeeping() {
+    /* App nativa (iPhone/Android, 2026-11-27): all'apertura e a ogni ritorno
+       in primo piano si tolgono dal centro notifiche quelle di seeva e si
+       azzera il badge (su iPhone lo fa anche SceneDelegate.swift). */
+    try {
+      var capP = window.Capacitor && window.Capacitor.Plugins;
+      if (isNativeApp() && capP) {
+        var clearNative = function () {
+          try { if (capP.PushNotifications && capP.PushNotifications.removeAllDeliveredNotifications) Promise.resolve(capP.PushNotifications.removeAllDeliveredNotifications()).catch(function () {}); } catch (e) { /* ignora */ }
+        };
+        clearNative();
+        if (capP.App && typeof capP.App.addListener === 'function') {
+          capP.App.addListener('appStateChange', function (st) { if (st && st.isActive) clearNative(); });
+        }
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') clearNative(); });
+      }
+    } catch (err) { /* ignora */ }
     if (!('serviceWorker' in navigator)) return;
     try {
       navigator.serviceWorker.addEventListener('message', function (e) {
@@ -2464,6 +2480,7 @@
     } catch (err) { /* ignora */ }
     function clearShown() {
       if (document.visibilityState !== 'visible') return;
+      try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {}); } catch (e) { /* ignora */ }
       navigator.serviceWorker.getRegistration('sw.js').then(function (reg) {
         if (!reg || !reg.getNotifications) return;
         return reg.getNotifications().then(function (list) { list.forEach(function (n) { n.close(); }); });
@@ -2651,6 +2668,10 @@
     var query = '';
     var searchTimer = null;
     var searchSeq = 0;
+    // Rubrica iPhone (2026-11-27, ios-nativo.js): solo nell'app iPhone
+    var contactsOn = !!(window.SeevaIOS && SeevaIOS.contactsAvailable && SeevaIOS.contactsAvailable());
+    var bookMatched = [];   // contatti scelti già su seeva
+    var bookOthers = [];    // contatti scelti non ancora su seeva
 
     // Suggerimento sotto la barra (solo dove c'è il link a tutti): le prime 3 aperture.
     var hintOn = false;
@@ -2671,6 +2692,7 @@
       + '</div>'
       + '<div class="pp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>'
       + '<input type="search" class="pp-input" placeholder="Cerca per nome o nome utente" autocomplete="off" autocapitalize="words" enterkeyhint="search"></div>'
+      + (contactsOn ? '<button type="button" class="pp-contacts-btn" data-pp-contacts style="display:flex;align-items:center;gap:8px;margin:0 16px 8px;padding:9px 14px;border:1px solid var(--track-soft);border-radius:999px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;">📇 <span>Scegli dalla rubrica</span></button>' : '')
       + (hintOn ? '<div class="pp-hint">Chi non è su seeva non compare nella ricerca: usa il link a tutti.</div>' : '')
       + '<div class="pp-selected"></div>'
       + '<div class="pp-list"></div>';
@@ -2712,10 +2734,32 @@
         html += '<div class="pp-sec">Altri su seeva</div>';
         others.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
       }
+      if (bookMatched.length) {
+        var bm = bookMatched.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); });
+        if (bm.length) {
+          html += '<div class="pp-sec">Dalla rubrica, già su seeva</div>';
+          bm.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
+        }
+      }
+      if (bookOthers.length) {
+        if (opts.allowFreeName) {
+          var bo = bookOthers.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); });
+          if (bo.length) {
+            html += '<div class="pp-sec">Dalla rubrica, non ancora su seeva</div>';
+            bo.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k).replace('class="pp-av">', 'class="pp-av pp-av-free">'); });
+          }
+        } else if (!q) {
+          html += '<div class="pp-nores"><div class="pp-nores-title">' + esc(bookOthers.length === 1 ? t('1 contatto non è ancora su seeva') : t('{n} contatti non sono ancora su seeva', { n: bookOthers.length })) + '</div>'
+            + '<div class="pp-nores-text">Mandagli il link: si iscrivono in un attimo.</div>'
+            + '<button type="button" class="pp-nores-btn" data-pp-invite>Invita col link</button></div>';
+        }
+      }
       if (opts.onShareLink && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
         html += '<div class="pp-nores"><div class="pp-nores-title">Nessuno con questo nome su seeva</div>'
           + '<div class="pp-nores-text">Non è ancora iscritto/a? Condividi il link a tutti: chi lo apre entra nell\'evento.</div>'
-          + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button></div>';
+          + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button>'
+          + (contactsOn ? '<button type="button" class="pp-nores-btn" data-pp-contacts style="margin-left:8px;background:transparent;color:var(--ink);border:1px solid var(--track-soft);">Cerca nella rubrica</button>' : '')
+          + '</div>';
       }
       if (opts.allowFreeName && query.trim().length >= 2) {
         var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: riceverà il link' };
@@ -2745,7 +2789,44 @@
       render();
     }
 
+    function openContacts() {
+      if (!contactsOn) return;
+      SeevaIOS.pickContactsAndMatch().then(function (res) {
+        if (!res) return;
+        (res.matched || []).forEach(function (p) {
+          var k = keyOf(p);
+          if (!bookMatched.some(function (x) { return keyOf(x) === k; })) bookMatched.push(p);
+          if (!selected[k]) { selected[k] = p; order.push(k); }
+        });
+        (res.others || []).forEach(function (o) {
+          var p = { name: String(o.name).replace(/\s+/g, ' ').trim(), accountId: null, sub: 'Non ha seeva: riceverà il link' };
+          if (!p.name) return;
+          var k = keyOf(p);
+          if (!bookOthers.some(function (x) { return keyOf(x) === k; })) bookOthers.push(p);
+          if (opts.allowFreeName && !selected[k]) { selected[k] = p; order.push(k); }
+        });
+        render();
+      }, function () {
+        showToast(t('Non riesco ad aprire la rubrica'));
+      });
+    }
+    ov.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('[data-pp-contacts]')) openContacts();
+    });
     listEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-pp-invite]')) {
+        if (opts.onShareLink) {
+          var keepI = order.map(function (k) { return selected[k]; });
+          close();
+          if (opts.onDone) opts.onDone(keepI);
+          opts.onShareLink();
+          return;
+        }
+        var inv = t('Organizziamo le uscite su seeva: si risponde con un tocco, senza mille messaggi nel gruppo. {url}', { url: (window.SeevaData && SeevaData.SITE_URL) || 'https://seeva.it' });
+        if (navigator.share) navigator.share({ text: inv }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(inv).then(function () { showToast(t('Messaggio copiato ✓')); });
+        return;
+      }
       if (e.target.closest('[data-pp-sharelink]')) {
         var keep = order.map(function (k) { return selected[k]; });
         close();

@@ -53,7 +53,10 @@ for (const f of await fs.readdir(OUT)) {
     .replace(/<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@supabase\/supabase-js@[^"]+"/g, '<script src="vendor/supabase.js"')
     .replace(/<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/g, '<link href="vendor/fonts.css" rel="stylesheet">')
     .replace(/<link rel="preconnect" href="https:\/\/fonts\.(googleapis|gstatic)\.com"( crossorigin)?>/g, '')
-    .replace(/<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"( crossorigin)?>/g, '');
+    .replace(/<link rel="preconnect" href="https:\/\/cdn\.jsdelivr\.net"( crossorigin)?>/g, '')
+    // 2026-11-27: funzioni native iPhone (widget, rubrica, Face ID...), solo nell'app.
+    // Per spegnerle tutte: togliere questa riga. Su Android il file non fa niente.
+    .replace(/<script src="data\.js"><\/script>/, '<script src="data.js"></script><script src="ios-nativo.js"></script>');
   await fs.writeFile(p, html);
   n++;
 }

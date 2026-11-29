@@ -3388,7 +3388,8 @@
             try {
               if (await SeevaData.addToNativeCalendar(event, dateISO)) return;
             } catch (err) {
-              if (window.SeevaUI) window.SeevaUI.toast(t('Non riesco ad aprire il calendario del telefono'));
+              var nativeIos = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
+              if (window.SeevaUI) window.SeevaUI.toast(nativeIos ? String((err && err.message) || err) : t('Non riesco ad aprire il calendario del telefono'));
               return;
             }
             // iPhone (Michi, Pattu 2026-10-03: "non si collega al

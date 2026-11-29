@@ -80,6 +80,12 @@ async function sendApns(token: string, payload: Record<string, unknown>): Promis
   const body: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(payload)) if (v !== undefined && v !== null && k !== "title" && k !== "body") body[k] = typeof v === "string" ? v : JSON.stringify(v);
   body.aps = { alert: { title: String(payload.title || "seeva"), body: String(payload.body || "") }, sound: "default" };
+  // 2026-11-27: pulsanti "Ci sono / Non ci sono" sull'iPhone (categorie
+  // registrate dall'app in SeevaNotificationActions.swift), stessi casi dei
+  // pulsanti del sito (rsvp:true). App vecchie senza categorie: nessun pulsante, nient'altro cambia.
+  if (payload.rsvp === true || payload.rsvp === "true") {
+    (body.aps as Record<string, unknown>).category = payload.lang === "en" ? "SEEVA_RSVP_EN" : "SEEVA_RSVP";
+  }
   const tag = typeof payload.tag === "string" ? payload.tag.slice(0, 64) : "";
   const headers: Record<string, string> = {
     authorization: "bearer " + (await apnsJwt()),

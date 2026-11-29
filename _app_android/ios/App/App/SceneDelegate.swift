@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AuthenticationServices
+import UserNotifications
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -13,6 +14,16 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
+
+    // 2026-11-27: aprendo l'app si tolgono le notifiche gia' consegnate e il badge
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+        if #available(iOS 16.0, *) {
+            UNUserNotificationCenter.current().setBadgeCount(0) { _ in }
+        } else {
+            UIApplication.shared.applicationIconBadgeNumber = 0
+        }
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
@@ -33,6 +44,14 @@ class SeevaViewController: CAPBridgeViewController {
         webView?.allowsBackForwardNavigationGestures = true
         // "Continua con Apple" (2026-10-29): pezzetto nativo qui sotto
         bridge?.registerPluginInstance(SeevaAppleSignInPlugin())
+        // Calendario (2026-11-27): il plugin va registrato QUI, e' questo il controller usato da SceneDelegate
+        bridge?.registerPluginInstance(SeevaCalendarPlugin())
+        // Funzioni iPhone (2026-11-27): ognuna e' in un file a parte; per toglierne
+        // una basta cancellare la sua riga qui e il suo file dal progetto.
+        bridge?.registerPluginInstance(SeevaWidgetPlugin())      // widget "Il prossimo evento"
+        bridge?.registerPluginInstance(SeevaContactsPlugin())    // rubrica (picker senza permesso)
+        bridge?.registerPluginInstance(SeevaHapticsPlugin())     // vibrazione leggera
+        bridge?.registerPluginInstance(SeevaBiometricPlugin())   // Face ID / Touch ID
     }
 }
 

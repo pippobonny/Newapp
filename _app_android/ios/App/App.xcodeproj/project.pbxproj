@@ -17,6 +17,11 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A1CA1E0A2FEB00010072D4E8 /* SeevaCalendarPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E0B2FEB00010072D4E8 /* SeevaCalendarPlugin.swift */; };
+		A1CA1E102FEB00010072D4E8 /* SeevaWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E112FEB00010072D4E8 /* SeevaWidgetPlugin.swift */; };
+		A1CA1E122FEB00010072D4E8 /* SeevaContactsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E132FEB00010072D4E8 /* SeevaContactsPlugin.swift */; };
+		A1CA1E142FEB00010072D4E8 /* SeevaHapticsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E152FEB00010072D4E8 /* SeevaHapticsPlugin.swift */; };
+		A1CA1E162FEB00010072D4E8 /* SeevaBiometricPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E172FEB00010072D4E8 /* SeevaBiometricPlugin.swift */; };
+		A1CA1E182FEB00010072D4E8 /* SeevaNotificationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CA1E192FEB00010072D4E8 /* SeevaNotificationActions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +37,11 @@
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A1CA1E0B2FEB00010072D4E8 /* SeevaCalendarPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaCalendarPlugin.swift; sourceTree = "<group>"; };
+		A1CA1E112FEB00010072D4E8 /* SeevaWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaWidgetPlugin.swift; sourceTree = "<group>"; };
+		A1CA1E132FEB00010072D4E8 /* SeevaContactsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaContactsPlugin.swift; sourceTree = "<group>"; };
+		A1CA1E152FEB00010072D4E8 /* SeevaHapticsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaHapticsPlugin.swift; sourceTree = "<group>"; };
+		A1CA1E172FEB00010072D4E8 /* SeevaBiometricPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaBiometricPlugin.swift; sourceTree = "<group>"; };
+		A1CA1E192FEB00010072D4E8 /* SeevaNotificationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeevaNotificationActions.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,6 +80,11 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				A1CA1E0B2FEB00010072D4E8 /* SeevaCalendarPlugin.swift */,
+				A1CA1E112FEB00010072D4E8 /* SeevaWidgetPlugin.swift */,
+				A1CA1E132FEB00010072D4E8 /* SeevaContactsPlugin.swift */,
+				A1CA1E152FEB00010072D4E8 /* SeevaHapticsPlugin.swift */,
+				A1CA1E172FEB00010072D4E8 /* SeevaBiometricPlugin.swift */,
+				A1CA1E192FEB00010072D4E8 /* SeevaNotificationActions.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -164,6 +179,11 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1CA1E0A2FEB00010072D4E8 /* SeevaCalendarPlugin.swift in Sources */,
+				A1CA1E102FEB00010072D4E8 /* SeevaWidgetPlugin.swift in Sources */,
+				A1CA1E122FEB00010072D4E8 /* SeevaContactsPlugin.swift in Sources */,
+				A1CA1E142FEB00010072D4E8 /* SeevaHapticsPlugin.swift in Sources */,
+				A1CA1E162FEB00010072D4E8 /* SeevaBiometricPlugin.swift in Sources */,
+				A1CA1E182FEB00010072D4E8 /* SeevaNotificationActions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
