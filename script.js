@@ -1393,13 +1393,17 @@
      lo trova, lo consuma e lo mostra una volta sola. */
   var TOAST_KEY = 'seeva:toast';
 
-  function showToast(message) {
+  function showToast(message, onTap) {
     var phone = document.querySelector('.phone');
     if (!phone || !message) return;
 
     var toast = document.createElement('div');
     toast.className = 'toast';
     toast.textContent = message;
+    if (typeof onTap === 'function') {
+      toast.classList.add('is-tappable');
+      toast.addEventListener('click', function () { toast.remove(); onTap(); });
+    }
     phone.appendChild(toast);
 
     requestAnimationFrame(function () {

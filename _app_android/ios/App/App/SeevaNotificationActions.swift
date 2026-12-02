@@ -21,6 +21,15 @@ enum SeevaNotificationActions {
         let noEn = UNNotificationAction(identifier: "rsvp_no", title: "❌ I'm out", options: [.foreground])
         let en = UNNotificationCategory(identifier: "SEEVA_RSVP_EN", actions: [yesEn, noEn], intentIdentifiers: [], options: [])
 
-        UNUserNotificationCenter.current().setNotificationCategories([it, en])
+        // "Com'è andata?" (2026-12-02): Sì, fatto / No -> data.js apre l'evento con ?esito=yes|no.
+        let oYesIt = UNNotificationAction(identifier: "outcome_yes", title: "✅ Sì, fatto", options: [.foreground])
+        let oNoIt = UNNotificationAction(identifier: "outcome_no", title: "❌ No", options: [.foreground])
+        let oIt = UNNotificationCategory(identifier: "SEEVA_OUTCOME", actions: [oYesIt, oNoIt], intentIdentifiers: [], options: [])
+
+        let oYesEn = UNNotificationAction(identifier: "outcome_yes", title: "✅ It happened", options: [.foreground])
+        let oNoEn = UNNotificationAction(identifier: "outcome_no", title: "❌ It didn't", options: [.foreground])
+        let oEn = UNNotificationCategory(identifier: "SEEVA_OUTCOME_EN", actions: [oYesEn, oNoEn], intentIdentifiers: [], options: [])
+
+        UNUserNotificationCenter.current().setNotificationCategories([it, en, oIt, oEn])
     }
 }

@@ -1289,12 +1289,21 @@
         global.location.href = path + (path.indexOf('?') === -1 ? '?' : '&') + 'rsvp=' + (act === 'rsvp_yes' ? 'yes' : 'no');
         return;
       }
+      // Pulsanti "Sì, fatto / No" di "Com'è andata?" (iPhone): ?esito=yes|no.
+      if (d.url && (act === 'outcome_yes' || act === 'outcome_no')) {
+        var opath = nativeLinkToPath(d.url);
+        global.location.href = opath + (opath.indexOf('?') === -1 ? '?' : '&') + 'esito=' + (act === 'outcome_yes' ? 'yes' : 'no');
+        return;
+      }
       if (d.url) global.location.href = nativeLinkToPath(d.url);
     });
     // Notifica arrivata con l'app aperta: avviso dentro l'app.
     P.addListener('pushNotificationReceived', function (n) {
       var text = ((n && n.title) || '') + (n && n.body ? ' — ' + String(n.body).split('\n')[0] : '');
-      if (global.SeevaUI && global.SeevaUI.toast && text) global.SeevaUI.toast(text);
+      var nd = (n && n.data) || {};
+      // Toccando l'avviso si apre la pagina della notifica (prima non faceva niente).
+      var openIt = nd.url ? function () { global.location.href = nativeLinkToPath(nd.url); } : null;
+      if (global.SeevaUI && global.SeevaUI.toast && text) global.SeevaUI.toast(text, openIt);
     });
   }
   if (nativePushPlugin()) {

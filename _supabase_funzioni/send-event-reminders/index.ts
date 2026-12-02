@@ -197,6 +197,22 @@ async function resolveLocationText(admin: any, event: any): Promise<string> {
   return event.location_address ? String(event.location_address) : "";
 }
 
+/* Data singola NON confermata dove hanno risposto tutti gli invitati e nessuno
+   (a parte chi organizza) ci sarà: l'app la considera annullata (allSaidNo in
+   computeEventStatus, data.js), quindi niente promemoria né "si è svolto?"
+   (bug 2026-12-02: la notifica apriva un evento annullato senza Sì/No). */
+async function singleDateAllSaidNo(admin: any, ev: any, optionId: string): Promise<boolean> {
+  const [{ data: parts }, { data: invitees }, { data: full }] = await Promise.all([
+    admin.from("participants").select("name, available_date_option_ids").eq("event_id", ev.id),
+    admin.from("event_invitees").select("name").eq("event_id", ev.id),
+    admin.from("events").select("created_by").eq("id", ev.id).maybeSingle()
+  ]);
+  const org = String((full && full.created_by) || "").trim().toLowerCase();
+  const nonOrg = (parts || []).filter((p: any) => String(p.name || "").trim().toLowerCase() !== org);
+  const active = nonOrg.filter((p: any) => (p.available_date_option_ids || []).indexOf(optionId) !== -1).length;
+  return nonOrg.length >= (invitees || []).length && active === 0;
+}
+
 /* Promemoria del giorno prima a presenti / chi non ha risposto / forse. */
 async function sendDayBeforeReminders(admin: any, event: any, optionId: string, siteUrl: string): Promise<{ yes: number; pending: number; maybe: number }> {
   const [{ data: full }, { data: participants }, { data: invitees }] = await Promise.all([
@@ -319,6 +335,7 @@ async function askOutcomes(admin: any, siteUrl: string): Promise<number> {
       if ((allOpts || []).length !== 1) continue;
       opt = opts.find((o: any) => o.event_id === ev.id);
       if (!opt) continue;
+      if (await singleDateAllSaidNo(admin, ev, opt.id)) continue;
     }
     const { data: claimed } = await admin.from("events").update({ outcome_asked_at: new Date().toISOString() })
       .eq("id", ev.id).is("outcome_asked_at", null).select("id");
@@ -329,7 +346,7 @@ async function askOutcomes(admin: any, siteUrl: string): Promise<number> {
       title: L(lang, "🎉 Com'è andata? ", "🎉 How did it go? ") + ev.name,
       body: when
         ? L(lang, "Ieri c'era il tuo evento: si è svolto?\n👉 Rispondi in un tap", "Your event was yesterday: did it happen?\n👉 Reply in one tap")
-        : L(lang, "C'era il tuo evento: si è svolto?\n👉 Rispondi in un tap", "Your event has been: did it happen?\n👉 Reply in one tap"),
+        : L(lang, "Qualche giorno fa c'era il tuo evento: si è svolto?\n👉 Rispondi in un tap", "Your event was a few days ago: did it happen?\n👉 Reply in one tap"),
       url, outcome: true, tag: "outcome|" + ev.id
     }));
     if (n) asked++;
@@ -542,6 +559,7 @@ Deno.serve(async (req: Request) => {
         if (ev.manually_cancelled) continue;
         const { data: allOpts } = await admin.from("date_options").select("id").eq("event_id", ev.id);
         if ((allOpts || []).length !== 1) continue;
+        if (await singleDateAllSaidNo(admin, ev, allOpts[0].id)) continue;
         dueEvents.push({ id: ev.id, name: ev.name, confirmed_date_option_id: allOpts[0].id });
       }
     }

@@ -86,6 +86,10 @@ async function sendApns(token: string, payload: Record<string, unknown>): Promis
   if (payload.rsvp === true || payload.rsvp === "true") {
     (body.aps as Record<string, unknown>).category = payload.lang === "en" ? "SEEVA_RSVP_EN" : "SEEVA_RSVP";
   }
+  // 2026-12-02: pulsanti "Sì, fatto / No" della notifica "Com'è andata?" (outcome:true).
+  if (payload.outcome === true || payload.outcome === "true") {
+    (body.aps as Record<string, unknown>).category = payload.lang === "en" ? "SEEVA_OUTCOME_EN" : "SEEVA_OUTCOME";
+  }
   const tag = typeof payload.tag === "string" ? payload.tag.slice(0, 64) : "";
   const headers: Record<string, string> = {
     authorization: "bearer " + (await apnsJwt()),

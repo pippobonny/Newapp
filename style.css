@@ -2853,6 +2853,12 @@ a.notif-item:active { background: var(--track-soft); }
   transform: translateY(0);
 }
 
+/* Toast con un'azione (es. notifica ricevuta con l'app aperta: tocca per aprire). */
+.toast.is-tappable {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
 /* Bolla "nuova notifica" che scende dall'alto quando sei su una schermata
    diversa dalla Home (Fil, 2026-08-24: sulla Home ci pensa già il badge
    presenza). window.showGlobalNotifBanner in script.js la crea/rimuove;
