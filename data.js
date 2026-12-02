@@ -1984,7 +1984,14 @@
     if (rawNonce) opts.nonce = rawNonce;
     var res = await supabase.auth.signInWithIdToken(opts);
     if (res.error) throwSupabaseError(res.error);
-    return getGoogleSignupState();
+    // 2026-11-30: la sessione appena creata si passa direttamente, senza
+    // riaspettare onAuthStateChange (se scadeva il timeout risultava "nessuna
+    // sessione" e l'app restava ferma sulla schermata di accesso, in silenzio).
+    var sess = res.data && res.data.session;
+    if (!sess) throw new Error('Google ha risposto ma l\'accesso non e\' stato completato, riprova.');
+    var st = await getGoogleSignupState(sess);
+    if (!st) throw new Error('Accesso con Google non completato, riprova.');
+    return st;
   }
 
   /* Aspetta che supabase-js abbia finito di leggere un eventuale redirect di
@@ -2026,8 +2033,8 @@
        un altro telefono) → adotta subito l'account, come un login normale
      - sessione attiva ma NESSUN profilo ancora → prima volta con Google,
        serve completare username + data di nascita (vedi completeGoogleProfile) */
-  async function getGoogleSignupState() {
-    var session = await waitForAuthReady();
+  async function getGoogleSignupState(sessionHint) {
+    var session = sessionHint || await waitForAuthReady();
     if (!session || !session.user) return null;
 
     var res = await supabase.rpc('get_own_account');
