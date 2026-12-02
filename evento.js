@@ -2275,7 +2275,13 @@
         // "È andata?" (Fil, 2026-10-26): solo a chi organizza, su un evento
         // passato di cui non ha ancora detto se si è svolto. Sì = resta tra
         // gli eventi svolti; No = annullato, senza avvisare nessuno.
-        var showOutcomeCard = isOrganizer && info.status === 'passato'
+        // La notifica "si è svolto?" parte la mattina dopo, ma lo stato
+        // "passato" scatta solo a mezzogiorno (36 ore): per quelle ore il
+        // tocco sulla notifica apriva l'evento senza il Sì/No (bug Fil,
+        // 2026-12-02). Quindi basta che la data sia finita (24 ore).
+        var outcomeDateOver = info.status === 'passato' || (info.status === 'done' && info.bestOption
+          && Date.now() >= new Date(info.bestOption.dateISO + 'T00:00:00').getTime() + 24 * 60 * 60 * 1000);
+        var showOutcomeCard = isOrganizer && outcomeDateOver
           && event.tookPlace !== true && event.tookPlace !== false && !event.manuallyCancelled;
         var outcomeCardHTML = !showOutcomeCard ? '' : ''
           + '<div class="outcome-card">'
