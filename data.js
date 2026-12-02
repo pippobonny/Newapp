@@ -918,6 +918,36 @@
     return res.data || { authorized: false };
   }
 
+  /* Admin v2 (2026-12-02): contatori, elenco utenti (cognome ridotto, email mascherata), "mostra email" (scrive
+     nel registro accessi) e segnalazioni. Tutte controllano is_admin() lato server: chi non e' amministratore
+     riceve solo { authorized: false }. */
+  async function getAdminOverview() {
+    var res = await supabase.rpc('get_admin_overview');
+    if (res.error) throwSupabaseError(res.error);
+    return res.data || { authorized: false };
+  }
+  async function getAdminUsers(o) {
+    o = o || {};
+    var res = await supabase.rpc('get_admin_users', {
+      p_search: o.search || null, p_method: o.method || null, p_platform: o.platform || null,
+      p_lang: o.lang || null, p_active: o.active ? Number(o.active) : null,
+      p_limit: o.limit || 50, p_offset: o.offset || 0
+    });
+    if (res.error) throwSupabaseError(res.error);
+    return res.data || { authorized: false };
+  }
+  async function revealAdminEmail(userId) {
+    var res = await supabase.rpc('admin_reveal_email', { p_user_id: userId });
+    if (res.error) throwSupabaseError(res.error);
+    return res.data || { authorized: false };
+  }
+  async function getAdminReports(o) {
+    o = o || {};
+    var res = await supabase.rpc('get_admin_reports', { p_limit: o.limit || 50, p_offset: o.offset || 0, p_tipo: o.tipo || null });
+    if (res.error) throwSupabaseError(res.error);
+    return res.data || { authorized: false };
+  }
+
   /* Aggiorna l'account esistente. "input" può contenere solo i campi cambiati;
      gli altri vengono letti dal profilo attuale. input.password vuoto/assente
      = non cambiare la password (gestito lato server). Stesso discorso per
@@ -5050,6 +5080,10 @@
     birthDateProblem: birthDateProblem,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
+    getAdminOverview: getAdminOverview,
+    getAdminUsers: getAdminUsers,
+    revealAdminEmail: revealAdminEmail,
+    getAdminReports: getAdminReports,
     uploadAvatar: uploadAvatar,
     uploadEventPhoto: uploadEventPhoto,
     uploadEventAudio: uploadEventAudio,

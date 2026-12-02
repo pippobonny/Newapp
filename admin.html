@@ -118,6 +118,24 @@
     padding: 0 12px;
     line-height: 1.5;
   }
+
+  /* Admin v2 (2026-12-02): filtri, schede, segnalazioni */
+  .admin-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  .admin-chip { background: var(--card); border-radius: 999px; padding: 5px 11px; font-size: 12px; color: var(--ink-soft); box-shadow: 0 2px 8px rgba(58,50,90,0.06); }
+  .admin-chip b { color: var(--ink); font-weight: 600; }
+  .admin-tabs { display: flex; gap: 8px; margin: 4px 0 14px; }
+  .admin-tab { flex: 1; border: 0; border-radius: 12px; padding: 10px; font: 600 14px 'Inter', sans-serif; background: var(--card); color: var(--ink-soft); cursor: pointer; box-shadow: 0 2px 8px rgba(58,50,90,0.06); }
+  .admin-tab.on { background: var(--accent-ink); color: #fff; }
+  .admin-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .admin-filters input, .admin-filters select { width: 100%; min-width: 0; border: 1.5px solid rgba(58,50,90,0.14); border-radius: 12px; padding: 10px 12px; font: 14px 'Inter', sans-serif; background: var(--card); color: var(--ink); }
+  .admin-filters .wide { grid-column: 1 / -1; }
+  .admin-count { font-size: 12px; color: var(--ink-soft); margin: 0 2px 8px; }
+  .admin-mini-btn { border: 0; background: none; color: var(--accent-ink); font: 600 12px 'Inter', sans-serif; cursor: pointer; padding: 0 0 0 6px; }
+  .admin-more { display: block; margin: 14px auto 0; border: 0; border-radius: 12px; padding: 10px 18px; background: var(--card); color: var(--ink); font: 600 14px 'Inter', sans-serif; box-shadow: 0 2px 8px rgba(58,50,90,0.1); cursor: pointer; }
+  .admin-report { background: var(--card); border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; box-shadow: 0 4px 16px rgba(58,50,90,0.06); }
+  .admin-report-head { font-size: 12px; color: var(--ink-soft); margin-bottom: 6px; overflow-wrap: anywhere; }
+  .admin-report-msg { font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+  .admin-report-meta { font-size: 11px; color: var(--ink-soft); margin-top: 6px; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -157,71 +175,174 @@
 
       await SeevaData.renderSessionWarningIfNeeded();
 
-      var dashboard;
+      var E = SeevaData.escapeHTML;
+      var overview;
       try {
-        dashboard = await SeevaData.getAdminDashboard();
+        overview = await SeevaData.getAdminOverview();
       } catch (err) {
-        contentEl.innerHTML = '<p class="admin-msg">' + SeevaData.escapeHTML(SeevaData.friendlyErrorMessage(err, 'Errore nel caricamento dei dati.')) + '</p>';
+        contentEl.innerHTML = '<p class="admin-msg">' + E(SeevaData.friendlyErrorMessage(err, 'Errore nel caricamento dei dati.')) + '</p>';
         return;
       }
 
-      if (!dashboard || !dashboard.authorized) {
+      if (!overview || !overview.authorized) {
         contentEl.innerHTML = '<p class="admin-msg">Questa pagina è visibile solo all\'amministratore.</p>';
         return;
       }
 
-      var totals = dashboard.totals || {};
-      var users = dashboard.users || [];
+      var totals = overview.totals || {};
+      var active = overview.active || {};
+      var METHOD = { email: 'Email', google: 'Google', apple: 'Apple' };
 
       function fmtDate(iso) {
         if (!iso) return '—';
-        try {
-          return new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' });
-        } catch (err) { return '—'; }
+        try { return new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (err) { return '—'; }
+      }
+      function pct(part, total) { return total ? Math.round((part / total) * 100) + '%' : '0%'; }
+      function stat(n, label) { return '<div class="admin-stat"><div class="admin-stat-num">' + (n != null ? n : '—') + '</div><div class="admin-stat-label">' + label + '</div></div>'; }
+      function chips(title, obj, map) {
+        var keys = Object.keys(obj || {});
+        if (!keys.length) return '';
+        return '<div class="admin-chips"><span class="admin-chip">' + E(title) + '</span>'
+          + keys.map(function (k) { return '<span class="admin-chip">' + E(map && map[k] ? map[k] : k) + ' <b>' + obj[k] + '</b></span>'; }).join('') + '</div>';
       }
 
-      function pct(part, total) {
-        if (!total) return '0%';
-        return Math.round((part / total) * 100) + '%';
-      }
+      var html = '<div class="admin-stats">'
+        + stat(totals.accounts, 'Utenti registrati')
+        + stat(totals.withPush, 'Con notifiche attive (' + pct(totals.withPush, totals.accounts) + ')')
+        + stat(active.d7, 'Attivi negli ultimi 7 giorni')
+        + stat(active.d30, 'Attivi negli ultimi 30 giorni')
+        + stat(totals.events, 'Eventi creati in totale')
+        + stat(totals.responses, 'Risposte a eventi')
+        + '</div>'
+        + chips('Accesso', overview.byMethod, METHOD)
+        + chips('Dispositivo (notifiche)', overview.byPlatform)
+        + chips('Lingua', overview.byLang)
+        + '<div class="admin-updated">Aggiornato il ' + E(fmtDate(overview.generatedAt)) + ' · Segnalazioni: ' + ((overview.reports && overview.reports.total) || 0) + ' (ultimi 30 giorni: ' + ((overview.reports && overview.reports.last30) || 0) + ')</div>'
+        + '<div class="admin-tabs"><button type="button" class="admin-tab on" data-tab="users">Utenti</button><button type="button" class="admin-tab" data-tab="reports">Segnalazioni</button></div>'
+        + '<div id="adminUsersPane">'
+        +   '<div class="admin-filters">'
+        +     '<input class="wide" type="search" id="fSearch" placeholder="Cerca utente, nome o email" autocomplete="off">'
+        +     '<select id="fMethod"><option value="">Accesso: tutti</option><option value="email">Email</option><option value="google">Google</option><option value="apple">Apple</option></select>'
+        +     '<select id="fPlatform"><option value="">Dispositivo: tutti</option>' + Object.keys(overview.byPlatform || {}).map(function (k) { return '<option value="' + E(k) + '">' + E(k) + '</option>'; }).join('') + '</select>'
+        +     '<select id="fLang"><option value="">Lingua: tutte</option><option value="it">Italiano</option><option value="en">Inglese</option></select>'
+        +     '<select id="fActive"><option value="">Attività: tutti</option><option value="7">Attivi 7 giorni</option><option value="30">Attivi 30 giorni</option></select>'
+        +   '</div>'
+        +   '<div class="admin-count" id="usersCount"></div>'
+        +   '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>'
+        +     '<th>Utente</th><th>Registrato</th><th>Ultimo accesso</th><th>Accesso</th><th>Dispositivo</th><th>Eventi creati</th><th>Risposte</th><th>Invitato a</th>'
+        +   '</tr></thead><tbody id="usersBody"></tbody></table></div>'
+        +   '<button type="button" class="admin-more" id="usersMore" style="display:none;">Carica altri</button>'
+        + '</div>'
+        + '<div id="adminReportsPane" style="display:none;">'
+        +   '<div class="admin-count" id="reportsCount"></div><div id="reportsList"></div>'
+        +   '<button type="button" class="admin-more" id="reportsMore" style="display:none;">Carica altre</button>'
+        + '</div>'
+        + '<div class="admin-note">Cognome ridotto all\'iniziale ed email nascosta: con "mostra" vedi l\'email intera di una persona e l\'accesso viene scritto nel registro (conservato 12 mesi). "Dispositivo" si conosce solo per chi ha attivato le notifiche. Piattaforma, versione dell\'app e ultimo accesso dell\'app compariranno qui appena l\'app li invia.</div>';
+      contentEl.innerHTML = html;
 
-      var html = '';
+      function $(id) { return document.getElementById(id); }
 
-      html += '<div class="admin-stats">';
-      html += '<div class="admin-stat"><div class="admin-stat-num">' + (totals.accounts != null ? totals.accounts : '—') + '</div><div class="admin-stat-label">Utenti registrati</div></div>';
-      html += '<div class="admin-stat"><div class="admin-stat-num">' + (totals.withApp != null ? totals.withApp : '—') + '</div><div class="admin-stat-label">Con notifiche attive (' + pct(totals.withApp, totals.accounts) + ')</div></div>';
-      html += '<div class="admin-stat"><div class="admin-stat-num">' + (totals.events != null ? totals.events : '—') + '</div><div class="admin-stat-label">Eventi creati in totale</div></div>';
-      html += '<div class="admin-stat"><div class="admin-stat-num">' + (totals.responses != null ? totals.responses : '—') + '</div><div class="admin-stat-label">Risposte a eventi</div></div>';
-      html += '</div>';
-
-      if (dashboard.generatedAt) {
-        html += '<div class="admin-updated">Aggiornato al ' + SeevaData.escapeHTML(fmtDate(dashboard.generatedAt)) + '</div>';
-      }
-
-      html += '<div class="admin-table-wrap"><table class="admin-table"><thead><tr>'
-        + '<th>Utente</th><th>Registrato</th><th>Notifiche attive</th><th>Eventi creati</th><th>Risposte</th><th>Invitato a</th><th>Ultima risposta</th>'
-        + '</tr></thead><tbody>';
-
-      users.forEach(function (u) {
-        var fullName = [u.nome, u.cognome].filter(Boolean).join(' ');
-        html += '<tr>'
-          + '<td><div class="admin-user-name">' + SeevaData.escapeHTML(u.username || '—') + '</div>'
-          + (fullName ? '<div class="admin-user-email">' + SeevaData.escapeHTML(fullName) + '</div>' : '')
-          + '<div class="admin-user-email">' + SeevaData.escapeHTML(u.email || '') + '</div></td>'
-          + '<td>' + SeevaData.escapeHTML(fmtDate(u.createdAt)) + '</td>'
-          + '<td><span class="admin-app-badge ' + (u.hasApp ? 'yes' : 'no') + '">' + (u.hasApp ? 'Sì' : 'No') + '</span></td>'
+      /* ---- utenti ---- */
+      var PAGE = 50, uOffset = 0, uLoading = false;
+      function userRow(u) {
+        var name = [u.nome, u.cognomeIniziale].filter(Boolean).join(' ');
+        var methods = (u.methods || []).map(function (m) { return METHOD[m] || m; }).join(', ') || '—';
+        var dev = (u.platforms || []).slice();
+        if (u.lastPlatform) dev.push(u.lastPlatform + (u.lastAppVersion ? ' ' + u.lastAppVersion : ''));
+        var last = u.lastSeenAt || u.lastSignInAt;
+        return '<tr>'
+          + '<td><div class="admin-user-name">' + E(u.username || '—') + '</div>'
+          + (name ? '<div class="admin-user-email">' + E(name) + '</div>' : '')
+          + '<div class="admin-user-email"><span data-email-for="' + E(u.id) + '">' + E(u.emailMascherata || '') + '</span>'
+          + (u.emailMascherata ? '<button type="button" class="admin-mini-btn" data-reveal="' + E(u.id) + '">mostra</button>' : '') + '</div></td>'
+          + '<td>' + E(fmtDate(u.createdAt)) + '</td>'
+          + '<td>' + E(fmtDate(last)) + '</td>'
+          + '<td>' + E(methods) + '</td>'
+          + '<td>' + (dev.length ? E(dev.join(', ')) : '—') + '</td>'
           + '<td>' + (u.eventsCreated != null ? u.eventsCreated : 0) + '</td>'
           + '<td>' + (u.eventsResponded != null ? u.eventsResponded : 0) + '</td>'
           + '<td>' + (u.eventsInvited != null ? u.eventsInvited : 0) + '</td>'
-          + '<td>' + SeevaData.escapeHTML(fmtDate(u.lastResponseAt)) + '</td>'
           + '</tr>';
+      }
+      async function loadUsers(reset) {
+        if (uLoading) return;
+        uLoading = true;
+        if (reset) uOffset = 0;
+        try {
+          var r = await SeevaData.getAdminUsers({
+            search: $('fSearch').value.trim(), method: $('fMethod').value, platform: $('fPlatform').value,
+            lang: $('fLang').value, active: $('fActive').value, limit: PAGE, offset: uOffset
+          });
+          if (!r.authorized) { contentEl.innerHTML = '<p class="admin-msg">Questa pagina è visibile solo all\'amministratore.</p>'; return; }
+          var rows = (r.users || []).map(userRow).join('');
+          if (reset) $('usersBody').innerHTML = rows; else $('usersBody').insertAdjacentHTML('beforeend', rows);
+          uOffset += (r.users || []).length;
+          $('usersCount').textContent = uOffset + ' di ' + (r.total || 0) + ' utenti';
+          $('usersMore').style.display = uOffset < (r.total || 0) ? '' : 'none';
+        } catch (err) {
+          $('usersCount').textContent = 'Errore: ' + SeevaData.friendlyErrorMessage(err);
+        }
+        uLoading = false;
+      }
+      var searchTimer = null;
+      $('fSearch').addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { loadUsers(true); }, 350); });
+      ['fMethod', 'fPlatform', 'fLang', 'fActive'].forEach(function (id) { $(id).addEventListener('change', function () { loadUsers(true); }); });
+      $('usersMore').addEventListener('click', function () { loadUsers(false); });
+      $('usersBody').addEventListener('click', async function (e) {
+        var btn = e.target.closest ? e.target.closest('[data-reveal]') : null;
+        if (!btn) return;
+        var uid = btn.getAttribute('data-reveal');
+        btn.disabled = true;
+        try {
+          var r = await SeevaData.revealAdminEmail(uid);
+          if (r && r.authorized && r.email) {
+            var span = document.querySelector('[data-email-for="' + uid + '"]');
+            if (span) span.textContent = r.email;
+            btn.remove();
+          } else { btn.disabled = false; }
+        } catch (err) { btn.disabled = false; }
       });
 
-      html += '</tbody></table></div>';
+      /* ---- segnalazioni ---- */
+      var rOffset = 0, rLoading = false, rLoaded = false;
+      function reportCard(x) {
+        return '<div class="admin-report">'
+          + '<div class="admin-report-head">' + E(fmtDate(x.createdAt)) + ' · ' + E(x.username || 'ospite') + (x.tipo ? ' · ' + E(x.tipo) : '') + '</div>'
+          + '<div class="admin-report-msg">' + E(x.message || '') + '</div>'
+          + '<div class="admin-report-meta">' + (x.pageUrl ? E(x.pageUrl) : '') + (x.userAgent ? '<br>' + E(x.userAgent) : '') + '</div>'
+          + '</div>';
+      }
+      async function loadReports(reset) {
+        if (rLoading) return;
+        rLoading = true;
+        if (reset) rOffset = 0;
+        try {
+          var r = await SeevaData.getAdminReports({ limit: PAGE, offset: rOffset });
+          if (!r.authorized) { contentEl.innerHTML = '<p class="admin-msg">Questa pagina è visibile solo all\'amministratore.</p>'; return; }
+          var cards = (r.reports || []).map(reportCard).join('');
+          if (reset) $('reportsList').innerHTML = cards; else $('reportsList').insertAdjacentHTML('beforeend', cards);
+          rOffset += (r.reports || []).length;
+          rLoaded = true;
+          $('reportsCount').textContent = rOffset + ' di ' + (r.total || 0) + ' segnalazioni';
+          $('reportsMore').style.display = rOffset < (r.total || 0) ? '' : 'none';
+        } catch (err) {
+          $('reportsCount').textContent = 'Errore: ' + SeevaData.friendlyErrorMessage(err);
+        }
+        rLoading = false;
+      }
+      $('reportsMore').addEventListener('click', function () { loadReports(false); });
 
-      html += '<div class="admin-note">"Notifiche attive" = ha dato il permesso per le notifiche push su almeno un dispositivo. Non tracciamo l\'installazione in sé: chi installa l\'app ma non attiva le notifiche risulta "No". Le email di sistema (invito, amicizia, evento modificato/eliminato) vengono già mandate solo a chi risulta "No" qui.</div>';
+      document.querySelector('.admin-tabs').addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-tab]') : null;
+        if (!b) return;
+        var tab = b.getAttribute('data-tab');
+        Array.prototype.forEach.call(document.querySelectorAll('.admin-tab'), function (x) { x.classList.toggle('on', x === b); });
+        $('adminUsersPane').style.display = tab === 'users' ? '' : 'none';
+        $('adminReportsPane').style.display = tab === 'reports' ? '' : 'none';
+        if (tab === 'reports' && !rLoaded) loadReports(true);
+      });
 
-      contentEl.innerHTML = html;
+      loadUsers(true);
     })();
   </script>
 </body>
