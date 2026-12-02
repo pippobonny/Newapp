@@ -31,6 +31,23 @@ Deno.serve(async (req: Request) => {
     const { data: event, error: eventErr } = await admin.from("events").select("id, name, created_by, created_by_account_id").eq("id", eventId).maybeSingle();
     if (eventErr || !event) return json({ skipped: true, reason: "evento non trovato" });
 
+    // Controllo sicurezza (2026-12-02): la funzione e' aperta anche agli ospiti
+    // senza account, quindi non ci si fida del client. upsert_participant_v2 e
+    // withdraw_from_event scrivono un avviso in event_notices a ogni risposta
+    // vera: si notifica solo se ce n'e' uno recente, per quel nome, quell'evento
+    // e quella risposta. Prima chiunque poteva far partire push false.
+    const { data: recent } = await admin.from("event_notices").select("message")
+      .eq("recipient_name", event.created_by).eq("event_name", event.name)
+      .gte("created_at", new Date(Date.now() - 10 * 60 * 1000).toISOString());
+    const who = responderName.toLowerCase();
+    const phrase = available ? " ha risposto: ci sarà per «" : maybe ? " ha risposto: forse per «" : " ha risposto: non ci sarà per «";
+    const genuine = (recent || []).some((n: any) => {
+      const m = String(n.message || "").toLowerCase();
+      return m.startsWith(who + phrase.toLowerCase())
+        || (!available && !maybe && m.startsWith(who + " ha segnalato che non potrà esserci"));
+    });
+    if (!genuine) return json({ skipped: true, reason: "nessuna risposta recente corrispondente" });
+
     let organizerAccountId: string | null = event.created_by_account_id || null;
     if (!organizerAccountId && event.created_by) {
       const { data: organizerAcc } = await admin.from("accounts").select("id").ilike("username", event.created_by).maybeSingle();

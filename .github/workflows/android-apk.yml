@@ -29,6 +29,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # File riservati (2026-12-02): il repo e' pubblico, quindi google-services.json
+      # e la chiave di firma di prova NON stanno piu' in git. Si ricreano dai segreti
+      # GOOGLE_SERVICES_JSON_B64 e SEEVA_TEST_KEYSTORE_B64 (base64). Se un segreto
+      # manca e il file e' ancora nel repo, si usa quello del repo.
+      - name: Ricrea i file riservati
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          KS_B64: ${{ secrets.SEEVA_TEST_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$GS_B64" ]; then echo "$GS_B64" | base64 -d > _app_android/android/app/google-services.json; fi
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > _app_android/android/app/seeva-test.keystore; fi
+          test -s _app_android/android/app/google-services.json || { echo "ERRORE: manca google-services.json (segreto GOOGLE_SERVICES_JSON_B64)"; exit 1; }
+          test -s _app_android/android/app/seeva-test.keystore || { echo "ERRORE: manca seeva-test.keystore (segreto SEEVA_TEST_KEYSTORE_B64)"; exit 1; }
+
       # Versione unica (file VERSION nella radice, usato anche da iPhone)
       - name: Leggi la versione
         run: echo "SEEVA_VERSION=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
