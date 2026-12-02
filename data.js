@@ -1996,6 +1996,14 @@
       if (ok) global.document.documentElement.classList.add('seeva-google-native');
     });
   }
+  /* 2026-12-02: se un passaggio del login Google nativo si pianta, l'errore
+     dice quale (prima restava tutto fermo senza messaggi). */
+  function withStageTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error(label)); }, ms);
+      Promise.resolve(promise).then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
   async function signInWithGoogleNative() {
     var P = googleNativePlugin();
     if (!P) throw new Error('L\'accesso con Google nativo funziona solo nell\'app Android.');
@@ -2018,17 +2026,18 @@
       throw err;
     }
     if (!r || !r.idToken) throw new Error('Google non ha risposto, riprova.');
+    if (global.console) console.log('[google] token ricevuto dal telefono (passaggio 1 ok)');
 
     var opts = { provider: 'google', token: r.idToken };
     if (rawNonce) opts.nonce = rawNonce;
-    var res = await supabase.auth.signInWithIdToken(opts);
+    var res = await withStageTimeout(supabase.auth.signInWithIdToken(opts), 20000, 'Supabase non risponde (passaggio 2)');
     if (res.error) throwSupabaseError(res.error);
     // 2026-11-30: la sessione appena creata si passa direttamente, senza
     // riaspettare onAuthStateChange (se scadeva il timeout risultava "nessuna
     // sessione" e l'app restava ferma sulla schermata di accesso, in silenzio).
     var sess = res.data && res.data.session;
     if (!sess) throw new Error('Google ha risposto ma l\'accesso non e\' stato completato, riprova.');
-    var st = await getGoogleSignupState(sess);
+    var st = await withStageTimeout(getGoogleSignupState(sess), 20000, 'Profilo non letto (passaggio 3)');
     if (!st) throw new Error('Accesso con Google non completato, riprova.');
     return st;
   }
