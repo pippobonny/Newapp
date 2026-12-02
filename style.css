@@ -4336,8 +4336,11 @@ a.back-btn {
 a.back-btn svg { width: 19px; height: 19px; }
 .phone:not(.has-tabbar) .screen:has(> a.back-btn) > .header.simple:not(.home-header),
 .phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 66px; }
-/* eventi.html la nasconde con style="display:none" finché non serve */
-.screen:has(> a.back-btn[style*="none"]) > .header.simple { padding-left: 20px !important; }
+/* eventi.html la nasconde con style="display:none" finché non serve.
+   2026-12-02: lo spazio si toglie SOLO se nessuna freccia e' visibile. Prima bastava UNA freccia
+   nascosta: in profilo.html ce ne sono due (una sempre nascosta) e la freccia visibile copriva
+   il titolo ("Profilo" diventava "filo"). */
+.screen:has(> a.back-btn):not(:has(> a.back-btn:not([style*="none"]))) > .header.simple { padding-left: 20px !important; }
 /* Condividi resta in basso a destra (pagina evento): la coccinella gli sta a sinistra */
 .phone:has(#shareFab:not([style*="none"])) .report-problem-btn { right: 84px; }
 
