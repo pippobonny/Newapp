@@ -15,3 +15,14 @@ _store_apple/segreti-apple/
 *.p8
 *.p12
 *.mobileprovision
+
+# Pulizia cartelle (2026-12-02): backup, roba da cancellare e file con segreti restano fuori da git
+_backup/
+_da_cancellare/
+__pycache__/
+.claude/settings.local.json
+_app_android/google-services.json
+_app_android/android/app/google-services.json
+*.keystore
+branding/vencoti/
+anteprima_landing/
