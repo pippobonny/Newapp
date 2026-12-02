@@ -19,6 +19,7 @@ const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { sta
 // M6 (audit 26/11/2026): massimo 5 richieste ogni 15 minuti dallo stesso indirizzo IP
 // (in memoria, vale per l'istanza della funzione: basta a fermare chi ne manda centinaia).
 const ipHits = new Map<string, number[]>();
+const pendingMailAt = new Map<string, number>(); // Fase 2: ultima mail "finisci la registrazione" per indirizzo
 function tooManyFromIp(req: Request, max = 5, windowMs = 15 * 60 * 1000): boolean {
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?";
   const now = Date.now();
@@ -46,7 +47,39 @@ Deno.serve(async (req: Request) => {
     const { data: result, error } = await admin.rpc("begin_password_reset", { p_email: email });
     if (error) return json({ error: error.message }, 500);
     // Risposta SEMPRE uguale, trovato o no.
-    if (!result || !result.found || !resendKey) return json({ ok: true });
+    if (!resendKey) return json({ ok: true });
+    if (!result || !result.found) {
+      // Fase 2 (02/12/2026): chi ha iniziato con Apple/Google e non ha finito il profilo non ha una password da
+      // reimpostare: gli si scrive come finire la registrazione (la mail va solo alla casella dell'interessato,
+      // all'utente che ha chiesto si risponde comunque "ok"). Max 1 mail ogni 2 minuti per indirizzo.
+      if (!result || !result.throttled) {
+        const key = email.toLowerCase();
+        const last = pendingMailAt.get(key) || 0;
+        if (Date.now() - last > 2 * 60 * 1000) {
+          const { data: pending } = await admin.rpc("incomplete_signup_provider", { p_email: email });
+          const nm = pending === "apple" ? "Apple" : pending === "google" ? "Google" : "";
+          if (nm) {
+            pendingMailAt.set(key, Date.now());
+            if (pendingMailAt.size > 5000) pendingMailAt.clear();
+            const htmlPending = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#3D2244;">'
+              + '<div style="text-align:center; margin-bottom:18px;"><img src="https://seeva.it/icon-192.png" width="44" height="44" alt="seeva" style="border-radius:13px; display:inline-block;"></div>'
+              + (en
+                ? '<h2>Finish your seeva sign-up</h2><p>You started signing up with ' + nm + ' but did not finish. There is no password to reset: open seeva and tap &ldquo;Continue with ' + nm + '&rdquo; to choose your username and date of birth.</p>'
+                : '<h2>Finisci la registrazione su seeva</h2><p>Hai iniziato a registrarti con ' + nm + ' ma non hai finito. Non c\'è nessuna password da reimpostare: apri seeva e tocca &laquo;Continua con ' + nm + '&raquo; per scegliere nome utente e data di nascita.</p>')
+              + '<p><a href="' + siteUrl + '/profilo.html" style="display:inline-block; background:#FF7A29; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Open seeva' : 'Apri seeva') + ' &rarr;</a></p>'
+              + '<p style="font-size:12px; color:#8C7C91;">' + (en ? 'If it was not you, just ignore this email.' : 'Se non sei stato tu, ignora pure questa email.') + '</p>'
+              + '</div>';
+            const sentPending = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ from: fromAddress, to: [email], subject: en ? "Finish your seeva sign-up" : "Finisci la registrazione su seeva", html: htmlPending })
+            });
+            if (!sentPending.ok) console.error("request-password-reset: Resend (profilo incompleto) ha risposto", sentPending.status);
+          }
+        }
+      }
+      return json({ ok: true });
+    }
 
     const uname = String(result.username || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const resetUrl = siteUrl + "/profilo.html?resetToken=" + encodeURIComponent(result.token);

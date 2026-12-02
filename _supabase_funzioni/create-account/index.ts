@@ -33,6 +33,8 @@ const corsHeaders = {
 function errRes(message: string, status = 400) {
   return new Response(JSON.stringify({ error: message }), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 }
+// Fase 2 (02/12/2026): il messaggio spiega come entrare invece di fermarsi a "gia' registrata".
+const ALREADY_HAVE_ACCOUNT = "Hai già un account con questa email: accedi con Google, Apple o con email e password (se non ricordi la password usa «Password dimenticata»).";
 // ilike senza jolly: confronto esatto ignorando maiuscole/minuscole
 const literal = (s: string) => s.replace(/[\\%_]/g, (m) => "\\" + m);
 
@@ -117,7 +119,18 @@ Deno.serve(async (req: Request) => {
     if (existingUsername && existingUsername.length) return errRes("Questo nome utente e' gia' in uso");
 
     const { data: existingEmail } = await admin.from("accounts").select("id").ilike("email", literal(email)).limit(1);
-    if (existingEmail && existingEmail.length) return errRes("Questa email e' gia' registrata");
+    if (existingEmail && existingEmail.length) return errRes(ALREADY_HAVE_ACCOUNT);
+
+    // Fase 2 (02/12/2026): chi ha iniziato con Apple/Google e non ha finito il profilo non ha una riga in
+    // accounts ma esiste gia' in Auth. NON gli si imposta una password da qui (chiunque conosca l'email
+    // potrebbe impossessarsi di quell'accesso): si indica di finire con lo stesso tasto.
+    const { data: pendingProvider } = await admin.rpc("incomplete_signup_provider", { p_email: email });
+    if (pendingProvider) {
+      const nm = pendingProvider === "apple" ? "Apple" : pendingProvider === "google" ? "Google" : "";
+      return errRes(nm
+        ? "Hai già iniziato la registrazione con " + nm + ": tocca «Continua con " + nm + "» per finirla."
+        : "Questa email risulta già usata ma la registrazione non è stata completata: scrivici a seeva.app@gmail.com.");
+    }
 
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email,
@@ -125,6 +138,7 @@ Deno.serve(async (req: Request) => {
       email_confirm: true
     });
     if (createErr || !created || !created.user) {
+      if (createErr && /already|registered|exists/i.test(createErr.message || "")) return errRes(ALREADY_HAVE_ACCOUNT);
       return errRes(createErr ? createErr.message : "Impossibile creare l'account");
     }
 
