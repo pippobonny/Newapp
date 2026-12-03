@@ -1814,7 +1814,11 @@
         // copiava e spediva in giro link su quel dominio vecchio — sempre
         // SeevaData.SITE_URL (il dominio vero), non da dove si sta
         // guardando la pagina in quel momento.
-        var shareUrl = SeevaData.SITE_URL + window.location.pathname + window.location.search;
+        // Dalla 1.0.1 chi non ha l'account non legge più l'evento col solo id:
+          // il link da girare è quello col token (amico.html?token=...).
+          var shareUrl = event.shareToken
+            ? SeevaData.SITE_URL + '/amico.html?token=' + encodeURIComponent(event.shareToken)
+            : SeevaData.SITE_URL + window.location.pathname + window.location.search;
 
         // il link da condividere lo vede solo chi organizza, e solo finché
         // ha ancora senso invitare gente: una volta confermato (o passato)
@@ -4028,7 +4032,11 @@
         if (!shareFab) return;
 
         shareFab.addEventListener('click', function () {
-          var shareUrl = SeevaData.SITE_URL + window.location.pathname + window.location.search;
+          // Dalla 1.0.1 chi non ha l'account non legge più l'evento col solo id:
+          // il link da girare è quello col token (amico.html?token=...).
+          var shareUrl = event.shareToken
+            ? SeevaData.SITE_URL + '/amico.html?token=' + encodeURIComponent(event.shareToken)
+            : SeevaData.SITE_URL + window.location.pathname + window.location.search;
 
           // Testo completo (Fil, 2026-10-03): data, luogo, descrizione e link
           // dentro al testo. Il link va nel "text" e non anche in "url":

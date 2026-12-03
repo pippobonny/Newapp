@@ -2152,7 +2152,9 @@
         // ma il link poi non si vedeva e il popup restava fermo 10 secondi.
         // Ora qui c'è subito "Condividi il link" (WhatsApp ecc.) e "Vai
         // all'evento"; toccando fuori si va all'evento. Niente attesa fissa.
-        var shareUrl = SeevaData.SITE_URL + '/' + href;
+        // Dalla 1.0.1 chi non ha l'account non legge più l'evento col solo id:
+        // il link da girare è quello col token (amico.html?token=...).
+        var shareUrl = SeevaData.SITE_URL + '/' + (event.shareToken ? 'amico.html?token=' + encodeURIComponent(event.shareToken) : href);
         var actions = document.createElement('div');
         actions.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:16px;';
         actions.innerHTML = ''
