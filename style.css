@@ -5351,8 +5351,9 @@ html.sheet-open .toast, .toast.at-top { position: fixed; z-index: 85; top: calc(
 .onb.is-out { opacity: 0; transform: scale(1.03); transition: opacity .35s ease, transform .35s ease; }
 .onb-skip { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; z-index: 2; border: 0; background: var(--card);
   color: var(--ink-soft); font: 600 14px 'Inter', sans-serif; padding: 8px 14px; border-radius: 999px; box-shadow: 0 2px 8px rgba(58,50,90,.08); cursor: pointer; }
-.onb-track { flex: 1; display: flex; transition: transform .55s cubic-bezier(.32,1.15,.6,1); min-height: 0; }
-.onb-slide { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 28px 10px; text-align: center; }
+.onb-track { flex: 1; display: flex; width: 100%; min-width: 0; transition: transform .55s cubic-bezier(.32,1.15,.6,1); min-height: 0; }
+.onb-slide { flex: 0 0 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 28px 10px; text-align: center; }
+.onb-art > * { max-width: 100%; }
 .onb-art { height: 230px; width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin-bottom: 26px; }
 .onb-title { font-family: 'Fraunces', serif; font-weight: 700; font-size: 27px; color: var(--ink); margin: 0 0 10px; text-wrap: balance; }
 .onb-text { font: 400 16px/1.5 'Inter', sans-serif; color: var(--ink-soft); margin: 0; max-width: 300px; }
@@ -5369,7 +5370,7 @@ html.sheet-open .toast, .toast.at-top { position: fixed; z-index: 85; top: calc(
 .onb-next:active { transform: scale(.97); }
 
 /* disegni */
-.onb-cal { display: grid; grid-template-columns: repeat(7, 34px); gap: 8px; background: var(--card); padding: 18px; border-radius: 22px; box-shadow: var(--shadow); }
+.onb-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 34px)); gap: 8px; width: 100%; max-width: 322px; box-sizing: border-box; background: var(--card); padding: 18px; border-radius: 22px; box-shadow: var(--shadow); }
 .onb-dow { font: 600 11px 'Inter', sans-serif; color: var(--ink-soft); text-align: center; }
 .onb-day { height: 34px; border-radius: 11px; display: grid; place-items: center; font: 600 14px 'Inter', sans-serif; color: var(--ink); }
 .onb-day.is-on { background: var(--accent-ink); color: #fff; transform: scale(.4); opacity: 0; }
