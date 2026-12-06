@@ -5447,3 +5447,12 @@ html.sheet-open .toast, .toast.at-top { position: fixed; z-index: 85; top: calc(
   color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .pw-eye:focus-visible { outline: 2px solid var(--ink-soft); outline-offset: -4px; }
+
+/* Tastiera Android aperta (vedi initKeyboardInsets in script.js, 2026-12-06):
+   la pagina si restringe all'altezza visibile sopra la tastiera, cosi' si
+   scorre fino in fondo e il campo attivo non resta nascosto. I fogli a comparsa
+   (sv-sheet) si fermano sopra la tastiera. */
+html.kb-open .phone { height: var(--kb-vh) !important; }
+html.kb-open .sv-sheet-overlay { bottom: var(--kb-height, 0px); }
+html.kb-open .sv-sheet { max-height: calc(var(--kb-vh) - 24px); }
+html.kb-open .pp-overlay { bottom: 0; }

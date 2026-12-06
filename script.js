@@ -1822,6 +1822,57 @@
     });
   }
 
+  /* ---------- Tastiera che copre la pagina (Fil, 2026-12-06) ----------
+     Su Android (app e browser) la tastiera si apre SOPRA la pagina senza
+     restringerla: il fondo di .phone/.content resta nascosto sotto la tastiera,
+     non si riesce a scorrere fino in fondo e il campo che si sta scrivendo
+     (es. Descrizione in Crea evento) puo' stare dietro la tastiera.
+     Qui misuriamo l'altezza visibile vera (visualViewport) e: 1) restringiamo
+     .phone a quella altezza (--kb-vh, vedi style.css html.kb-open), cosi' tutto
+     il contenuto scorre fino in fondo sopra la tastiera; 2) portiamo il campo
+     attivo al centro della parte visibile. Su iPhone non si tocca: li' ci pensa
+     gia' iOS (e initKeyboardAwareNavbar). */
+  function initKeyboardInsets() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var root = document.documentElement;
+    var isAndroid = /Android/i.test(navigator.userAgent || '');
+    if (!isAndroid || root.classList.contains('seeva-ios')) return;
+    var FIELDS = ['INPUT', 'TEXTAREA', 'SELECT'];
+    var scrollTimer = null;
+
+    function activeField() {
+      var a = document.activeElement;
+      return (a && (FIELDS.indexOf(a.tagName) !== -1 || a.isContentEditable)) ? a : null;
+    }
+    function bringIntoView() {
+      var f = activeField();
+      if (!f) return;
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(function () {
+        try { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignora */ }
+      }, 120);
+    }
+    function update() {
+      var covered = window.innerHeight - vv.height - vv.offsetTop;
+      var open = covered > 120 && !!activeField();
+      if (open) {
+        root.style.setProperty('--kb-vh', Math.round(vv.height) + 'px');
+        root.style.setProperty('--kb-height', Math.round(covered) + 'px');
+        if (!root.classList.contains('kb-open')) { root.classList.add('kb-open'); }
+        bringIntoView();
+      } else if (root.classList.contains('kb-open')) {
+        root.classList.remove('kb-open');
+        root.style.removeProperty('--kb-vh');
+        root.style.removeProperty('--kb-height');
+      }
+    }
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    document.addEventListener('focusin', function () { window.setTimeout(update, 250); });
+    document.addEventListener('focusout', function () { window.setTimeout(update, 150); });
+  }
+
   /* ---------- splash screen "veramente breve" alla prima apertura ----------
      Solo in Home (l'unica pagina con #splashScreen nell'HTML — le altre non
      ce l'hanno, quindi qui non fanno nulla), e solo quando sono passate
@@ -3050,6 +3101,7 @@
     initAttendanceBadge();
     initPendingToast();
     initKeyboardAwareNavbar();
+    initKeyboardInsets();
     initBottomOverscrollGuard();
     initSplashScreen();
     initHomeInstallPrompt();
