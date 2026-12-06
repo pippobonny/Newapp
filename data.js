@@ -3453,6 +3453,56 @@
     return getEventById(eventId);
   }
 
+  /* "Riapri il voto" (Filippo, 2026-12-06, dal menu ⋮ dell'organizzatore):
+     toglie la conferma (data e luogo) e fa ripartire il voto, così chi
+     vuole può cambiare risposta. Solo eventi a più date già "confermati".
+     La scadenza si sposta in avanti da sola: computeVoteDeadline usa
+     vote_opened_at (come quando si aggiunge una data) e send-event-reminders
+     fa lo stesso calcolo, quindi non serve toccare il server.
+     Se hanno già risposto TUTTI, il voto si richiuderebbe subito: in quel
+     caso non si fa nulla e si ritorna { ok:false, reason:'all-responded' }.
+     Avvisa gli invitati (avviso in-app + push generico "evento modificato"). */
+  async function reopenVote(eventId) {
+    var current = await getEventById(eventId);
+    if (!current) throw new Error('Evento non trovato.');
+    if ((current.dateOptions || []).length < 2) return { ok: false, reason: 'single-date' };
+    var nowISO = new Date().toISOString();
+    var probe = JSON.parse(JSON.stringify(current));
+    probe.confirmedDateOptionId = null;
+    probe.confirmedLocationOptionId = null;
+    probe.manuallyCancelled = false;
+    probe.voteOpenedAt = nowISO;
+    var after = computeEventStatus(probe).status;
+    if (after !== 'waiting' && after !== 'almost') return { ok: false, reason: 'all-responded' };
+
+    var res = await supabase.from('events').update({
+      confirmed_date_option_id: null,
+      confirmed_location_option_id: null,
+      vote_opened_at: nowISO,
+      vote_close_notified_at: null
+    }).eq('id', eventId);
+    if (res.error) throw new Error(res.error.message);
+    clearEventsCache();
+
+    var organizerLower = (current.createdBy || '').trim().toLowerCase();
+    var names = (current.invitees || []).map(function (i) { return i.name; }).filter(function (n) {
+      return n && n.trim().toLowerCase() !== organizerLower;
+    });
+    if (names.length) {
+      pushEventNotices(names.map(function (n) {
+        return {
+          recipient_name: n,
+          event_id: eventId,
+          event_name: current.name,
+          message: '"' + current.name + '" è tornato in votazione: l\'organizzatore ha riaperto il voto, puoi cambiare la tua risposta.',
+          emoji: '🗳️'
+        };
+      }));
+      notifyEventModified(eventId, current.name, names, []);
+    }
+    return { ok: true, event: await getEventById(eventId) };
+  }
+
   async function cancelEventManually(eventId) {
     var res = await supabase
       .from('events')
@@ -4151,22 +4201,11 @@
     var noConfirmation = allOpts.length === 1 && !event.manuallyCancelled && !allSaidNo &&
       (!!confirmedOption || allOpts[0].dateISO >= '2026-10-04');
 
-    // Più date, conferma automatica a maggioranza (Filippo, 2026-11-13): se
-    // PIÙ DELLA METÀ degli invitati totali (organizzatore compreso) è
-    // disponibile per lo stesso giorno, l'evento è confermato su quel giorno.
-    // Vince chi ha più sì, a parità la data più vicina. Si ricalcola a ogni
-    // risposta (nessuna scrittura sul DB): se i voti cambiano l'evento si
-    // riapre o passa a un altro giorno. La conferma manuale ha la precedenza.
-    var majorityOption = null;
-    if (isMultiDate && !confirmedOption && !event.manuallyCancelled && totalInvited !== null) {
-      var orgIsPart = participants.some(function (p) { return (p.name || '').trim().toLowerCase() === organizerLower; });
-      var totalPeople = Math.max(totalInvited + (orgIsPart ? 1 : 0), participants.length);
-      var bestVotes = 0;
-      candidateOptions.slice().sort(function (a, b) { return a.dateISO < b.dateISO ? -1 : (a.dateISO > b.dateISO ? 1 : 0); }).forEach(function (o) {
-        var v = participants.filter(function (p) { return (p.availableDateOptionIds || []).indexOf(o.id) !== -1; }).length;
-        if (v * 2 > totalPeople && v > bestVotes) { bestVotes = v; majorityOption = o; }
-      });
-    }
+    // NIENTE conferma automatica "a maggioranza" (Filippo, 2026-12-06: tolta;
+    // c'era dal 2026-11-13). Con più date l'evento si conferma solo quando
+    // hanno risposto tutti, o scade il voto, o conferma l'organizzatore:
+    // finché nessuna delle tre è vera resta "in attesa" con la data "in
+    // testa ai voti" (non definitiva). Identico a send-event-reminders.
 
     var status = 'waiting';
     var cancelledManually = false;
@@ -4176,9 +4215,6 @@
     } else if (noConfirmation) {
       status = 'done';
       bestOption = allOpts[0];
-    } else if (majorityOption) {
-      status = 'done';
-      bestOption = majorityOption;
     } else if (event.manuallyCancelled) {
       status = 'cancelled';
       cancelledManually = true;
@@ -4309,7 +4345,7 @@
     var confirmedId = event.confirmedDateOptionId ||
       ((event.dateOptions || []).length === 1 ? event.dateOptions[0].id : null);
     if (!confirmedId) {
-      // Più date confermate a maggioranza (nessun id sul DB).
+      // Data unica o voto chiuso (nessun id sul DB): si ricava dallo stato calcolato.
       var infoC = computeEventStatus(event);
       if ((infoC.status === 'done' || infoC.status === 'passato') && infoC.bestOption) confirmedId = infoC.bestOption.id;
     }
@@ -5134,6 +5170,7 @@
     deleteEvent: deleteEvent,
     confirmEventDate: confirmEventDate,
     cancelEventManually: cancelEventManually,
+    reopenVote: reopenVote,
     setEventOutcome: setEventOutcome,
     getEventNotices: getEventNotices,
     upsertParticipant: upsertParticipant,

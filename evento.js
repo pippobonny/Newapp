@@ -1846,6 +1846,10 @@
 
         var menuEditLinkEl = document.getElementById('menuEditLink');
         if (menuEditLinkEl) menuEditLinkEl.style.display = isOrganizer ? '' : 'none';
+        // "Riapri il voto" (2026-12-06): solo organizzatore, evento a più date
+        // già confermato (e non ancora passato) — vedi SeevaData.reopenVote.
+        var menuReopenVoteBtnEl = document.getElementById('menuReopenVoteBtn');
+        if (menuReopenVoteBtnEl) menuReopenVoteBtnEl.style.display = (isOrganizer && info.status === 'done' && (event.dateOptions || []).length > 1) ? '' : 'none';
         var menuDeleteBtnEl = document.getElementById('menuDeleteBtn');
         if (menuDeleteBtnEl) menuDeleteBtnEl.style.display = isOrganizer ? '' : 'none';
         var menuRemoveFromHomeBtnEl = document.getElementById('menuRemoveFromHomeBtn');
@@ -3983,6 +3987,30 @@
             // l'evento appena rimosso/eliminato non ha più una categoria
             // sensata da cui ripartire. Home.
             window.location.href = 'index.html';
+          });
+        }
+
+        var reopenVoteBtn = document.getElementById('menuReopenVoteBtn');
+        if (reopenVoteBtn) {
+          reopenVoteBtn.addEventListener('click', async function () {
+            dropdown.classList.remove('open');
+            var sureReopen = await SeevaUI.ask('Riaprire il voto di "' + event.name + '"? La data confermata viene tolta e tutti possono cambiare la loro risposta. Gli invitati ricevono un avviso.');
+            if (!sureReopen) return;
+            var result;
+            try {
+              result = await SeevaData.reopenVote(event.id);
+            } catch (err) {
+              SeevaUI.alert('Non sono riuscito a riaprire il voto (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
+              return;
+            }
+            if (!result.ok) {
+              SeevaUI.alert(result.reason === 'all-responded'
+                ? 'Hanno già risposto tutti, quindi il voto si richiuderebbe subito.'
+                : 'Non si può riaprire il voto di questo evento.');
+              return;
+            }
+            event = result.event;
+            render();
           });
         }
 
