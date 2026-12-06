@@ -4579,6 +4579,11 @@ a.back-btn svg { width: 19px; height: 19px; }
    la freccia (posizionata dentro .screen) non deve aggiungerlo una seconda
    volta, altrimenti scende sopra il contenuto. */
 html.seeva-native a.back-btn { top: 15px; }
+/* iPhone (Fil, 2026-12-06): quando l'app si apre da un'altra (es. App Store) iOS
+   mette in alto a sinistra la scritta "Torna su App Store", che arriva piu' in basso
+   della barra di stato e finiva sotto la nostra freccia (toccandola si tornava
+   all'altra app). Freccia piu' bassa solo su iPhone. */
+html.seeva-ios a.back-btn { top: 28px; }
 
 /* =====================================================================
    Transizioni tra pagine fatte dal browser (Fil, 2026-10-26, "super
