@@ -120,6 +120,8 @@
  "Crea il tuo profilo →": "Create your profile →",
  "Crea liste di amici (es. \"Stretti\", \"Conoscenti\") per compilare più in fretta gli invitati quando proponi un evento.": "Create friends lists (e.g. \"Close friends\", \"Acquaintances\") to fill in guests faster when you suggest an event.",
  "Crea profilo": "Create profile",
+ "Creando il profilo accetti l'": "By creating your profile you accept the ",
+ "informativa sulla privacy": "privacy policy",
  "Creane una qui sopra.": "Create one above.",
  "Crei un evento e proponi una o più date possibili. Aggiungi chi vuoi invitare, o mandi un link a tutti.": "Create an event and suggest one or more possible dates. Add who you want to invite, or send everyone a link.",
  "Creo il profilo...": "Creating profile...",

@@ -152,6 +152,23 @@
 
         <div class="form-error" id="createProfileError"></div>
         <button type="button" class="primary-btn" id="createProfileBtn" style="display:none;">Crea profilo</button>
+        <div class="field-hint" id="createPrivacyNote" style="text-align:center; display:none; margin-top:10px;">Creando il profilo accetti l'<a href="privacy.html" target="_blank" rel="noopener">informativa sulla privacy</a>.</div>
+        <script>
+          /* Avviso privacy (2026-12-06): visibile solo quando il tasto e' "Crea profilo"
+             (non in Accedi / Salva modifiche). */
+          (function () {
+            var btn = document.getElementById('createProfileBtn');
+            var note = document.getElementById('createPrivacyNote');
+            if (!btn || !note) return;
+            function sync() {
+              var t = (btn.textContent || '').trim();
+              var show = btn.style.display !== 'none' && (t === 'Crea profilo' || t === 'Create profile');
+              note.style.display = show ? '' : 'none';
+            }
+            new MutationObserver(sync).observe(btn, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+            sync();
+          })();
+        </script>
 
         <div class="field-hint" id="cancelCreateHint" style="text-align:center; display:none; margin-top:12px;"><a href="#" id="cancelCreateLink">Annulla</a></div>
 
