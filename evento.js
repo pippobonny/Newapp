@@ -1127,10 +1127,19 @@
         // date e nessun voto non c'e nessuna data "in testa" (bestOption era
         // solo la prima per default). Fil, 2026-12-07: "in testa" solo quando
         // ha risposto almeno il 50% degli invitati, non al primo voto.
-        if (!isSingleDate && (!votesForBest || info.percent < 50)) return '';
+        var notLeadingYet = !isSingleDate && (!votesForBest || info.percent < 50);
         var dateTimeLabel = SeevaData.formatDateTimeLabel(info.bestOption.dateISO, event.eventTime);
         var labelText, subText;
-        if (isSingleDate) {
+        if (notLeadingYet) {
+          // Sotto il 50% niente "in testa": ma le date proposte devono vedersi
+          // (altrimenti chi organizza non vede nessuna data in pagina).
+          var sortedOpts = (event.dateOptions || []).slice().sort(function (x, y) { return x.dateISO < y.dateISO ? -1 : 1; });
+          dateTimeLabel = sortedOpts.map(function (o) { return SeevaData.shortDateLabel(o.dateISO); }).join(' · ')
+            + (event.eventTime ? ' · ore ' + String(event.eventTime).slice(0, 5) : '');
+          labelText = 'Date proposte';
+          subText = t('{n} di {m} hanno risposto', { n: info.totalResponded, m: info.totalInvited });
+          if (info.voteDeadlineLabel) subText += '<br>Si vota fino a ' + SeevaData.escapeHTML(info.voteDeadlineLabel);
+        } else if (isSingleDate) {
           var rel = SeevaData.daysUntilLabel ? SeevaData.daysUntilLabel(info.bestOption.dateISO) : '';
           labelText = rel === 'oggi' ? 'Oggi' : rel === 'domani' ? 'Domani' : 'Quando';
           subText = votesForBest ? (votesForBest === 1 ? t('1 ci sarà') : t('{n} ci saranno', { n: votesForBest })) : '';
