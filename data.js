@@ -1011,7 +1011,11 @@
   async function compressImageForUpload(file, maxDimension, quality) {
     if (!file || !file.type || file.type.indexOf('image/') !== 0) return file;
     var skipBelowBytes = 350 * 1024; // già leggera: non vale la pena ricomprimere
-    if (file.size && file.size < skipBelowBytes) return file;
+    // Bug Fil, 2026-12-07: foto HEIC (iPhone) piccola = saltava la conversione e
+    // su Android/Chrome compariva l'immagine rotta. Solo i formati che ogni
+    // browser mostra (jpeg/png/webp/gif) possono saltare o restare originali.
+    var isWebFormat = /^image\/(jpeg|png|webp|gif)$/i.test(file.type);
+    if (isWebFormat && file.size && file.size < skipBelowBytes) return file;
 
     try {
       var bitmap;
@@ -1046,9 +1050,13 @@
       var blob = await new Promise(function (resolve) {
         canvas.toBlob(function (b) { resolve(b); }, 'image/jpeg', quality || 0.82);
       });
-      if (!blob || blob.size >= file.size) return file; // se non abbiamo guadagnato nulla, tieni l'originale
+      if (!blob) return file;
+      if (isWebFormat && blob.size >= file.size) return file; // se non abbiamo guadagnato nulla, tieni l'originale
       return blob;
     } catch (err) {
+      // Formato che il browser non sa leggere (es. HEIC su Chrome): meglio dirlo
+      // subito che caricare un file che poi nessuno vede.
+      if (!isWebFormat) throw new Error('Questa foto è in un formato che non si può usare. Scegline un\'altra (JPG o PNG).');
       return file;
     }
   }

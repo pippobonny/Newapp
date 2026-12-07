@@ -219,6 +219,7 @@
  "In attesa che l'organizzatore scelga": "Waiting for the organiser to choose",
  "In testa ai voti": "Leading the vote",
  "Date proposte": "Proposed dates",
+ "Questa foto è in un formato che non si può usare. Scegline un'altra (JPG o PNG).": "This photo is in a format that can't be used. Please choose another one (JPG or PNG).",
  "{n} date · dal {a} al {b}": "{n} dates · from {a} to {b}",
  "{n} di {m} hanno risposto": "{n} of {m} have replied",
  "Luogo ancora da decidere": "Place still to be decided",
