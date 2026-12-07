@@ -2182,7 +2182,7 @@
         // card c'è sempre, a data singola solo con la data (+ ora), vedi
         // buildLeadingDateSummaryHTML.
         var confirmedSummaryHTML = isConfirmedSimple ? buildConfirmedSummaryHTML(info)
-          : (info.status === 'waiting' || info.status === 'almost') ? buildLeadingDateSummaryHTML(info)
+          : (info.status === 'waiting' || info.status === 'almost' || (info.status === 'tie' && info.percent < 50)) ? buildLeadingDateSummaryHTML(info)
           : '';
 
         // "Dove" affiancata a "Tu" in una riga sola, stile riquadri Home
