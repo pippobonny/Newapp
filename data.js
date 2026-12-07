@@ -474,8 +474,8 @@
     var parts = String(iso).split('-').map(Number);
     if (isNaN(d.getTime()) || d.getFullYear() < 1900 || d > new Date() || d.getMonth() + 1 !== parts[1] || d.getDate() !== parts[2]) return 'Controlla la data di nascita.';
     if (isNew) {
-      var limit = new Date(); limit.setFullYear(limit.getFullYear() - 14);
-      if (d > limit) return 'Per registrarti a seeva devi avere almeno 14 anni.';
+      var limit = new Date(); limit.setFullYear(limit.getFullYear() - 16);
+      if (d > limit) return 'Per registrarti a seeva devi avere almeno 16 anni.';
     }
     return '';
   }

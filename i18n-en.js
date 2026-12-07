@@ -827,7 +827,7 @@
  "Nel nome utente usa solo lettere, numeri, spazi e . _ -": "Only use letters, numbers, spaces and . _ - in your username",
  "Questo nome utente non è disponibile: scegline un altro.": "This username isn't available: please choose another one.",
  "Controlla la data di nascita.": "Please check your date of birth.",
- "Per registrarti a seeva devi avere almeno 14 anni.": "You must be at least 14 years old to sign up to seeva.",
+ "Per registrarti a seeva devi avere almeno 16 anni.": "You must be at least 16 years old to sign up to seeva.",
  "Organizza le uscite, senza il caos dei gruppi.": "Plan your nights out, without the group-chat chaos.",
  "Proponi le date, gli amici rispondono, seeva sceglie quella giusta e tiene il conto delle spese.": "Suggest the dates, your friends reply, seeva picks the right one and keeps track of the expenses.",
  "In arrivo su": "Coming soon on",

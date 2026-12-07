@@ -67,8 +67,8 @@ function birthDateProblem(iso: string | null): string {
   const d = new Date(String(iso) + "T12:00:00");
   const parts = String(iso).split("-").map(Number);
   if (isNaN(d.getTime()) || d.getFullYear() < 1900 || d > new Date() || d.getMonth() + 1 !== parts[1] || d.getDate() !== parts[2]) return "Controlla la data di nascita.";
-  const limit = new Date(); limit.setFullYear(limit.getFullYear() - 14);
-  if (d > limit) return "Per registrarti a seeva devi avere almeno 14 anni.";
+  const limit = new Date(); limit.setFullYear(limit.getFullYear() - 16);
+  if (d > limit) return "Per registrarti a seeva devi avere almeno 16 anni.";
   return "";
 }
 // M4: massimo 10 registrazioni/tentativi ogni 15 minuti dallo stesso IP (in memoria).
