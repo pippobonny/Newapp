@@ -2784,7 +2784,12 @@
         html += '<div class="pp-sec">' + esc(q ? 'Tra chi conosci' : 'Amici e persone che hai già invitato') + '</div>';
         knownShown.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
       }
-      var others = remote.filter(function (p) { return !knownKeys[keyOf(p)]; });
+      // Bug Fil, 2026-12-07: chi era GIA tra i conosciuti ma non combaciava
+      // col testo (es. cerchi "Michela Molino", in lista e' "Miki") spariva
+      // anche dai risultati del server. Si nasconde solo chi e' gia mostrato.
+      var shownKeys = {};
+      knownShown.forEach(function (p) { shownKeys[keyOf(p)] = true; });
+      var others = remote.filter(function (p) { return !shownKeys[keyOf(p)]; });
       if (others.length) {
         html += '<div class="pp-sec">Altri su seeva</div>';
         others.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
