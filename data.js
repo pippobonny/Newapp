@@ -2157,7 +2157,7 @@
     + 'dateOptions:date_options!date_options_event_id_fkey(id, dateISO:date_iso), '
     + 'locationOptions:location_options!location_options_event_id_fkey(id, address, placeId:place_id, lat, lng), '
     + 'participants(name, availableDateOptionIds:available_date_option_ids, availableLocationOptionIds:available_location_option_ids, accountId:account_id, createdAt:created_at, hiddenFromHome:hidden_from_home, note, maybe), '
-    + 'invitees:event_invitees(id, name, accountId:account_id, claimedAt:claimed_at)';
+    + 'invitees:event_invitees(id, name, accountId:account_id, claimedAt:claimed_at, createdAt:created_at)';
 
   /* ---------- visibilità eventi ----------
      Bug segnalato da Fil il 2026-07-12 (test con un secondo account sul
@@ -2924,7 +2924,11 @@
 
       if (iAmOrganizer) {
         (event.invitees || []).forEach(function (f) {
-          if (f.claimedAt) {
+          // Bug Fil, 2026-12-07: chi ha gia un account e lo inviti tu nasce
+          // "riconosciuto" nello stesso istante (claimed_at = created_at):
+          // non e' "entrato", e' stato invitato. Solo se entra DOPO (link).
+          var joinedLater = f.claimedAt && (!f.createdAt || (new Date(f.claimedAt).getTime() - new Date(f.createdAt).getTime()) > 60000);
+          if (joinedLater) {
             notifications.push({
               icon: 'friend', emoji: '👋', time: f.claimedAt, eventId: event.id,
               text: T('<b>{who}</b> è entrato/a nel tuo evento "{name}".', { who: escapeHTML(f.name), name: escapeHTML(event.name) })
