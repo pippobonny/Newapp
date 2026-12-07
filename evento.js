@@ -452,6 +452,27 @@
          locali, niente da salvare, stesso spirito del toggle dei chip qui
          sotto. Va richiamato dopo ogni render() perché le barre sono
          rigenerate da zero ad ogni giro. */
+      /* Il fumetto coi nomi non deve uscire dal riquadro: lo spazio sopra le
+         barre si adatta all'altezza vera del fumetto (tanti nomi = piu righe)
+         e, se e' troppo a sinistra/destra (prima o ultima barra), viene
+         spostato dentro con la codina che continua a puntare la barra. */
+      function fitDayBubble(col, bubble) {
+        var sc = col.closest('.day-bars-scroll');
+        if (!sc) return;
+        sc.style.paddingTop = Math.max(58, bubble.offsetHeight + 24) + 'px';
+        bubble.style.left = '50%';
+        bubble.style.removeProperty('--tail-shift');
+        var r = bubble.getBoundingClientRect();
+        var box = sc.getBoundingClientRect();
+        var shift = 0;
+        if (r.left < box.left + 4) shift = box.left + 4 - r.left;
+        else if (r.right > box.right - 4) shift = box.right - 4 - r.right;
+        if (shift) {
+          bubble.style.left = 'calc(50% + ' + shift + 'px)';
+          bubble.style.setProperty('--tail-shift', (-shift) + 'px');
+        }
+      }
+
       function bindDayBars() {
         document.querySelectorAll('.day-bar-col').forEach(function (col) {
           col.addEventListener('click', function () {
@@ -459,7 +480,8 @@
             document.querySelectorAll('.day-bar-col.bar-selected').forEach(function (other) {
               other.classList.remove('bar-selected');
               var b = other.querySelector('.day-bar-bubble');
-              if (b) b.style.display = 'none';
+              if (b) { b.style.display = 'none'; b.style.left = ''; b.style.removeProperty('--tail-shift'); }
+              var sc0 = other.closest('.day-bars-scroll'); if (sc0) sc0.style.paddingTop = '';
               var badge = other.querySelector('.day-bar-badge');
               if (badge) badge.classList.remove('selected');
               var fill = other.querySelector('.day-bar-fill');
@@ -468,7 +490,7 @@
             if (!wasOpen) {
               col.classList.add('bar-selected');
               var bubble = col.querySelector('.day-bar-bubble');
-              if (bubble) bubble.style.display = '';
+              if (bubble) { bubble.style.display = ''; fitDayBubble(col, bubble); }
               var badge2 = col.querySelector('.day-bar-badge');
               if (badge2) badge2.classList.add('selected');
               var fill2 = col.querySelector('.day-bar-fill');

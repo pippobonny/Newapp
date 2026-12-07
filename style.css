@@ -2444,7 +2444,7 @@ a.notif-item:active { background: var(--track-soft); }
   content: '';
   position: absolute;
   top: 100%;
-  left: 50%;
+  left: calc(50% + var(--tail-shift, 0px));
   transform: translateX(-50%);
   width: 0;
   height: 0;
