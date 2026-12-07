@@ -1134,8 +1134,13 @@
           // Sotto il 50% niente "in testa": ma le date proposte devono vedersi
           // (altrimenti chi organizza non vede nessuna data in pagina).
           var sortedOpts = (event.dateOptions || []).slice().sort(function (x, y) { return x.dateISO < y.dateISO ? -1 : 1; });
-          dateTimeLabel = sortedOpts.map(function (o) { return SeevaData.shortDateLabel(o.dateISO); }).join(' · ')
-            + (event.eventTime ? ' · ore ' + String(event.eventTime).slice(0, 5) : '');
+          // Fil, 2026-12-07: con tante date l'elenco diventa infinito. Fino a 3
+          // si elencano, oltre solo "N date · dal X al Y" (il dettaglio e'
+          // nella sezione "Ci sarai?" / nel menu).
+          dateTimeLabel = sortedOpts.length <= 3
+            ? sortedOpts.map(function (o) { return SeevaData.shortDateLabel(o.dateISO); }).join(' · ')
+            : t('{n} date · dal {a} al {b}', { n: sortedOpts.length, a: SeevaData.shortDateLabel(sortedOpts[0].dateISO), b: SeevaData.shortDateLabel(sortedOpts[sortedOpts.length - 1].dateISO) });
+          if (event.eventTime) dateTimeLabel += ' · ore ' + String(event.eventTime).slice(0, 5);
           labelText = 'Date proposte';
           subText = t('{n} di {m} hanno risposto', { n: info.totalResponded, m: info.totalInvited });
           if (info.voteDeadlineLabel) subText += '<br>Si vota fino a ' + SeevaData.escapeHTML(info.voteDeadlineLabel);

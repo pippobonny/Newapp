@@ -219,6 +219,7 @@
  "In attesa che l'organizzatore scelga": "Waiting for the organiser to choose",
  "In testa ai voti": "Leading the vote",
  "Date proposte": "Proposed dates",
+ "{n} date · dal {a} al {b}": "{n} dates · from {a} to {b}",
  "{n} di {m} hanno risposto": "{n} of {m} have replied",
  "Luogo ancora da decidere": "Place still to be decided",
  "In testa ai voti, non ancora definitiva": "Leading the vote, not final yet",
