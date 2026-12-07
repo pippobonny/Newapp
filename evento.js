@@ -1123,6 +1123,10 @@
         // etichetta quando vale. L'ora c'è anche a più date: data e ora
         // sono le due cose fondamentali di un invito.
         var isSingleDate = (event.dateOptions || []).length === 1;
+        // Fil, 2026-12-07: "In testa ai voti" appena creato l'evento. Con piu
+        // date e nessun voto non c'e nessuna data "in testa" (bestOption era
+        // solo la prima per default): niente card finche qualcuno non vota.
+        if (!isSingleDate && !votesForBest) return '';
         var dateTimeLabel = SeevaData.formatDateTimeLabel(info.bestOption.dateISO, event.eventTime);
         var labelText, subText;
         if (isSingleDate) {
