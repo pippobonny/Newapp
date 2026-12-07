@@ -305,7 +305,7 @@
         return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
           + '<span class="hm-row-date">' + esc(label) + '</span>'
           + '<span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
-          + '<span class="hm-row-st is-maybe">' + esc(t('Da decidere')) + '</span></a>';
+          + '</a>'; // niente badge "Da decidere": e' gia il titolo della sezione e mangiava lo spazio al nome (Fil, 2026-12-07)
       }
 
       function bindSwipeDots() {
