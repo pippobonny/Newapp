@@ -1125,8 +1125,9 @@
         var isSingleDate = (event.dateOptions || []).length === 1;
         // Fil, 2026-12-07: "In testa ai voti" appena creato l'evento. Con piu
         // date e nessun voto non c'e nessuna data "in testa" (bestOption era
-        // solo la prima per default): niente card finche qualcuno non vota.
-        if (!isSingleDate && !votesForBest) return '';
+        // solo la prima per default). Fil, 2026-12-07: "in testa" solo quando
+        // ha risposto almeno il 50% degli invitati, non al primo voto.
+        if (!isSingleDate && (!votesForBest || info.percent < 50)) return '';
         var dateTimeLabel = SeevaData.formatDateTimeLabel(info.bestOption.dateISO, event.eventTime);
         var labelText, subText;
         if (isSingleDate) {
@@ -1910,6 +1911,10 @@
         var resolvedLocation = SeevaData.resolveEventLocation(event);
         var isMultiLocation = (event.locationOptions || []).length > 1;
         var locationNotConfirmedYet = isMultiLocation && !event.confirmedLocationOptionId;
+        // Come per le date: con piu luoghi, finche non ha risposto almeno il 50%
+        // non c'e un luogo "in testa" da mostrare (Fil, 2026-12-07).
+        var hideLeadingLocation = locationNotConfirmedYet && info.percent < 50;
+        if (hideLeadingLocation) mapsUrl = '';
         // Tessera compatta invece della riga di testo (Fil, 2026-08-23:
         // "dove" è tra le prime tre cose che si vogliono sapere — deve
         // essere un riquadro come gli altri, non una riga persa nel testo).
@@ -1923,14 +1928,14 @@
           + '<div class="info-tile-icon is-location"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></div>'
           + '<div class="info-tile-body">'
           + '<div class="info-tile-label">Dove</div>'
-          + '<div class="info-tile-value">' + SeevaData.escapeHTML(resolvedLocation.address) + '</div>'
-          + (locationNotConfirmedYet ? '<div style="font-size:11px; color:var(--ink-soft); margin-top:1px;">In testa ai voti, non ancora definitiva</div>' : '')
+          + '<div class="info-tile-value">' + (hideLeadingLocation ? 'Luogo ancora da decidere' : SeevaData.escapeHTML(resolvedLocation.address)) + '</div>'
+          + (locationNotConfirmedYet && !hideLeadingLocation ? '<div style="font-size:11px; color:var(--ink-soft); margin-top:1px;">In testa ai voti, non ancora definitiva</div>' : '')
           + '</div>';
         // Riga "Dove" dentro la card unica Quando/Dove (Fil, 2026-10-26).
         var whereRowInner = ''
           + '<span class="event-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></span>'
-          + '<span class="event-info-body"><span class="event-info-main">' + SeevaData.escapeHTML(resolvedLocation.address || '') + '</span>'
-          + (locationNotConfirmedYet ? '<span class="event-info-sub">In testa ai voti, non ancora definitiva</span>' : (mapsUrl ? '<span class="event-info-sub">Apri la mappa</span>' : ''))
+          + '<span class="event-info-body"><span class="event-info-main">' + (hideLeadingLocation ? 'Luogo ancora da decidere' : SeevaData.escapeHTML(resolvedLocation.address || '')) + '</span>'
+          + (locationNotConfirmedYet && !hideLeadingLocation ? '<span class="event-info-sub">In testa ai voti, non ancora definitiva</span>' : (mapsUrl ? '<span class="event-info-sub">Apri la mappa</span>' : ''))
           + '</span>' + (mapsUrl ? '<span class="who-coming-chevron">›</span>' : '');
         var whereRowHTML = !resolvedLocation.address ? ''
           : mapsUrl

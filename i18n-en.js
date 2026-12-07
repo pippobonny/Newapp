@@ -218,6 +218,7 @@
  "In attesa che confermi lui/lei": "Waiting for them to confirm",
  "In attesa che l'organizzatore scelga": "Waiting for the organiser to choose",
  "In testa ai voti": "Leading the vote",
+ "Luogo ancora da decidere": "Place still to be decided",
  "In testa ai voti, non ancora definitiva": "Leading the vote, not final yet",
  "In un gruppo la data si perde tra gli sticker, nessuno ricorda chi aveva detto sì e le spese restano segnate a mente da qualcuno. seeva tiene una fonte sola per data, partecipanti e spese — sempre lì, senza dover risalire la chat.": "In a group chat the date gets lost among the stickers, nobody remembers who said yes, and someone keeps track of the expenses in their head. seeva keeps one place for the date, the guests and the expenses — always there, no scrolling back through the chat.",
  "Inserisci la tua data di nascita.": "Enter your date of birth.",
