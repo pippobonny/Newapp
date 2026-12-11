@@ -27,6 +27,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="seeva.it" android:pathPrefix="/evento" />
                 <data android:scheme="https" android:host="seeva.it" android:pathPrefix="/lista-invito" />
+                <data android:scheme="https" android:host="seeva.it" android:path="/amico" />
+                <data android:scheme="https" android:host="seeva.it" android:path="/amico.html" />
             </intent-filter>
         </activity>
 

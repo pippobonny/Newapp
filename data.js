@@ -1214,7 +1214,7 @@
         else capPlugins.App.exitApp();
       });
     }
-    /* Link d'invito (https://seeva.it/evento.html?id=…, /lista-invito…):
+    /* Link d'invito (https://seeva.it/evento.html?id=…, /lista-invito…, /amico?token=…):
        Android/iOS aprono l'app, qui si va alla stessa pagina + query
        (2026-11-09). Solo seeva.it; avvio a freddo con getLaunchUrl. */
     var lastDeepLink = '';
@@ -1222,7 +1222,7 @@
       var m = String(url || '').match(/^https?:\/\/(?:www\.)?seeva\.it\/([^?#]*)([?#].*)?$/i);
       if (!m) return;
       var page = m[1].replace(/\/+$/, '');
-      if (!/^(evento|lista-invito)(\.html)?$/i.test(page)) return;
+      if (!/^(evento|lista-invito|amico)(\.html)?$/i.test(page)) return;
       var target = '/' + page.replace(/\.html$/i, '').toLowerCase() + '.html' + (m[2] || '');
       var here = global.location.pathname + global.location.search + global.location.hash;
       if (target === here || target === lastDeepLink) return;
