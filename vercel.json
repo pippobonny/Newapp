@@ -36,6 +36,22 @@
   ],
   "rewrites": [
     {
+      "source": "/amico.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "token",
+          "value": "(?<token>[0-9a-fA-F-]{36})"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(?:WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|Discordbot|LinkedInBot|SkypeUriPreview|Applebot|vkShare|redditbot).*"
+        }
+      ],
+      "destination": "/api/og?token=:token"
+    },
+    {
       "source": "/presentazione",
       "destination": "/presentazione.html"
     },

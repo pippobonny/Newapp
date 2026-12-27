@@ -371,7 +371,7 @@
           + '<input type="file" id="regAvatarFile" accept="image/*" style="display:none;">'
           + '</div>'
           + '<div class="field"><label>Nome</label><input type="text" id="regFirstName" placeholder="Il tuo nome" maxlength="50"></div>'
-          + '<div class="field"><label>Cognome</label><input type="text" id="regLastName" placeholder="Il tuo cognome" maxlength="50"></div>'
+          + '<div class="field"><label>Cognome <span style="font-weight:400; color:var(--ink-soft);">(facoltativo)</span></label><input type="text" id="regLastName" placeholder="Il tuo cognome" maxlength="50"></div>'
           + '<div class="field"><label>Come ti chiamano gli amici? <span style="font-weight:400; color:var(--ink-soft);">(lo vedono tutti)</span></label><input type="text" id="regUsername" placeholder="Es. Marta" maxlength="24" autocapitalize="off"></div>'
           + '<div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="latua@email.it"></div>'
           + '<div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="Almeno 8 caratteri, lettere e numeri" autocomplete="new-password" maxlength="72"></div>'
@@ -408,6 +408,13 @@
         }
         regUsernameInput.addEventListener('input', updateRegAvatarPreview);
         regFirstNameInput.addEventListener('input', updateRegAvatarPreview);
+        // Ondata 2: il nome utente si propone da solo dal nome (si puo' cambiare).
+        var regUsernameTouched = false;
+        regUsernameInput.addEventListener('input', function () { regUsernameTouched = true; });
+        regFirstNameInput.addEventListener('input', function () {
+          if (regUsernameTouched) return;
+          regUsernameInput.value = regFirstNameInput.value.trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9._ -]/g, '').slice(0, 24);
+        });
 
         document.getElementById('regAvatarFile').addEventListener('change', function (e) {
           var file = e.target.files && e.target.files[0];
@@ -528,7 +535,6 @@
             var birthDate = document.getElementById('regBirthdate').value;
 
             if (!firstName) { errorEl.textContent = 'Scrivi il tuo nome.'; return; }
-            if (!lastName) { errorEl.textContent = 'Scrivi il tuo cognome.'; return; }
             if (!regUsername) { errorEl.textContent = 'Scegli un nome utente.'; return; }
             if (!email) { errorEl.textContent = 'Scrivi la tua email.'; return; }
             if (!regPassword) { errorEl.textContent = 'Scegli una password.'; return; }
@@ -750,7 +756,14 @@
         var free = invitees.filter(function (f) { return !f.isClaimed; });
         var anyClaimed = invitees.some(function (f) { return f.isClaimed; });
 
-        var rows = free.map(function (f) {
+        // Ondata 2 (2026-12-27): con il link aperto si chiede PRIMA "Come ti chiami?"
+        // e i nomi gia' in lista sono scorciatoie (pillole); con il link chiuso
+        // restano le righe "Sono io" di prima (si puo' solo scegliere un nome).
+        var rows = event.openInvite
+          ? (free.length ? '<div class="card-date" style="margin:18px 2px 8px;">Oppure sei uno di questi?</div><div>' + free.map(function (f) {
+              return '<span data-who="' + f.id + '" data-no-i18n role="button" style="display:inline-block; padding:9px 15px; margin:0 8px 8px 0; border-radius:999px; background:var(--card); border:1px solid var(--track-soft); font-weight:500; cursor:pointer;">' + SeevaData.escapeHTML(f.name) + '</span>';
+            }).join('') + '</div>' : '')
+          : free.map(function (f) {
           return ''
             + '<div class="settings-row reveal" data-who="' + f.id + '" style="cursor:pointer; min-height:52px;">'
             + '<div class="left" data-no-i18n style="font-size:16px;">' + SeevaData.escapeHTML(f.name) + '</div>'
@@ -760,9 +773,9 @@
 
         var selfHTML = event.openInvite
           ? ''
-            + '<div class="field" style="margin-top:' + (free.length ? '18px' : '0') + ';">'
-            + (free.length ? '<label>Il mio nome non c\'è</label>' : '')
+            + '<div class="field" style="margin-top:0;">'
             + '<input type="text" id="whoNameInput" placeholder="Il tuo nome" autocomplete="given-name" maxlength="60"></div>'
+            + '<div id="whoSimilar"></div>'
             + '<button type="button" class="primary-btn" id="whoNameBtn">Conferma →</button>'
           : '';
 
@@ -772,10 +785,15 @@
           : '';
 
         contentEl.innerHTML = ''
-          + '<div class="section-title" style="margin-top:4px;">Ultimo passo: chi sei?</div>'
-          + '<div class="card-date" style="margin:0 2px 14px;">' + (free.length ? 'Tocca il tuo nome.' : 'Scrivi il tuo nome, così gli altri sanno chi sei.') + '</div>'
-          + rows
-          + selfHTML
+          + (event.openInvite
+            ? '<div class="section-title" style="margin-top:4px;">Ultimo passo: come ti chiami?</div>'
+              + '<div class="card-date" style="margin:0 2px 14px;">Così gli altri sanno chi sei.</div>'
+              + selfHTML
+              + rows
+            : '<div class="section-title" style="margin-top:4px;">Ultimo passo: chi sei?</div>'
+              + '<div class="card-date" style="margin:0 2px 14px;">' + (free.length ? 'Tocca il tuo nome.' : 'Scrivi il tuo nome, così gli altri sanno chi sei.') + '</div>'
+              + rows
+              + selfHTML)
           + emptyHTML
           + '<div class="form-error" id="inviteError"></div>'
           + (anyClaimed && (free.length || event.openInvite) ? '<div style="text-align:center; margin-top:10px;"><span class="signup-skip-link" id="whoLoginLink">Il tuo nome ha già un account? Accedi</span></div>' : '')
@@ -801,7 +819,47 @@
           // Se il nome scritto è proprio uno di quelli in lista, si usa quello
           // (evita l'errore "c'è già un invitato con questo nome").
           var match = free.filter(function (x) { return (x.name || '').trim().toLowerCase() === typed.toLowerCase(); })[0];
-          saveGuestAnswer(match || { id: null, name: typed }, typed, nameBtn);
+          if (match) { saveGuestAnswer(match, typed, nameBtn); return; }
+          // Ondata 2: nome SIMILE a uno in lista (es. "Marco R." / "Marco Rossi",
+          // "marco" / "Marco"): si chiede conferma invece di creare un doppione.
+          var similar = similarInvitees(typed, free);
+          var simEl = document.getElementById('whoSimilar');
+          if (similar.length && simEl && !simEl.getAttribute('data-shown')) {
+            simEl.setAttribute('data-shown', '1');
+            simEl.innerHTML = '<div class="card" style="margin:0 0 12px;"><div style="font-weight:600; margin-bottom:8px;">Sei già in lista?</div>'
+              + similar.map(function (f) {
+                return '<div class="settings-row" data-who-sim="' + f.id + '" style="cursor:pointer; min-height:46px;"><div class="left" data-no-i18n>' + SeevaData.escapeHTML(f.name) + '</div><div style="color:var(--ink-soft);">Sono io →</div></div>';
+              }).join('')
+              + '<div class="signup-skip-link" id="whoNotListed" style="margin-top:6px;">No, sono una persona nuova</div></div>';
+            simEl.querySelectorAll('[data-who-sim]').forEach(function (r) {
+              r.addEventListener('click', function () {
+                var f = free.filter(function (x) { return x.id === r.getAttribute('data-who-sim'); })[0];
+                if (f) saveGuestAnswer(f, f.name, r);
+              });
+            });
+            document.getElementById('whoNotListed').addEventListener('click', function () {
+              saveGuestAnswer({ id: null, name: typed }, typed, nameBtn);
+            });
+            return;
+          }
+          saveGuestAnswer({ id: null, name: typed }, typed, nameBtn);
+        });
+      }
+
+      /* Nomi "simili" (Ondata 2): senza maiuscole, accenti e punteggiatura; stessa
+         prima parola e, se ci sono due parole, stessa iniziale del cognome
+         ("Marco R." ~ "Marco Rossi"), oppure uno dei due ha solo il nome. */
+      function normName(s) {
+        return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+      function similarInvitees(typed, list) {
+        var t = normName(typed).split(' ');
+        if (!t[0]) return [];
+        return list.filter(function (f) {
+          var n = normName(f.name).split(' ');
+          if (!n[0] || n[0] !== t[0]) return false;
+          if (n.length === 1 || t.length === 1) return true;
+          return n[1].charAt(0) === t[1].charAt(0);
         });
       }
 

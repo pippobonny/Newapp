@@ -1075,6 +1075,13 @@
 };
   // Ondata 1 (2026-12-27): testi nuovi o cambiati
   var more = {
+ "Cognome": "Surname",
+ "(facoltativo)": "(optional)",
+ "Ultimo passo: come ti chiami?": "Last step: what's your name?",
+ "Così gli altri sanno chi sei.": "So the others know who you are.",
+ "Oppure sei uno di questi?": "Or are you one of these?",
+ "Sei già in lista?": "Are you already on the list?",
+ "No, sono una persona nuova": "No, I'm someone new",
  "Questo evento non c'è più": "This event is gone",
  "Potrebbe essere stato cancellato, oppure il link non è più valido.": "It may have been deleted, or the link is no longer valid.",
  "La data più votata": "The most voted date",

@@ -116,7 +116,7 @@
             <input type="text" id="accFirstName" placeholder="Il tuo nome" maxlength="50">
           </div>
           <div class="field">
-            <label>Cognome</label>
+            <label>Cognome <span style="font-weight:400; color:var(--ink-soft);">(facoltativo)</span></label>
             <input type="text" id="accLastName" placeholder="Il tuo cognome" maxlength="50">
           </div>
           <div class="field">
@@ -331,6 +331,14 @@
       var birthdateInput = document.getElementById('accBirthdate');
       var createError = document.getElementById('createProfileError');
       var createBtn = document.getElementById('createProfileBtn');
+      // Ondata 2 (2026-12-27): il nome utente si propone da solo dal nome (si puo' cambiare).
+      var usernameTouched = false;
+      usernameInput.addEventListener('input', function () { usernameTouched = true; });
+      firstNameInput.addEventListener('input', function () {
+        if (usernameTouched) return;
+        usernameInput.value = firstNameInput.value.trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9._ -]/g, '').slice(0, 24);
+      });
+
       var cancelHint = document.getElementById('cancelCreateHint');
       var cancelLink = document.getElementById('cancelCreateLink');
 
@@ -920,7 +928,6 @@
 
         createError.textContent = '';
         if (!firstName) { createError.textContent = 'Scrivi il tuo nome.'; return; }
-        if (!lastName) { createError.textContent = 'Scrivi il tuo cognome.'; return; }
         if (!username) { createError.textContent = 'Scegli un nome utente.'; return; }
         if (!email) { createError.textContent = 'Scrivi la tua email.'; return; }
         if (!isEditMode && !password) { createError.textContent = 'Scegli una password.'; return; }
