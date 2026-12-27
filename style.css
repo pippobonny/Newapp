@@ -5609,3 +5609,12 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
   .mascot .m-tuft, .mascot[data-state="happy"] .m-tail { animation: none; }
   .mascot .m-ear { transition: none; }
 }
+
+/* felice mentre si scrive */
+.mascot.is-typing .m-tail { animation: mascotTailHappy .42s ease-in-out infinite alternate; }
+.mascot.is-typing .m-cheek { opacity: .55; transform: scale(1.2); }
+.mascot.is-typing .m-mouth-smile { opacity: 0; }
+.mascot.is-typing .m-mouth-open, .mascot.is-typing .m-tongue { opacity: 1; }
+.mascot.is-typing .m-head { animation: mascotBob .5s ease-in-out infinite; }
+@keyframes mascotBob { 0%,100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .mascot.is-typing .m-tail, .mascot.is-typing .m-head { animation: none; } }

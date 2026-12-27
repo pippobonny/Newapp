@@ -131,8 +131,18 @@
         pupils[i].style.transform = 'translate(' + (lookX * 6).toFixed(1) + 'px,' + (lookY * 5).toFixed(1) + 'px)';
       }
     }
+    /* felice mentre si scrive: sorriso aperto, guance rosse, coda veloce, testina che
+       dondola; si ferma poco dopo l'ultimo tasto (non e' lo stato "contento" del login riuscito) */
+    var typeTimer = 0;
+    function typingPulse() {
+      if (state !== 'calm') return;
+      svg.classList.add('is-typing');
+      global.clearTimeout(typeTimer);
+      typeTimer = global.setTimeout(function () { svg.classList.remove('is-typing'); }, 750);
+    }
     function setState(s) {
       state = s;
+      svg.classList.remove('is-typing');
       svg.setAttribute('data-state', s);
       movePaws(POSES[s] || POSES.calm);
       if (s === 'sad' && !reduce) flash('shake', 650);
@@ -156,7 +166,7 @@
         look(-0.9 + Math.min(1, pos / max) * 1.8, 0.7);
       }
       input.addEventListener('focus', upd);
-      input.addEventListener('input', upd);
+      input.addEventListener('input', function () { upd(); typingPulse(); });
       input.addEventListener('click', upd);
       input.addEventListener('keyup', upd);
     }
