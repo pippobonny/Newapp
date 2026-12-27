@@ -85,7 +85,7 @@
     var cur = { l: POSES.calm.l.slice(), r: POSES.calm.r.slice() };
     var from = { l: cur.l.slice(), r: cur.r.slice() };
     var to = { l: cur.l.slice(), r: cur.r.slice() };
-    var t0 = 0, raf = 0, DUR = 420;
+    var t0 = 0, raf = 0, DUR = 560;
     var armEls = { l: svg.querySelector('.m-arm-l'), r: svg.querySelector('.m-arm-r') };
     var pawEls = { l: svg.querySelector('.m-paw-l'), r: svg.querySelector('.m-paw-r') };
     function easeOutBack(x) { var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
@@ -136,6 +136,7 @@
     var typeTimer = 0;
     function typingPulse() {
       if (state !== 'calm') return;
+      if (!svg.classList.contains('is-typing')) svg.classList.toggle('show-tongue', Math.random() < 0.3);
       svg.classList.add('is-typing');
       global.clearTimeout(typeTimer);
       typeTimer = global.setTimeout(function () { svg.classList.remove('is-typing'); }, 750);
@@ -143,6 +144,7 @@
     function setState(s) {
       state = s;
       svg.classList.remove('is-typing');
+      svg.classList.toggle('show-tongue', s === 'happy' && Math.random() < 0.5);
       svg.setAttribute('data-state', s);
       movePaws(POSES[s] || POSES.calm);
       if (s === 'sad' && !reduce) flash('shake', 650);

@@ -5517,10 +5517,10 @@ html.kb-open .pp-overlay { bottom: 0; }
 .mascot-wrap svg.mascot { width: 150px; height: 110px; overflow: visible; transition: width .25s ease, height .25s ease; }
 .mascot-wrap.is-compact svg.mascot { width: 96px; height: 70px; }
 .mascot * { transform-box: fill-box; }
-.mascot .m-all { transform-origin: 50% 100%; animation: mascotBreathe 4.2s ease-in-out infinite; }
-.mascot .m-head { transform-origin: 50% 90%; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-.mascot .m-tail { transform-origin: 14% 92%; animation: mascotTail 2.4s ease-in-out infinite; }
-.mascot .m-pupil { transition: transform .18s ease-out; }
+.mascot .m-all { transform-origin: 50% 100%; animation: mascotBreathe 5.4s ease-in-out infinite; }
+.mascot .m-head { transform-origin: 50% 90%; transition: transform .55s cubic-bezier(.34,1.56,.64,1); }
+.mascot .m-tail { transform-origin: 14% 92%; animation: mascotTail 3.4s ease-in-out infinite; }
+.mascot .m-pupil { transition: transform .3s ease-out; }
 .mascot .m-eye { transform-origin: 50% 50%; animation: mascotBlink 5.2s infinite; }
 .mascot .m-joyeyes, .mascot .m-mouth-sad, .mascot .m-mouth-open, .mascot .m-tongue, .mascot .m-tear { opacity: 0; transition: opacity .18s ease; }
 .mascot .m-brow-l, .mascot .m-brow-r { transition: transform .25s ease; transform-origin: 50% 50%; }
@@ -5530,9 +5530,10 @@ html.kb-open .pp-overlay { bottom: 0; }
 .mascot[data-state="happy"] .m-eyes { opacity: 0; }
 .mascot[data-state="happy"] .m-joyeyes { opacity: 1; }
 .mascot[data-state="happy"] .m-mouth-smile { opacity: 0; }
-.mascot[data-state="happy"] .m-mouth-open, .mascot[data-state="happy"] .m-tongue { opacity: 1; }
-.mascot[data-state="happy"] .m-all { animation: mascotHop .6s cubic-bezier(.3,1.6,.5,1) 2; }
-.mascot[data-state="happy"] .m-ears { animation: mascotEars .5s ease 2; }
+.mascot[data-state="happy"] .m-mouth-open { opacity: 1; }
+.mascot.show-tongue[data-state="happy"] .m-tongue { opacity: 1; }
+.mascot[data-state="happy"] .m-all { animation: mascotHop .85s cubic-bezier(.3,1.5,.5,1) 2; }
+.mascot[data-state="happy"] .m-ears { animation: mascotEars .8s ease 2; }
 /* triste: sopracciglia giu', bocca all'ingiu', una lacrima, testa bassa */
 .mascot[data-state="sad"] .m-mouth-smile { opacity: 0; }
 .mascot[data-state="sad"] .m-mouth-sad, .mascot[data-state="sad"] .m-tear { opacity: 1; }
@@ -5574,21 +5575,21 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 
 /* ---- dettagli e movimenti in piu' ---- */
 .mascot .m-paw { transition: none !important; }
-.mascot .m-ear { transform-origin: 50% 88%; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-.mascot .m-tuft { transform-origin: 50% 100%; animation: mascotTuft 4.6s ease-in-out infinite; }
+.mascot .m-ear { transform-origin: 50% 88%; transition: transform .5s cubic-bezier(.34,1.4,.64,1); }
+.mascot .m-tuft { transform-origin: 50% 100%; animation: mascotTuft 6s ease-in-out infinite; }
 .mascot .m-nose { transform-origin: 50% 50%; }
 .mascot .m-cheek { transform-origin: 50% 50%; transition: opacity .25s ease, transform .3s ease; }
 /* scodinzolio forte, orecchio, annusata, testa inclinata, doppio battito */
-.mascot.flick .m-tail { animation: mascotFlick .9s ease-in-out; }
-.mascot.twitch-l .m-ear-l { animation: mascotTwitch .46s ease; }
-.mascot.twitch-r .m-ear-r { animation: mascotTwitch .46s ease; }
-.mascot.sniff .m-nose { animation: mascotSniff .8s ease; }
+.mascot.flick .m-tail { animation: mascotFlick 1.5s ease-in-out; }
+.mascot.twitch-l .m-ear-l { animation: mascotTwitch .75s ease; }
+.mascot.twitch-r .m-ear-r { animation: mascotTwitch .75s ease; }
+.mascot.sniff .m-nose { animation: mascotSniff 1.2s ease; }
 .mascot.tilt-l .m-head { transform: rotate(-4deg) translateX(-2px); }
 .mascot.tilt-r .m-head { transform: rotate(4deg) translateX(2px); }
-.mascot.blink2 .m-eye { animation: mascotBlink2 .7s ease; }
-.mascot.shake .m-head { animation: mascotShake .65s ease; }
+.mascot.blink2 .m-eye { animation: mascotBlink2 1s ease; }
+.mascot.shake .m-head { animation: mascotShake .95s ease; }
 /* contento: scodinzola veloce, guance rosse */
-.mascot[data-state="happy"] .m-tail { animation: mascotTailHappy .42s ease-in-out infinite alternate; }
+.mascot[data-state="happy"] .m-tail { animation: mascotTailHappy .8s ease-in-out infinite alternate; }
 .mascot[data-state="happy"] .m-cheek { opacity: .6; transform: scale(1.3); }
 /* triste: orecchie e coda giu' */
 .mascot[data-state="sad"] .m-ear-l { transform: rotate(-16deg) translateY(5px); }
@@ -5596,8 +5597,8 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 .mascot[data-state="sad"] .m-tail { animation: none; transform: rotate(16deg); transition: transform .5s ease; }
 /* sbircia: un orecchio si drizza, la coda va piano */
 .mascot[data-state="peek"] .m-ear-r { transform: rotate(10deg) translateY(-4px); }
-.mascot[data-state="peek"] .m-tail { animation-duration: 1.4s; }
-.mascot[data-state="hide"] .m-tail { animation-duration: 3.6s; }
+.mascot[data-state="peek"] .m-tail { animation-duration: 2.2s; }
+.mascot[data-state="hide"] .m-tail { animation-duration: 4.6s; }
 @keyframes mascotTuft { 0%,100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
 @keyframes mascotFlick { 0%,100% { transform: rotate(-2deg); } 20% { transform: rotate(18deg); } 40% { transform: rotate(-4deg); } 60% { transform: rotate(16deg); } 80% { transform: rotate(0deg); } }
 @keyframes mascotTailHappy { from { transform: rotate(-6deg); } to { transform: rotate(20deg); } }
@@ -5611,10 +5612,11 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 }
 
 /* felice mentre si scrive */
-.mascot.is-typing .m-tail { animation: mascotTailHappy .42s ease-in-out infinite alternate; }
+.mascot.is-typing .m-tail { animation: mascotTailHappy 1s ease-in-out infinite alternate; }
 .mascot.is-typing .m-cheek { opacity: .55; transform: scale(1.2); }
 .mascot.is-typing .m-mouth-smile { opacity: 0; }
-.mascot.is-typing .m-mouth-open, .mascot.is-typing .m-tongue { opacity: 1; }
-.mascot.is-typing .m-head { animation: mascotBob .5s ease-in-out infinite; }
+.mascot.is-typing .m-mouth-open { opacity: 1; }
+.mascot.is-typing.show-tongue .m-tongue { opacity: 1; }
+.mascot.is-typing .m-head { animation: mascotBob 1.3s ease-in-out infinite; }
 @keyframes mascotBob { 0%,100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .mascot.is-typing .m-tail, .mascot.is-typing .m-head { animation: none; } }
