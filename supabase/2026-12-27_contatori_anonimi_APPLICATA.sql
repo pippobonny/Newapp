@@ -1,4 +1,4 @@
--- Contatori anonimi dei passi (27/12/2026) - BOZZA: NON ancora applicata, serve il via di Filippo.
+-- Contatori anonimi dei passi (27/12/2026) - APPLICATA il 27/12/2026 su Supabase (migrazione "contatori_anonimi_passi") con il via di Filippo.
 -- Scopo: capire dove la gente si ferma (link aperto -> risposta -> profilo; iscrizione iniziata -> finita ->
 --        primo evento) SENZA sapere chi e'.
 -- Cosa si salva: SOLO "giorno + nome del passo + tipo di dispositivo (iphone/android/web) + quante volte".
