@@ -2299,6 +2299,22 @@
         // Dalla 1.0.1 chi non ha l'account non legge più l'evento col solo id:
         // il link da girare è quello col token (amico.html?token=...).
         var shareUrl = SeevaData.SITE_URL + '/' + (event.shareToken ? 'amico.html?token=' + encodeURIComponent(event.shareToken) : href);
+        // Ondata 2 (2026-12-27): chi hai invitato per nome e non ha un account seeva
+        // non riceve nessuna notifica: qui un pulsante per scrivergli su WhatsApp
+        // (il numero lo scegli tu nella chat, non lo salviamo).
+        var noApp = (event.invitees || []).filter(function (f) { return f && f.name && !f.accountId; });
+        if (noApp.length) {
+          var noAppHTML = '<div style="text-align:left; margin-top:14px;">'
+            + '<div style="font-weight:600; font-size:14px;">' + t('Non hanno ancora seeva') + '</div>'
+            + '<div class="card-date" style="margin:2px 0 6px;">' + t('Mandagli il link su WhatsApp:') + '</div>'
+            + noApp.slice(0, 5).map(function (f, i) {
+              return '<div style="display:flex; align-items:center; gap:10px; padding:6px 0;"><div data-no-i18n style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + SeevaData.escapeHTML(f.name) + '</div>'
+                + '<button type="button" data-act="waone" data-i="' + i + '" style="border:0; border-radius:999px; padding:7px 13px; font:600 13px Inter,sans-serif; background:var(--confirmed-soft); color:var(--confirmed); cursor:pointer;">WhatsApp</button></div>';
+            }).join('')
+            + (noApp.length > 5 ? '<div class="card-date" style="margin:2px 0 0;">' + t('e altri {n}: usa "Manda su WhatsApp" qui sotto', { n: noApp.length - 5 }) + '</div>' : '')
+            + '</div>';
+          overlay.querySelector('.signup-modal').insertAdjacentHTML('beforeend', noAppHTML);
+        }
         var actions = document.createElement('div');
         actions.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:16px;';
         actions.innerHTML = ''
@@ -2348,6 +2364,16 @@
         }
         overlay.addEventListener('click', function (e) {
           var btn = e.target.closest && e.target.closest('[data-act]');
+          if (btn && btn.getAttribute('data-act') === 'waone') {
+            var person = noApp[+btn.getAttribute('data-i')];
+            var baseText = SeevaData.buildEventShareText ? SeevaData.buildEventShareText(event, shareUrl) : shareUrl;
+            try { SeevaData.trackStep('created_share_wa'); } catch (err) { /* contatore anonimo */ }
+            var one = 'https://wa.me/?text=' + encodeURIComponent(t('Ciao {name}!', { name: person ? person.name : '' }) + ' ' + baseText);
+            var w1 = null;
+            try { w1 = window.open(one, '_blank', 'noopener'); } catch (err2) { w1 = null; }
+            if (!w1) window.location.href = one;
+            return;
+          }
           if (btn && btn.getAttribute('data-act') === 'wa') { shareToWhatsApp(); return; }
           if (btn && btn.getAttribute('data-act') === 'share') { shareLink(); return; }
           if (btn || e.target === overlay) goToEvent();
