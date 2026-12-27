@@ -564,7 +564,7 @@
         }
       }
 
-      showRegisterModeBtn.addEventListener('click', function () { setAuthMode('register'); });
+      showRegisterModeBtn.addEventListener('click', function () { SeevaData.trackStep('signup_started', true); setAuthMode('register'); });
       authSwitchLink.addEventListener('click', function (e) {
         e.preventDefault();
         setAuthMode(authMode === 'login' ? 'choice' : 'login');
@@ -673,6 +673,7 @@
       }
 
       function showCreateView(isEdit, initialAuthMode) {
+        if (!isEdit) SeevaData.trackStep('signup_shown', true); // contatore anonimo
         isEditMode = isEdit;
         hideAllProfileViews();
         createView.style.display = '';
@@ -1029,6 +1030,7 @@
          Google riporta su questa stessa pagina — il resto lo decide
          getGoogleSignupState() al ricarico (vedi in fondo al file). */
       googleSignInBtn.addEventListener('click', async function () {
+        SeevaData.trackStep('signup_started', true);
         createError.textContent = '';
         googleSignInBtn.disabled = true;
         /* App Android (2026-11-29): login Google NATIVO (riquadro di sistema,
@@ -1067,6 +1069,7 @@
          del primo accesso Google (nome utente + data di nascita). */
       var appleSignInBtn = document.getElementById('appleSignInBtn');
       if (appleSignInBtn) appleSignInBtn.addEventListener('click', async function () {
+        SeevaData.trackStep('signup_started', true);
         createError.textContent = '';
         appleSignInBtn.disabled = true;
         var appleState;

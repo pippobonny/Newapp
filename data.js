@@ -795,6 +795,30 @@
      di conferma) + la riga di profilo in accounts con lo stesso id. Poi
      questo dispositivo fa subito login con le stesse credenziali, così parte
      con una sessione vera (serve per tutte le richieste protette da RLS). */
+  /* Contatori anonimi dei passi (2026-12-27, Fil: "si, assolutamente").
+     Manda al server SOLO il nome del passo ("invite_answered"...) e il tipo di
+     dispositivo (ios/android/web): niente account, niente id, niente testo.
+     Il server lo somma a un contatore del giorno (vedi
+     supabase/2026-12-27_contatori_anonimi_DA_APPLICARE.sql). Se la funzione
+     non c'e' ancora, o la rete manca, non succede niente (mai bloccante).
+     Rispetta "Do Not Track" del browser. oncePerSession = al massimo una
+     volta per sessione. */
+  var STEP_COUNTERS_ON = true;
+  function trackStep(step, oncePerSession) {
+    if (!STEP_COUNTERS_ON) return;
+    try {
+      if (global.navigator && (global.navigator.doNotTrack === '1' || global.doNotTrack === '1')) return;
+      if (oncePerSession) {
+        var k = 'seeva:step:' + step;
+        if (global.sessionStorage.getItem(k)) return;
+        global.sessionStorage.setItem(k, '1');
+      }
+      var platform = isNativeApp() ? nativePlatform() : 'web';
+      var p = supabase.rpc('track_step', { p_step: step, p_platform: platform });
+      if (p && typeof p.then === 'function') p.then(function () {}, function () {});
+    } catch (err) { /* mai bloccante */ }
+  }
+
   async function createAccount(input) {
     var email = (input.email || '').trim();
     var password = input.password || '';
@@ -829,6 +853,7 @@
 
     var acc = { id: created.id, username: created.username, avatarUrl: created.avatarUrl || '' };
     saveAccountLocal(acc);
+    trackStep('signup_done');
     // A1: la foto profilo si carica ora che si e' collegati (mai bloccante).
     if (input.avatarFile) {
       try {
@@ -2130,6 +2155,7 @@
 
     var acc = { id: res.data.id, username: res.data.username, avatarUrl: res.data.avatarUrl || '' };
     saveAccountLocal(acc);
+    trackStep('signup_done');
     await adoptGuestAnswers();
     return acc;
   }
@@ -5258,6 +5284,7 @@
     getExpenseCandidateNames: getExpenseCandidateNames,
     getMyExpenseSummary: getMyExpenseSummary,
     SITE_URL: SITE_URL,
+    trackStep: trackStep,
     eventIcsUrl: eventIcsUrl,
     addToNativeCalendar: addToNativeCalendar,
     isIOS: isIOS,

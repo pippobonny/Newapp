@@ -2452,6 +2452,7 @@
         + '<a class="signup-skip-link" id="pushPromptSkipLink">Non ora</a>'
         + '</div>';
       screenEl.appendChild(overlay);
+      try { window.SeevaData.trackStep('push_prompt_shown'); } catch (err) { /* contatore anonimo */ }
 
       function close() {
         if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -2466,6 +2467,7 @@
         enableBtn.textContent = 'Attivo...';
         try {
           await window.SeevaData.subscribeToPush();
+          try { window.SeevaData.trackStep('push_enabled'); } catch (err) { /* contatore anonimo */ }
           showToast('Notifiche attivate! 🔔');
         } catch (err) {
           // Permesso negato dal browser o errore: niente da fare qui, si
@@ -2478,6 +2480,7 @@
       skipLink.addEventListener('click', function (e) {
         e.preventDefault();
         markPushPromptSkipped();
+        try { window.SeevaData.trackStep('push_skipped'); } catch (err) { /* contatore anonimo */ }
         close();
       });
     });
@@ -3148,6 +3151,7 @@
     initOpenInAppBanner();
     try { initTypedDates(); } catch (err) { /* mai bloccare la pagina per questo */ }
     initStandalonePushOffer();
+    try { if (window.SeevaData && SeevaData.trackStep) SeevaData.trackStep('session_start', true); } catch (err) { /* contatori anonimi: mai bloccanti */ }
     try { if (window.SeevaData && SeevaData.syncMyLang) SeevaData.syncMyLang().catch(function () {}); } catch (err) { /* mai bloccare la pagina */ }
     initNotificationHousekeeping();
     try { initBirthdayGreeting(); } catch (err) { /* mai bloccare la pagina per questo */ }

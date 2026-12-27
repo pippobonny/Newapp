@@ -1352,6 +1352,7 @@
         });
       }
 
+      try { SeevaData.trackStep('create_opened', true); } catch (err) { /* contatore anonimo */ }
       crBuildPeople(crCachedEvents());
 
       // Arrivi da Amici toccando una persona (crea.html?invita=<account>&nome=<nome>):
@@ -2103,6 +2104,7 @@
         // propria (non su una modifica): sparisce da solo dopo 10s, o subito
         // a un tocco ovunque sopra (Fil, 2026-07-10).
         if (!isEditMode) {
+          try { SeevaData.trackStep('event_created'); } catch (err) { /* contatore anonimo */ }
           showEventCreatedPopup(event, href);
           return;
         }
@@ -2174,6 +2176,7 @@
           window.location.replace(href);
         }
         function shareLink() {
+          try { SeevaData.trackStep('created_share_other'); } catch (err) { /* contatore anonimo */ }
           var shareText = SeevaData.buildEventShareText ? SeevaData.buildEventShareText(event, shareUrl) : shareUrl;
           if (navigator.share) {
             navigator.share({ text: shareText }).then(goToEvent, function () { /* annullato: resta qui */ });
@@ -2194,6 +2197,7 @@
         // chat/gruppo. DA PROVARE su telefono vero (app Android/iPhone).
         function shareToWhatsApp() {
           var shareText = SeevaData.buildEventShareText ? SeevaData.buildEventShareText(event, shareUrl) : shareUrl;
+          try { SeevaData.trackStep('created_share_wa'); } catch (err) { /* contatore anonimo */ }
           var waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
           var w = null;
           try { w = window.open(waUrl, '_blank', 'noopener'); } catch (err) { w = null; }

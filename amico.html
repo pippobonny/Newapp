@@ -637,6 +637,7 @@
       }
 
       function renderInvite() {
+        SeevaData.trackStep('invite_opened', true); // contatore anonimo
         var info = SeevaData.computeEventStatus(event);
         var dates = sortedDateOptions();
         var bodyHTML = '';
@@ -845,6 +846,7 @@
       }
 
       function renderDone(finalName) {
+        SeevaData.trackStep('invite_answered'); // contatore anonimo
         var a = pendingAnswer || {};
         var answerLine;
         if (a.kind === 'yes') answerLine = tr('Hai risposto: {answer}', { answer: tr('Ci sono') });
@@ -869,7 +871,7 @@
           + '<div class="share-box" style="text-align:center; margin-top:18px;">'
           + '<div class="share-label" style="margin-bottom:8px;">Vuoi un promemoria il giorno prima?</div>'
           + '<div class="card-date" style="margin:0 0 12px;">Con un profilo gratuito ricevi gli avvisi e ritrovi tutti i tuoi eventi. Ci vuole un minuto, e questa risposta resta tua.</div>'
-          + '<a class="primary-btn" href="profilo.html" style="display:block; text-decoration:none; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(58,50,90,0.08);">Crea il profilo</a>'
+          + '<a class="primary-btn" href="profilo.html" onclick="SeevaData.trackStep(\'invite_profile_tapped\')" style="display:block; text-decoration:none; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(58,50,90,0.08);">Crea il profilo</a>'
           + '</div>';
 
         if (window.SeevaUI) window.SeevaUI.refresh();
