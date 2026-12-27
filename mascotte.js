@@ -48,7 +48,7 @@
     + '<path class="m-mouth m-mouth-smile" d="M108 150 Q120 160 132 150" stroke="#2E1A38" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
     + '<path class="m-mouth m-mouth-sad" d="M108 156 Q120 146 132 156" stroke="#2E1A38" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
     + '<path class="m-mouth m-mouth-open" d="M106 148 Q120 148 134 148 Q132 168 120 168 Q108 168 106 148Z" fill="#2E1A38"/>'
-    + '<path class="m-mouth-open m-tongue" d="M113 160 Q120 154 127 160 Q125 167 120 167 Q115 167 113 160Z" fill="#FF8A8A"/>'
+    + '<path class="m-tongue" d="M113 160 Q120 154 127 160 Q125 167 120 167 Q115 167 113 160Z" fill="#FF8A8A"/>'
     + '<path d="M120 142 V149" stroke="#2E1A38" stroke-width="3.2" stroke-linecap="round"/>'
     + '<ellipse class="m-cheek" cx="70" cy="136" rx="8" ry="5.5" fill="#FF7A29" opacity=".3"/><ellipse class="m-cheek" cx="170" cy="136" rx="8" ry="5.5" fill="#FF7A29" opacity=".3"/>'
     + '<g fill="#8670A6"><circle cx="103" cy="140" r="1.5"/><circle cx="98" cy="146" r="1.5"/><circle cx="137" cy="140" r="1.5"/><circle cx="142" cy="146" r="1.5"/></g>'
