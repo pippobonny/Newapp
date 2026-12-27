@@ -2311,7 +2311,7 @@
             + '<div class="card-date" style="margin:2px 0 6px;">' + t('Mandagli il link su WhatsApp:') + '</div>'
             + noApp.slice(0, 5).map(function (f, i) {
               return '<div style="display:flex; align-items:center; gap:10px; padding:6px 0;"><div data-no-i18n style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + SeevaData.escapeHTML(f.name) + '</div>'
-                + '<button type="button" data-act="waone" data-i="' + i + '" style="border:0; border-radius:999px; padding:7px 13px; font:600 13px Inter,sans-serif; background:var(--confirmed-soft); color:var(--confirmed); cursor:pointer;">WhatsApp</button></div>';
+                + '<button type="button" data-act="waone" data-i="' + i + '" style="border:0; border-radius:999px; padding:7px 13px; font:600 13px Inter,sans-serif; background:var(--confirmed-soft); color:var(--ink); cursor:pointer;">WhatsApp</button></div>';
             }).join('')
             + (noApp.length > 5 ? '<div class="card-date" style="margin:2px 0 0;">' + t('e altri {n}: usa "Manda su WhatsApp" qui sotto', { n: noApp.length - 5 }) + '</div>' : '')
             + '</div>';

@@ -5464,11 +5464,11 @@ html.kb-open .pp-overlay { bottom: 0; }
 .cr-tpl-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 14px; }
 .cr-tpl {
   border: 1px solid var(--track-soft); background: var(--card); color: var(--ink);
-  font: 500 13.5px 'Inter', sans-serif; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+  font: 500 14px 'Inter', sans-serif; padding: 10px 14px; min-height: 40px; border-radius: 999px; cursor: pointer;
   -webkit-tap-highlight-color: transparent; transition: background .15s ease, border-color .15s ease, transform .12s ease;
 }
 .cr-tpl:active { transform: scale(0.96); }
-.cr-tpl.is-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.cr-tpl.is-on { background: var(--peach-soft); color: var(--ink); border-color: var(--peach); font-weight: 600; }
 .cr-seg { display: flex; gap: 4px; padding: 4px; margin: 2px 0 12px; border-radius: 16px; background: var(--track-soft); }
 .cr-seg > div { flex: 1; text-align: center; padding: 10px 6px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); cursor: pointer; }
 .cr-seg > div.is-on { background: var(--card); color: var(--ink); box-shadow: 0 2px 6px rgba(58, 50, 90, 0.1); }
