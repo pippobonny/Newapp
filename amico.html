@@ -413,7 +413,7 @@
         regUsernameInput.addEventListener('input', function () { regUsernameTouched = true; });
         regFirstNameInput.addEventListener('input', function () {
           if (regUsernameTouched) return;
-          regUsernameInput.value = regFirstNameInput.value.trim().replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9._ -]/g, '').slice(0, 24);
+          regUsernameInput.value = regFirstNameInput.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9._ -]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
         });
 
         document.getElementById('regAvatarFile').addEventListener('change', function (e) {

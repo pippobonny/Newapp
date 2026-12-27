@@ -1876,6 +1876,8 @@
           var fmt = d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
           cands.push({ label: fmt.charAt(0).toUpperCase() + fmt.slice(1), d: d });
         });
+        var seenQ = {};
+        cands = cands.filter(function (c) { var k = iso(c.d); if (seenQ[k]) return false; seenQ[k] = 1; return true; });
         quick.innerHTML = cands.map(function (c, i) { return '<button type="button" class="cr-tpl" data-q="' + i + '" data-no-i18n>' + c.label + '</button>'; }).join('');
         quick.addEventListener('click', function (e) {
           var b = e.target.closest('[data-q]');
@@ -2358,7 +2360,7 @@
           try { SeevaData.trackStep('created_share_wa'); } catch (err) { /* contatore anonimo */ }
           var waUrl = 'https://wa.me/?text=' + encodeURIComponent(shareText);
           var w = null;
-          try { w = window.open(waUrl, '_blank', 'noopener'); } catch (err) { w = null; }
+          try { w = window.open(waUrl, '_blank'); } catch (err) { w = null; }
           if (!w) { window.location.href = waUrl; return; }
           window.setTimeout(goToEvent, 700);
         }
@@ -2370,7 +2372,7 @@
             try { SeevaData.trackStep('created_share_wa'); } catch (err) { /* contatore anonimo */ }
             var one = 'https://wa.me/?text=' + encodeURIComponent(t('Ciao {name}!', { name: person ? person.name : '' }) + ' ' + baseText);
             var w1 = null;
-            try { w1 = window.open(one, '_blank', 'noopener'); } catch (err2) { w1 = null; }
+            try { w1 = window.open(one, '_blank'); } catch (err2) { w1 = null; }
             if (!w1) window.location.href = one;
             return;
           }
