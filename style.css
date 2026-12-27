@@ -5519,15 +5519,12 @@ html.kb-open .pp-overlay { bottom: 0; }
 .mascot * { transform-box: fill-box; }
 .mascot .m-all { transform-origin: 50% 100%; animation: mascotBreathe 4.2s ease-in-out infinite; }
 .mascot .m-head { transform-origin: 50% 90%; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-.mascot .m-tail { transform-origin: 20% 90%; animation: mascotTail 3.4s ease-in-out infinite; }
+.mascot .m-tail { transform-origin: 14% 92%; animation: mascotTail 2.4s ease-in-out infinite; }
 .mascot .m-pupil { transition: transform .18s ease-out; }
 .mascot .m-eye { transform-origin: 50% 50%; animation: mascotBlink 5.2s infinite; }
-.mascot .m-paw { transition: transform .42s cubic-bezier(.34,1.45,.64,1); }
 .mascot .m-joyeyes, .mascot .m-mouth-sad, .mascot .m-mouth-open, .mascot .m-tongue, .mascot .m-tear { opacity: 0; transition: opacity .18s ease; }
 .mascot .m-brow-l, .mascot .m-brow-r { transition: transform .25s ease; transform-origin: 50% 50%; }
 /* nascosta (password): le zampe salgono sugli occhi */
-.mascot[data-state="hide"] .m-paw-l { transform: translate(11px, -70px) rotate(6deg); }
-.mascot[data-state="hide"] .m-paw-r { transform: translate(-11px, -70px) rotate(-6deg); }
 .mascot[data-state="hide"] .m-head { transform: translateY(2px); }
 /* contento: occhi ^ ^, bocca aperta, saltello, zampe in alto */
 .mascot[data-state="happy"] .m-eyes { opacity: 0; }
@@ -5535,8 +5532,6 @@ html.kb-open .pp-overlay { bottom: 0; }
 .mascot[data-state="happy"] .m-mouth-smile { opacity: 0; }
 .mascot[data-state="happy"] .m-mouth-open, .mascot[data-state="happy"] .m-tongue { opacity: 1; }
 .mascot[data-state="happy"] .m-all { animation: mascotHop .6s cubic-bezier(.3,1.6,.5,1) 2; }
-.mascot[data-state="happy"] .m-paw-l { transform: translate(-26px, -72px) rotate(-18deg); }
-.mascot[data-state="happy"] .m-paw-r { transform: translate(26px, -72px) rotate(18deg); }
 .mascot[data-state="happy"] .m-ears { animation: mascotEars .5s ease 2; }
 /* triste: sopracciglia giu', bocca all'ingiu', una lacrima, testa bassa */
 .mascot[data-state="sad"] .m-mouth-smile { opacity: 0; }
@@ -5546,17 +5541,15 @@ html.kb-open .pp-overlay { bottom: 0; }
 .mascot[data-state="sad"] .m-head { transform: translateY(6px) rotate(-2deg); }
 .mascot[data-state="sad"] .m-tear { animation: mascotTear 1.6s ease-in infinite; }
 @keyframes mascotBreathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.012,1.02); } }
-@keyframes mascotTail { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
+@keyframes mascotTail { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(9deg); } }
 @keyframes mascotBlink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
 @keyframes mascotHop { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-14px) scale(1.02,.99); } }
 @keyframes mascotEars { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
 @keyframes mascotTear { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(16px); opacity: .0; } 100% { transform: translateY(16px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mascot .m-all, .mascot .m-tail, .mascot .m-eye, .mascot[data-state="happy"] .m-all, .mascot[data-state="happy"] .m-ears, .mascot[data-state="sad"] .m-tear { animation: none; }
-  .mascot .m-paw, .mascot .m-head, .mascot .m-pupil { transition: none; }
+  .mascot .m-head, .mascot .m-pupil { transition: none; }
 }
-.mascot .m-arm { opacity: 0; transition: opacity .2s ease; }
-.mascot[data-state="hide"] .m-arm, .mascot[data-state="happy"] .m-arm { opacity: 1; }
 
 /* Riquadro di accesso/registrazione: il procione e' appoggiato sul bordo alto, da dietro */
 .auth-stage { padding-top: 2px; }
@@ -5573,3 +5566,46 @@ html.kb-open .pp-overlay { bottom: 0; }
 .auth-alt-row .auth-icon-btn svg { width: 24px; height: 24px; }
 html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-width: 58px; padding: 0; margin: 0; border-radius: 18px; background: #000; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
 @media (prefers-color-scheme: dark) { html.seeva-ios .auth-alt-row #appleSignInBtn { background: #fff; color: #000; } }
+
+/* sbircia: password visibile -> una zampa copre un occhio, l'altra si sposta; sopracciglio alzato */
+.mascot .m-armshape { transition: opacity .15s ease; }
+.mascot[data-state="peek"] .m-brow-r { transform: translateY(-5px) rotate(-10deg); }
+.mascot[data-state="peek"] .m-head { transform: rotate(-3deg); }
+
+/* ---- dettagli e movimenti in piu' ---- */
+.mascot .m-paw { transition: none !important; }
+.mascot .m-ear { transform-origin: 50% 88%; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.mascot .m-tuft { transform-origin: 50% 100%; animation: mascotTuft 4.6s ease-in-out infinite; }
+.mascot .m-nose { transform-origin: 50% 50%; }
+.mascot .m-cheek { transform-origin: 50% 50%; transition: opacity .25s ease, transform .3s ease; }
+/* scodinzolio forte, orecchio, annusata, testa inclinata, doppio battito */
+.mascot.flick .m-tail { animation: mascotFlick .9s ease-in-out; }
+.mascot.twitch-l .m-ear-l { animation: mascotTwitch .46s ease; }
+.mascot.twitch-r .m-ear-r { animation: mascotTwitch .46s ease; }
+.mascot.sniff .m-nose { animation: mascotSniff .8s ease; }
+.mascot.tilt-l .m-head { transform: rotate(-4deg) translateX(-2px); }
+.mascot.tilt-r .m-head { transform: rotate(4deg) translateX(2px); }
+.mascot.blink2 .m-eye { animation: mascotBlink2 .7s ease; }
+.mascot.shake .m-head { animation: mascotShake .65s ease; }
+/* contento: scodinzola veloce, guance rosse */
+.mascot[data-state="happy"] .m-tail { animation: mascotTailHappy .42s ease-in-out infinite alternate; }
+.mascot[data-state="happy"] .m-cheek { opacity: .6; transform: scale(1.3); }
+/* triste: orecchie e coda giu' */
+.mascot[data-state="sad"] .m-ear-l { transform: rotate(-16deg) translateY(5px); }
+.mascot[data-state="sad"] .m-ear-r { transform: rotate(16deg) translateY(5px); }
+.mascot[data-state="sad"] .m-tail { animation: none; transform: rotate(16deg); transition: transform .5s ease; }
+/* sbircia: un orecchio si drizza, la coda va piano */
+.mascot[data-state="peek"] .m-ear-r { transform: rotate(10deg) translateY(-4px); }
+.mascot[data-state="peek"] .m-tail { animation-duration: 1.4s; }
+.mascot[data-state="hide"] .m-tail { animation-duration: 3.6s; }
+@keyframes mascotTuft { 0%,100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+@keyframes mascotFlick { 0%,100% { transform: rotate(-2deg); } 20% { transform: rotate(18deg); } 40% { transform: rotate(-4deg); } 60% { transform: rotate(16deg); } 80% { transform: rotate(0deg); } }
+@keyframes mascotTailHappy { from { transform: rotate(-6deg); } to { transform: rotate(20deg); } }
+@keyframes mascotTwitch { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-12deg) translateY(-2px); } 65% { transform: rotate(5deg); } }
+@keyframes mascotSniff { 0%,100% { transform: scale(1); } 25% { transform: scale(1.14,1.08); } 50% { transform: scale(.97); } 75% { transform: scale(1.1,1.06); } }
+@keyframes mascotBlink2 { 0%,100% { transform: scaleY(1); } 20% { transform: scaleY(.1); } 40% { transform: scaleY(1); } 60% { transform: scaleY(.1); } 80% { transform: scaleY(1); } }
+@keyframes mascotShake { 0%,100% { transform: rotate(0) translateY(6px); } 20% { transform: rotate(-6deg) translateY(6px); } 40% { transform: rotate(5deg) translateY(6px); } 60% { transform: rotate(-3deg) translateY(6px); } 80% { transform: rotate(2deg) translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mascot .m-tuft, .mascot[data-state="happy"] .m-tail { animation: none; }
+  .mascot .m-ear { transition: none; }
+}
