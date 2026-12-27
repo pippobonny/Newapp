@@ -223,7 +223,18 @@
             + '<div class="hm-rows">' + mine.undecided.slice(0, AGENDA_MAX).map(undecidedRowHTML).join('') + '</div>';
         }
 
-        if (!todo.length && !upcoming.length && !mine.undecided.length) {
+        // Ondata 1 (2026-12-27): chi non ha ancora nessun evento (appena iscritto)
+        // vede tre strade chiare invece di "Niente in programma".
+        if (!todo.length && !upcoming.length && !mine.undecided.length && !homeEvents.length && !cancelledCount) {
+          var cardStyle = 'display:flex; gap:12px; align-items:flex-start; text-decoration:none; color:var(--ink); background:var(--card); border-radius:20px; padding:14px 16px; margin-top:10px; box-shadow:0 2px 10px rgba(58,50,90,0.06);';
+          html += '<div class="hm-section">'
+            + '<div class="hm-empty-title" style="margin-top:6px;">Da dove vuoi iniziare?</div>'
+            + '<a href="crea.html" style="' + cardStyle + '"><span style="font-size:28px;">🍕</span><span style="flex:1;"><b>Organizza qualcosa</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span><span class="primary-btn" style="display:block; text-align:center; margin:10px 0 0; padding:11px 14px;">Crea il primo evento</span></span></a>'
+            + '<div style="' + cardStyle + '"><span style="font-size:28px;">✉️</span><span><b>Hai ricevuto un invito?</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Tocca il link che ti hanno mandato: l\'evento comparirà qui.</span></span></div>'
+            + '<a href="amici.html" style="' + cardStyle + '"><span style="font-size:28px;">👥</span><span><b>Trova gli amici</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Cercali per nome: potrai invitarli con un tocco.</span></span></a>'
+            + '<div style="background:var(--lavender-soft); border-radius:18px; padding:12px 16px; margin-top:12px; font-size:13px; color:var(--ink-soft); line-height:1.6;"><b style="color:var(--ink);">Come funziona, in 3 mosse</b><br>1 · Scegli il giorno<br>2 · Manda il link agli amici<br>3 · Rispondono con un tocco, seeva ti dice chi viene</div>'
+            + '</div>';
+        } else if (!todo.length && !upcoming.length && !mine.undecided.length) {
           html += '<div class="hm-section"><div class="hm-empty">'
             + '<div class="hm-empty-emoji">🗓️</div>'
             + '<div class="hm-empty-title">Niente in programma</div>'

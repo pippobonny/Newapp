@@ -120,8 +120,8 @@
             <input type="text" id="accLastName" placeholder="Il tuo cognome" maxlength="50">
           </div>
           <div class="field">
-            <label>Nome utente (visibile a tutti)</label>
-            <input type="text" id="accUsername" placeholder="Come vuoi farti chiamare nell'app" maxlength="24" autocapitalize="off">
+            <label>Come ti chiamano gli amici? <span style="font-weight:400; color:var(--ink-soft);">(lo vedono tutti)</span></label>
+            <input type="text" id="accUsername" placeholder="Es. Marta" maxlength="24" autocapitalize="off">
           </div>
           <div class="field">
             <label>Email</label>
@@ -190,10 +190,10 @@
           <div class="avatar large" id="googleProfileAvatar">?</div>
         </div>
         <div class="section-title first">Ultimo passo</div>
-        <div class="card-date" style="margin:0 2px 16px;" id="googleProfileGreeting">Ciao! Scegli un nome utente e la tua data di nascita per finire.</div>
+        <div class="card-date" style="margin:0 2px 16px;" id="googleProfileGreeting">Ciao! Scegli come ti chiamano gli amici e la tua data di nascita per finire.</div>
         <div class="field">
-          <label>Nome utente (visibile a tutti)</label>
-          <input type="text" id="googleUsername" placeholder="Come vuoi farti chiamare nell'app" maxlength="24" autocapitalize="off">
+          <label>Come ti chiamano gli amici? <span style="font-weight:400; color:var(--ink-soft);">(lo vedono tutti)</span></label>
+          <input type="text" id="googleUsername" placeholder="Es. Marta" maxlength="24" autocapitalize="off">
         </div>
         <div class="field">
           <label>Data di nascita</label>
@@ -1100,8 +1100,8 @@
 
         pendingGoogleSuggestion = suggested || {};
         googleProfileGreeting.textContent = pendingGoogleSuggestion.firstName
-          ? t('Ciao {name}! Scegli un nome utente e la tua data di nascita per finire.', { name: pendingGoogleSuggestion.firstName })
-          : 'Ciao! Scegli un nome utente e la tua data di nascita per finire.';
+          ? t('Ciao {name}! Scegli come ti chiamano gli amici e la tua data di nascita per finire.', { name: pendingGoogleSuggestion.firstName })
+          : 'Ciao! Scegli come ti chiamano gli amici e la tua data di nascita per finire.';
         if (pendingGoogleSuggestion.avatarUrl) {
           showAvatarImage(googleProfileAvatar, pendingGoogleSuggestion.avatarUrl);
         } else {

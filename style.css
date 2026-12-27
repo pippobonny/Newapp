@@ -4487,9 +4487,12 @@ a.back-btn svg { width: 19px; height: 19px; }
 .org-action-label {
   font-size: 12.5px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Ondata 1 (2026-12-27): etichette piu' lunghe ("Manda il link", "Scrivi a tutti"):
+     vanno a capo su due righe invece di essere tagliate. */
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
   max-width: 100%;
 }
 .event-details-text { white-space: pre-line; }

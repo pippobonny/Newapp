@@ -1113,8 +1113,9 @@
 
     var recent = attended.slice(0, 5);
     if (!recent.length) {
-      var noRecentPhrase = '✨ Ancora nessun evento concluso da valutare';
+      var noRecentPhrase = '✨ Qui vedrai a quanti eventi partecipi';
       el.textContent = noRecentPhrase;
+      explainAttendanceBadge(el);
       startBadgeRotation(el, noRecentPhrase, reminderText);
       return;
     }
@@ -1140,7 +1141,19 @@
       phrase = '📉 Presenze in calo ultimamente...';
     }
     el.textContent = phrase;
+    explainAttendanceBadge(el);
     startBadgeRotation(el, phrase, reminderText);
+  }
+
+  /* Ondata 1 (2026-12-27): il badge "Presente a tutti gli ultimi eventi" non
+     si capisce al primo sguardo. Toccandolo, una riga lo spiega (non quando e'
+     occupato dall'invito a installare o dalla foto). */
+  function explainAttendanceBadge(el) {
+    el.style.cursor = 'pointer';
+    el.onclick = function () {
+      if (el.classList.contains('attendance-badge--install') || el.classList.contains('attendance-badge--photo')) return;
+      showToast(t('Conta a quanti degli ultimi eventi hai risposto «Ci sono».'));
+    };
   }
 
   /* ---------- rotazione frase presenza / promemoria prossimo evento ----------
@@ -2457,21 +2470,38 @@
         } catch (err) {
           // Permesso negato dal browser o errore: niente da fare qui, si
           // può sempre riattivare dal Profilo in un secondo momento.
+          markPushPromptSkipped(); // Ondata 1: non richiederlo a ogni apertura
         }
         close();
       });
 
       skipLink.addEventListener('click', function (e) {
         e.preventDefault();
+        markPushPromptSkipped();
         close();
       });
     });
+  }
+
+  /* Ondata 1 (2026-12-27, segnalazione 11/12 "continua a dirmi attiva le
+     notifiche"): dopo "Non ora" (o un errore) il popup non torna per 7 giorni. */
+  var PUSH_SKIP_KEY = 'seeva:pushPromptSkippedAt';
+  var PUSH_SKIP_DAYS = 7;
+  function markPushPromptSkipped() {
+    try { localStorage.setItem(PUSH_SKIP_KEY, String(Date.now())); } catch (e) { /* ignora */ }
+  }
+  function pushPromptRecentlySkipped() {
+    try {
+      var at = parseInt(localStorage.getItem(PUSH_SKIP_KEY) || '0', 10);
+      return !!at && (Date.now() - at) < PUSH_SKIP_DAYS * 86400000;
+    } catch (e) { return false; }
   }
 
   // Punto unico da chiamare dopo login/registrazione: controlla da solo se
   // ha senso proporre le notifiche (vedi shouldOfferPushPrompt in data.js) e
   // mostra il popup solo se sì -- chi chiama non deve sapere altro.
   async function offerPushPromptIfNeeded() {
+    if (pushPromptRecentlySkipped()) return;
     if (!window.SeevaData || typeof window.SeevaData.shouldOfferPushPrompt !== 'function') return;
     var should = false;
     try {

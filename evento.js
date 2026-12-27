@@ -68,6 +68,19 @@
          invito attivo. Chi è bloccato qui a ragione (isLockedGuest) perde
          navbar e freccia indietro: l'unica via d'uscita resta il bottone
          "crea il tuo profilo" mostrato dentro la pagina (vedi render()). */
+      /* Ondata 1 (2026-12-27): evento non trovato = spiegazione + cosa fare
+         (prima: una riga con solo "Torna alla Home"). */
+      function eventMissingHTML() {
+        return '<div style="text-align:center; padding:36px 4px 0;">'
+          + '<div style="font-size:48px; margin-bottom:6px;">🔍</div>'
+          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + t('Questo evento non c\'è più') + '</div>'
+          + '<div class="card-date" style="margin:0 8px 18px;">' + t('Potrebbe essere stato cancellato, oppure il link non è più valido.') + '</div>'
+          + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">' + t('Cosa puoi fare') + '</div>'
+          + '<div class="card-date" style="margin:0; line-height:1.6;">' + t('• Chiedi a chi ti ha invitato di rimandarti il link') + '<br>' + t('• Se hai già un profilo, cerca l\'evento nella tua Home') + '</div></div>'
+          + '<a class="primary-btn" href="index.html" style="display:block; text-decoration:none; margin-bottom:14px;">' + t('Vai alla Home') + '</a>'
+          + '</div>';
+      }
+
       var gate = SeevaData.checkAccessGate(eventId ? { type: 'event', id: eventId } : null);
       if (gate.action === 'redirect') {
         window.location.href = gate.url;
@@ -94,7 +107,7 @@
 
       if (!event) {
         titleEl.textContent = 'Evento non trovato';
-        contentEl.innerHTML = '<div class="empty-hint">Questo evento non esiste (o il link non è più valido).<br><a href="index.html">Torna alla Home →</a></div>';
+        contentEl.innerHTML = eventMissingHTML();
         return;
       }
 
@@ -1143,17 +1156,17 @@
           if (event.eventTime) dateTimeLabel += ' · ore ' + String(event.eventTime).slice(0, 5);
           labelText = 'Date proposte';
           subText = t('{n} di {m} hanno risposto', { n: info.totalResponded, m: info.totalInvited });
-          if (info.voteDeadlineLabel) subText += '<br>Si vota fino a ' + SeevaData.escapeHTML(info.voteDeadlineLabel);
+          if (info.voteDeadlineLabel) subText += '<br>' + t('Si conferma quando rispondono tutti o {when}', { when: SeevaData.escapeHTML(info.voteDeadlineLabel) });
         } else if (isSingleDate) {
           var rel = SeevaData.daysUntilLabel ? SeevaData.daysUntilLabel(info.bestOption.dateISO) : '';
           labelText = rel === 'oggi' ? 'Oggi' : rel === 'domani' ? 'Domani' : 'Quando';
           subText = votesForBest ? (votesForBest === 1 ? t('1 ci sarà') : t('{n} ci saranno', { n: votesForBest })) : '';
         } else {
-          labelText = 'In testa ai voti';
-          subText = votesForBest === 1 ? t('1 c\'è · non ancora definitiva') : t('{n} ci sono · non ancora definitiva', { n: votesForBest });
+          labelText = 'La data più votata';
+          subText = votesForBest === 1 ? t('1 c\'è · non ancora confermata') : t('{n} ci sono · non ancora confermata', { n: votesForBest });
           // Scadenza del voto (Fil, 2026-10-03), vedi computeEventStatus.
           if (info.voteDeadlineLabel) {
-            subText += '<br>Si vota fino a ' + SeevaData.escapeHTML(info.voteDeadlineLabel);
+            subText += '<br>' + t('Si conferma quando rispondono tutti o {when}', { when: SeevaData.escapeHTML(info.voteDeadlineLabel) });
           }
         }
         var iconSVG = isSingleDate
@@ -1943,13 +1956,13 @@
           + '<div class="info-tile-body">'
           + '<div class="info-tile-label">Dove</div>'
           + '<div class="info-tile-value">' + (hideLeadingLocation ? 'Luogo ancora da decidere' : SeevaData.escapeHTML(resolvedLocation.address)) + '</div>'
-          + (locationNotConfirmedYet && !hideLeadingLocation ? '<div style="font-size:11px; color:var(--ink-soft); margin-top:1px;">In testa ai voti, non ancora definitiva</div>' : '')
+          + (locationNotConfirmedYet && !hideLeadingLocation ? '<div style="font-size:11px; color:var(--ink-soft); margin-top:1px;">Il posto più votato, non ancora confermato</div>' : '')
           + '</div>';
         // Riga "Dove" dentro la card unica Quando/Dove (Fil, 2026-10-26).
         var whereRowInner = ''
           + '<span class="event-info-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M12 21s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg></span>'
           + '<span class="event-info-body"><span class="event-info-main">' + (hideLeadingLocation ? 'Luogo ancora da decidere' : SeevaData.escapeHTML(resolvedLocation.address || '')) + '</span>'
-          + (locationNotConfirmedYet && !hideLeadingLocation ? '<span class="event-info-sub">In testa ai voti, non ancora definitiva</span>' : (mapsUrl ? '<span class="event-info-sub">Apri la mappa</span>' : ''))
+          + (locationNotConfirmedYet && !hideLeadingLocation ? '<span class="event-info-sub">Il posto più votato, non ancora confermato</span>' : (mapsUrl ? '<span class="event-info-sub">Apri la mappa</span>' : ''))
           + '</span>' + (mapsUrl ? '<span class="who-coming-chevron">›</span>' : '');
         var whereRowHTML = !resolvedLocation.address ? ''
           : mapsUrl
@@ -2275,7 +2288,7 @@
           var when = '';
           try { when = new Date(a.createdAt).toLocaleString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', ''); } catch (err) { when = ''; }
           return '<div class="announce-card">'
-            + '<div class="announce-head"><span>📣 Avviso' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + (when ? ' · ' + SeevaData.escapeHTML(when) : '') + '</span>'
+            + '<div class="announce-head"><span>📣 Messaggio' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + (when ? ' · ' + SeevaData.escapeHTML(when) : '') + '</span>'
             + (isOrganizer ? '<span class="announce-del" data-delete-announcement-id="' + SeevaData.escapeHTML(a.id) + '" role="button" aria-label="Togli avviso">✕</span>' : '')
             + '</div>'
             + '<div class="announce-text" data-no-i18n>' + SeevaData.escapeHTML(a.message) + '</div>'
@@ -2301,9 +2314,9 @@
           + '<div class="org-actions">'
           + (orgIsOpen ? orgActionBtn('orgInviteBtn', '<circle cx="9" cy="8.5" r="3"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><line x1="18" y1="8" x2="18" y2="14"></line><line x1="15" y1="11" x2="21" y2="11"></line>', 'Invita') : '')
           + (orgIsOpen && orgPendingCount > 0 ? orgActionBtn('orgNudgeBtn', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>', 'Ricorda', '<span class="org-action-count">' + orgPendingCount + '</span>') : '')
-          + (orgIsOpen ? orgActionBtn('orgShareBtn', '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>', 'Condividi') : '')
+          + (orgIsOpen ? orgActionBtn('orgShareBtn', '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>', 'Manda il link') : '')
           + (orgIsOpen && !openPollOf(event) && SeevaData.hasAccount() ? orgActionBtn('orgPollBtn', '<line x1="4" y1="20" x2="20" y2="20"></line><rect x="5" y="11" width="3.2" height="6" rx="1"></rect><rect x="10.4" y="6" width="3.2" height="11" rx="1"></rect><rect x="15.8" y="9" width="3.2" height="8" rx="1"></rect>', 'Sondaggio') : '')
-          + orgActionBtn('orgAnnounceBtn', '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>', 'Avviso')
+          + orgActionBtn('orgAnnounceBtn', '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>', 'Scrivi a tutti')
           + '</div>';
 
         // Spese e "chi porta cosa" in vista (analisi design 2026-11-05):
@@ -3751,12 +3764,12 @@
         overlay.innerHTML = ''
           + '<div class="signup-modal" style="text-align:left;">'
           + '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">'
-          + '<div class="signup-modal-title" style="margin:0;">Avviso a tutti</div>'
+          + '<div class="signup-modal-title" style="margin:0;">Scrivi a tutti</div>'
           + '<div class="list-delete" id="announceCloseBtn">Chiudi ✕</div></div>'
           + '<div class="signup-modal-text" style="text-align:left; margin-bottom:10px;">Arriva come notifica a tutti gli invitati (tranne chi ha detto che non c\'è) e resta in cima alla pagina dell\'evento.</div>'
           + '<textarea class="report-problem-textarea" id="announceText" maxlength="1000" placeholder="Es. Ci troviamo al parcheggio alle 19:30, portate il costume!"></textarea>'
           + '<div class="field-hint" id="announceError" style="color:var(--cancel-ink); min-height:16px; margin-top:6px;"></div>'
-          + '<button type="button" class="primary-btn" id="announceSendBtn" style="margin-top:10px; margin-bottom:0;">Manda avviso</button>'
+          + '<button type="button" class="primary-btn" id="announceSendBtn" style="margin-top:10px; margin-bottom:0;">Manda il messaggio</button>'
           + '</div>';
         function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); }
         overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
@@ -3778,7 +3791,7 @@
             result = await SeevaData.sendEventAnnouncement(event.id, msg);
           } catch (err) {
             sendBtn.disabled = false;
-            sendBtn.textContent = 'Manda avviso';
+            sendBtn.textContent = 'Manda il messaggio';
             errorEl.textContent = SeevaData.friendlyErrorMessage(err);
             return;
           }
@@ -3787,7 +3800,7 @@
           render();
           var unreachable = result.unreachableNames || [];
           var n = result.notified || 0;
-          var txt = n ? (n === 1 ? t('Avviso mandato a 1 persona.') : t('Avviso mandato a {n} persone.', { n: n })) : t('Avviso salvato nella pagina dell\'evento.');
+          var txt = n ? (n === 1 ? t('Messaggio mandato a 1 persona.') : t('Messaggio mandato a {n} persone.', { n: n })) : t('Avviso salvato nella pagina dell\'evento.');
           if (unreachable.length) txt += '\n\n' + (unreachable.length === 1 ? t('{names} non ha l\'app: lo vedrà aprendo il link dell\'evento.', { names: unreachable.join(', ') }) : t('{names} non hanno l\'app: lo vedranno aprendo il link dell\'evento.', { names: unreachable.join(', ') }));
           SeevaUI.alert(txt);
         });
@@ -3813,7 +3826,7 @@
         overlay.innerHTML = ''
           + '<div class="signup-modal">'
           + '<div class="signup-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></div>'
-          + '<div class="signup-modal-title">' + (notifiedNames.length ? 'Sollecito inviato' : 'Sollecito') + '</div>'
+          + '<div class="signup-modal-title">' + (notifiedNames.length ? 'Promemoria inviato' : 'Promemoria') + '</div>'
           + '<div class="signup-modal-text">' + mainText + '</div>'
           + unreachableHTML
           + '<div style="text-align:center; margin-top:12px;"><span class="signup-skip-link" id="nudgeCloseBtn">Chiudi</span></div>'
@@ -4417,7 +4430,7 @@
         freshEventPromise.then(function (fresh) {
           if (!fresh) {
             titleEl.textContent = 'Evento non trovato';
-            contentEl.innerHTML = '<div class="empty-hint">Questo evento non esiste più (o il link non è più valido).<br><a href="index.html">Torna alla Home →</a></div>';
+            contentEl.innerHTML = eventMissingHTML();
             return;
           }
           // identico alla copia già mostrata: niente ridisegno

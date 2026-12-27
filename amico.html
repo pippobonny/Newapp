@@ -76,8 +76,28 @@
       var token = searchParams.get('token');
       var contentEl = document.getElementById('inviteContent');
 
+      /* Ondata 1 (2026-12-27): link non valido / non verificabile. Prima era una
+         riga con solo "Torna alla Home": un vicolo cieco. Ora dice cosa e'
+         successo e cosa si puo' fare (chiedere di rimandare il link, accedere). */
+      function showInviteProblem(kind) {
+        var title = kind === 'net' ? 'Non riesco ad aprire questo invito' : 'Questo invito non c\'è più';
+        var text = kind === 'net'
+          ? 'Controlla la connessione e riprova tra poco.'
+          : (kind === 'missing' ? 'Il link sembra incompleto: forse è stato copiato a metà.' : 'L\'evento potrebbe essere stato cancellato, oppure il link non è più valido.');
+        contentEl.innerHTML = '<div style="text-align:center; padding:36px 4px 0;">'
+          + '<div style="font-size:48px; margin-bottom:6px;">' + (kind === 'net' ? '📡' : '🔍') + '</div>'
+          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + title + '</div>'
+          + '<div class="card-date" style="margin:0 8px 18px;">' + text + '</div>'
+          + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">Cosa puoi fare</div>'
+          + '<div class="card-date" style="margin:0; line-height:1.6;">• Chiedi a chi ti ha invitato di rimandarti il link<br>• Se hai già un profilo, cerca l\'evento nella tua Home</div></div>'
+          + (kind === 'net' ? '<button type="button" class="primary-btn" onclick="window.location.reload()">Riprova</button>' : '')
+          + '<a class="primary-btn" href="index.html" style="display:block; text-decoration:none;' + (kind === 'net' ? ' background:var(--card); color:var(--ink);' : '') + '">Vai alla Home</a>'
+          + '<a href="profilo.html" style="display:inline-block; margin-top:14px; color:var(--lavender-ink); font-weight:600; text-decoration:none;">Accedi</a>'
+          + '</div>';
+      }
+
       if (!token) {
-        contentEl.innerHTML = '<div class="empty-hint">Link non valido: manca il codice di invito.<br><a href="index.html">Torna alla Home →</a></div>';
+        showInviteProblem('missing');
         return;
       }
 
@@ -94,12 +114,12 @@
         // grezzo del database e non dava nessun modo di uscire — non c'è
         // più la navbar a fare da rete di sicurezza. Stesso trattamento
         // degli altri due.
-        contentEl.innerHTML = '<div class="empty-hint">Non riesco a verificare questo invito. Riprova tra poco, o controlla di aver aperto il link giusto.<br><a href="index.html">Torna alla Home →</a></div>';
+        showInviteProblem('net');
         return;
       }
 
       if (!event) {
-        contentEl.innerHTML = '<div class="empty-hint">Questo link di invito non esiste (o non è più valido).<br><a href="index.html">Torna alla Home →</a></div>';
+        showInviteProblem('gone');
         return;
       }
 
@@ -352,7 +372,7 @@
           + '</div>'
           + '<div class="field"><label>Nome</label><input type="text" id="regFirstName" placeholder="Il tuo nome" maxlength="50"></div>'
           + '<div class="field"><label>Cognome</label><input type="text" id="regLastName" placeholder="Il tuo cognome" maxlength="50"></div>'
-          + '<div class="field"><label>Nome utente (visibile a tutti)</label><input type="text" id="regUsername" placeholder="Come vuoi farti chiamare nell\'app" maxlength="24" autocapitalize="off"></div>'
+          + '<div class="field"><label>Come ti chiamano gli amici? <span style="font-weight:400; color:var(--ink-soft);">(lo vedono tutti)</span></label><input type="text" id="regUsername" placeholder="Es. Marta" maxlength="24" autocapitalize="off"></div>'
           + '<div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="latua@email.it"></div>'
           + '<div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="Almeno 8 caratteri, lettere e numeri" autocomplete="new-password" maxlength="72"></div>'
           + '<div class="field"><label>Data di nascita</label><input type="date" id="regBirthdate" min="1900-01-01"></div>'
