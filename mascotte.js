@@ -10,23 +10,20 @@
   'use strict';
 
   var SVG = ''
-    + '<svg class="mascot" viewBox="0 0 240 240" role="img" aria-label="La mascotte di seeva, un procione">'
+    + '<svg class="mascot" viewBox="0 0 240 176" role="img" aria-label="La mascotte di seeva, un procione">'
     + '<defs>'
     + '<linearGradient id="mFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3A0CE"/><stop offset="1" stop-color="#9984BA"/></linearGradient>'
     + '<linearGradient id="mBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A794C4"/><stop offset="1" stop-color="#8670A6"/></linearGradient>'
     + '<linearGradient id="mMask" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2D57"/><stop offset="1" stop-color="#2E1A38"/></linearGradient>'
     + '<radialGradient id="mShadow"><stop offset="0" stop-color="#3D2244" stop-opacity=".22"/><stop offset="1" stop-color="#3D2244" stop-opacity="0"/></radialGradient>'
     + '</defs>'
-    + '<ellipse cx="120" cy="226" rx="70" ry="8" fill="url(#mShadow)"/>'
     + '<g class="m-all">'
     // coda
-    + '<g class="m-tail"><path d="M156 204 Q214 202 208 150 Q204 120 180 124" stroke="#9984BA" stroke-width="24" fill="none" stroke-linecap="round"/>'
-    + '<path d="M200 184 l-20 -2 M208 158 l-22 0 M198 134 l-14 5" stroke="#3A2147" stroke-width="9" stroke-linecap="round"/>'
-    + '<path d="M180 124 q-8 2 -10 8" stroke="#3A2147" stroke-width="13" stroke-linecap="round" fill="none"/></g>'
+    + '<g class="m-tail"><path d="M156 176 Q214 174 208 130 Q204 104 180 108" stroke="#9984BA" stroke-width="24" fill="none" stroke-linecap="round"/>'
+    + '<path d="M201 164 l-20 -2 M208 138 l-22 0 M198 116 l-14 5" stroke="#3A2147" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M180 108 q-8 2 -10 8" stroke="#3A2147" stroke-width="13" stroke-linecap="round" fill="none"/></g>'
     // corpo
-    + '<path d="M74 204 Q68 150 104 146 L136 146 Q172 150 166 204 Q160 226 120 226 Q80 226 74 204Z" fill="url(#mBody)"/>'
-    + '<ellipse cx="120" cy="196" rx="26" ry="28" fill="#EFE7F7"/>'
-    + '<ellipse cx="94" cy="224" rx="16" ry="8" fill="#2E1A38"/><ellipse cx="146" cy="224" rx="16" ry="8" fill="#2E1A38"/>'
+    + '<path d="M72 176 Q68 152 104 146 L136 146 Q172 152 168 176Z" fill="url(#mBody)"/>'
     // testa
     + '<g class="m-head">'
     + '<g class="m-ears"><ellipse cx="78" cy="54" rx="19" ry="21" fill="#8670A6"/><ellipse cx="162" cy="54" rx="19" ry="21" fill="#8670A6"/>'
@@ -54,10 +51,10 @@
     + '<path class="m-tear" d="M168 124 Q173 133 168 138 Q163 133 168 124Z" fill="#9FD2F2"/>'
     + '</g>'
     // zampe (si alzano a coprire gli occhi)
-    + '<g class="m-paw m-paw-l"><rect class="m-arm" x="64" y="204" width="26" height="110" rx="13" fill="#8670A6"/><ellipse cx="77" cy="196" rx="19" ry="17" fill="#2E1A38"/>'
-    + '<path d="M69 188 v7 M77 186 v8 M85 188 v7" stroke="#4A2D57" stroke-width="2.4" stroke-linecap="round"/></g>'
-    + '<g class="m-paw m-paw-r"><rect class="m-arm" x="150" y="204" width="26" height="110" rx="13" fill="#8670A6"/><ellipse cx="163" cy="196" rx="19" ry="17" fill="#2E1A38"/>'
-    + '<path d="M155 188 v7 M163 186 v8 M171 188 v7" stroke="#4A2D57" stroke-width="2.4" stroke-linecap="round"/></g>'
+    + '<g class="m-paw m-paw-l"><rect class="m-arm" x="64" y="184" width="26" height="64" rx="13" fill="#8670A6"/><ellipse cx="77" cy="176" rx="19" ry="17" fill="#2E1A38"/>'
+    + '<path d="M69 168 v7 M77 166 v8 M85 168 v7" stroke="#4A2D57" stroke-width="2.4" stroke-linecap="round"/></g>'
+    + '<g class="m-paw m-paw-r"><rect class="m-arm" x="150" y="184" width="26" height="64" rx="13" fill="#8670A6"/><ellipse cx="163" cy="176" rx="19" ry="17" fill="#2E1A38"/>'
+    + '<path d="M155 168 v7 M163 166 v8 M171 168 v7" stroke="#4A2D57" stroke-width="2.4" stroke-linecap="round"/></g>'
     + '</g></svg>';
 
   function mount(el) {
@@ -112,6 +109,18 @@
         else if (t === 'text' || t === 'email') watch(inp);
       });
     }
+    /* tastiera aperta (telefono): la mascotte si rimpicciolisce per lasciare spazio ai campi */
+    var vv = window.visualViewport;
+    function kbCheck() {
+      var a = document.activeElement;
+      var typing = !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+      var covered = vv ? (window.innerHeight - vv.height - vv.offsetTop) : 0;
+      var open = typing && (covered > 120 || document.documentElement.classList.contains('kb-open'));
+      el.classList.toggle('is-compact', !!open);
+    }
+    if (vv) { vv.addEventListener('resize', kbCheck); vv.addEventListener('scroll', kbCheck); }
+    document.addEventListener('focusin', function () { global.setTimeout(kbCheck, 300); });
+    document.addEventListener('focusout', function () { global.setTimeout(kbCheck, 200); });
     setState('calm');
     look(0, 0.4);
     return {
