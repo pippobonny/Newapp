@@ -375,6 +375,170 @@
     return true;
   }
 
+  /* ====================================================================
+     SINCRONIZZA CALENDARIO (2026-12-27, ramo "calendario", NON pubblicata)
+     Solo nell'app Android/iPhone (il sito non puo' scrivere nel calendario).
+     In Profilo la persona sceglie il calendario del telefono (Google, Samsung,
+     Apple, Outlook...) e se vuole anche gli eventi ancora "in forse".
+     - confermati: titolo normale; in forse: "(forse) Nome", libero/provvisorio.
+     - si aggiornano/spostano/tolgono da soli ogni volta che si apre la Home.
+     - seeva tocca SOLO gli eventi che ha creato (si ricorda l'id di ognuno);
+       se la persona ne toglie uno a mano dal calendario, non lo rimette.
+     Impostazioni e mappa evento->id calendario stanno nel telefono (localStorage),
+     per account: niente su Supabase. ==================================== */
+  function calCall(method, opts) {
+    var P = nativeCalendarPlugin();
+    if (!P) return Promise.reject(new Error('unavailable'));
+    if (typeof P[method] === 'function') return P[method](opts || {});
+    var C = global.Capacitor;
+    if (C && typeof C.nativePromise === 'function') return C.nativePromise('SeevaCalendar', method, opts || {});
+    return Promise.reject(new Error('unimplemented'));
+  }
+  function calSyncAccountId() { var a = getAccount(); return a && a.id ? a.id : null; }
+  function calCfgKey() { var id = calSyncAccountId(); return id ? 'seeva:calSync:' + id : null; }
+  function calMapKey() { var id = calSyncAccountId(); return id ? 'seeva:calMap:' + id : null; }
+  function calSyncGetConfig() {
+    var k = calCfgKey(); if (!k) return null;
+    try { return JSON.parse(global.localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+  }
+  function calSyncSetConfig(cfg) {
+    var k = calCfgKey(); if (!k) return;
+    try { if (cfg) global.localStorage.setItem(k, JSON.stringify(cfg)); else global.localStorage.removeItem(k); } catch (e) { /* ignora */ }
+  }
+  function calMapLoad() {
+    var k = calMapKey(); if (!k) return {};
+    try { return JSON.parse(global.localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function calMapSave(m) {
+    var k = calMapKey(); if (!k) return;
+    try { global.localStorage.setItem(k, JSON.stringify(m)); } catch (e) { /* ignora */ }
+  }
+  /* true solo nell'app con il plugin aggiornato (un APK/IPA vecchio risponde "non implementato") */
+  async function calSyncAvailable() {
+    if (!nativeCalendarPlugin() || !calSyncAccountId()) return false;
+    try { await calCall('calendarAccess'); return true; } catch (e) { return false; }
+  }
+  async function calSyncRequestAccessCheck() {
+    var r = await calCall('calendarAccess');
+    return !!(r && r.granted);
+  }
+  async function calSyncRequestAccess() {
+    var r = await calCall('requestCalendarAccess');
+    return !!(r && r.granted);
+  }
+  async function calSyncListCalendars() {
+    var r = await calCall('listCalendars');
+    return (r && r.calendars) || [];
+  }
+  function calTimes(event, dateISO) {
+    var y = Number(dateISO.slice(0, 4)), m = Number(dateISO.slice(5, 7)) - 1, d = Number(dateISO.slice(8, 10));
+    var timeLabel = formatTimeLabel(event.eventTime);
+    if (timeLabel) {
+      var hm = timeLabel.split(':');
+      var begin = new Date(y, m, d, Number(hm[0]), Number(hm[1])).getTime();
+      return { begin: begin, end: begin + 3600000, allDay: false };
+    }
+    return { begin: Date.UTC(y, m, d), end: Date.UTC(y, m, d + 1), allDay: true };
+  }
+  /* Cosa dovrebbe esserci nel calendario, dato l'elenco eventi della Home. */
+  function calSyncDesired(events, withTentative) {
+    var mine = classifyMyEvents(events);
+    var today = localTodayISO();
+    var out = [];
+    function add(kind, ev, dateISO) {
+      if (!dateISO || dateISO < today) return;
+      var t = calTimes(ev, dateISO);
+      var loc = resolveEventLocation(ev);
+      var tentative = kind === 't';
+      var desc = [];
+      if (tentative) desc.push(T('Non ancora confermato: la data può cambiare.'));
+      if (ev.description) desc.push(ev.description);
+      desc.push(T('Dettagli su seeva: {url}', { url: SITE_URL + '/evento.html?id=' + ev.id }));
+      var item = {
+        key: kind + '|' + ev.id + (tentative ? '|' + dateISO : ''),
+        title: (tentative ? T('(forse)') + ' ' : '') + (ev.name || ''),
+        description: desc.join('\n\n'),
+        location: (loc && loc.address) || '',
+        begin: t.begin, end: t.end, allDay: t.allDay, tentative: tentative
+      };
+      item.sig = [item.title, item.description, item.location, item.begin, item.end, item.tentative ? 1 : 0].join('␟');
+      out.push(item);
+    }
+    mine.agenda.forEach(function (it) {
+      var confirmed = it.info.status === 'done' && it.myKey !== 'maybe';
+      if (confirmed) add('c', it.event, it.dateISO);
+      else if (withTentative) add('t', it.event, it.dateISO);
+    });
+    if (withTentative) {
+      mine.undecided.forEach(function (it) {
+        var opts = (it.event.dateOptions || []).slice().sort(function (a, b) { return a.dateISO < b.dateISO ? -1 : 1; });
+        var picked = it.myKey === 'voted'
+          ? opts.filter(function (o) { return (it.myDateIds || []).indexOf(o.id) !== -1; })
+          : (it.isOrg ? opts : []);
+        picked.slice(0, 4).forEach(function (o) { add('t', it.event, o.dateISO); });
+      });
+    }
+    return out;
+  }
+  var calSyncRunning = false;
+  /* Allinea il calendario. "events" = elenco eventi gia' caricato dalla Home. */
+  async function calSyncRun(events) {
+    var cfg = calSyncGetConfig();
+    if (!cfg || !cfg.on || !cfg.calId || calSyncRunning || !Array.isArray(events)) return { skipped: true };
+    calSyncRunning = true;
+    var res = { added: 0, updated: 0, removed: 0, errors: 0 };
+    try {
+      var acc = await calCall('calendarAccess');
+      if (!acc || !acc.granted) { cfg.needsPermission = true; calSyncSetConfig(cfg); return { skipped: true, needsPermission: true }; }
+      if (cfg.needsPermission) { cfg.needsPermission = false; calSyncSetConfig(cfg); }
+      var desired = calSyncDesired(events, !!cfg.tentative);
+      var want = {};
+      desired.forEach(function (d) { want[d.key] = d; });
+      var map = calMapLoad();
+      // 1) toglie cio' che non serve piu' (annullato, non ci vai piu', in forse disattivato...)
+      //    Con lista vuota non si toglie nulla: potrebbe essere un caricamento andato storto.
+      if (events.length) {
+        for (var k in map) {
+          if (!Object.prototype.hasOwnProperty.call(map, k) || want[k]) continue;
+          try { if (map[k] && map[k].id) await calCall('deleteEvent', { id: map[k].id }); delete map[k]; res.removed++; }
+          catch (e) { res.errors++; }
+        }
+        calMapSave(map);
+      }
+      // 2) crea / aggiorna
+      for (var i = 0; i < desired.length; i++) {
+        var d = desired[i], m = map[d.key];
+        if (m && m.gone) continue;                 // l'hai tolto tu dal calendario: non lo rimetto
+        if (m && m.sig === d.sig) continue;        // gia' a posto
+        try {
+          var r = await calCall('saveEvent', {
+            calendarId: cfg.calId, id: m ? m.id : undefined,
+            title: d.title, description: d.description, location: d.location,
+            begin: d.begin, end: d.end, allDay: d.allDay, tentative: d.tentative
+          });
+          if (r && r.missing) map[d.key] = { gone: true };
+          else if (r && r.id) { map[d.key] = { id: String(r.id), sig: d.sig }; if (m) res.updated++; else res.added++; }
+        } catch (e) { res.errors++; }
+        calMapSave(map);
+      }
+      cfg.lastRun = Date.now(); cfg.lastErrors = res.errors;
+      calSyncSetConfig(cfg);
+    } catch (e) {
+      res.errors++;
+    } finally { calSyncRunning = false; }
+    return res;
+  }
+  /* Toglie dal calendario tutto cio' che seeva ci aveva messo (spegnendo o cambiando calendario). */
+  async function calSyncRemoveAll() {
+    var map = calMapLoad(), removed = 0;
+    for (var k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+      try { if (map[k] && map[k].id) await calCall('deleteEvent', { id: map[k].id }); removed++; } catch (e) { /* ignora */ }
+    }
+    calMapSave({});
+    return removed;
+  }
+
   function isIOS() {
     var ua = (global.navigator && global.navigator.userAgent) || '';
     return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && global.navigator.maxTouchPoints > 1);
@@ -4450,7 +4614,7 @@
         return (myId && p.accountId === myId) || (myName && (p.name || '').trim().toLowerCase() === myName);
       })[0] || null;
       var myDates = me ? (me.availableDateOptionIds || []) : [];
-      var item = { event: ev, info: info, kind: null, dateISO: null, myKey: null, reason: null };
+      var item = { event: ev, info: info, kind: null, dateISO: null, myKey: null, reason: null, myDateIds: myDates.slice(), isOrg: isOrg };
 
       if (info.status === 'cancelled') {
         item.reason = 'cancelled';
@@ -5287,6 +5451,14 @@
     trackStep: trackStep,
     eventIcsUrl: eventIcsUrl,
     addToNativeCalendar: addToNativeCalendar,
+    calSyncAvailable: calSyncAvailable,
+    calSyncGetConfig: calSyncGetConfig,
+    calSyncSetConfig: calSyncSetConfig,
+    calSyncRequestAccess: calSyncRequestAccess,
+    calSyncRequestAccessCheck: calSyncRequestAccessCheck,
+    calSyncListCalendars: calSyncListCalendars,
+    calSyncRun: calSyncRun,
+    calSyncRemoveAll: calSyncRemoveAll,
     isIOS: isIOS,
     GOOGLE_MAPS_API_KEY: GOOGLE_MAPS_API_KEY,
     getFriendLists: getFriendLists,

@@ -421,6 +421,8 @@
         // Gli annullati a mano non si scaricano con la lista (2026-10-05):
         // qui se ne chiede solo il numero, in sottofondo.
         renderFeed(mine, mine.notGoing.length + cancelledExtra);
+        // Sincronizza calendario (solo app, solo se acceso in Profilo): allinea il calendario del telefono.
+        if (!preloaded && SeevaData.calSyncRun) { try { SeevaData.calSyncRun(events).then(function () {}, function () {}); } catch (err) { /* ignora */ } }
         if (!preloaded && SeevaData.getCancelledCount) {
           var activeIds = events.map(function (e) { return e.id; });
           SeevaData.getCancelledCount(activeIds).then(function (n) {

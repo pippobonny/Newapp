@@ -5484,3 +5484,30 @@ html.kb-open .pp-overlay { bottom: 0; }
 .cr-group-badge { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--peach-soft); color: var(--accent-ink); vertical-align: 1px; }
 .cr-group-sub { font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; margin-top: 2px; }
 .cr-or { font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 14px 2px 6px; }
+
+/* ---------- Sincronizza calendario (2026-12-27, ramo "calendario") ---------- */
+.cal-sync-modal { text-align: left; max-height: 86vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.cal-sync-modal .signup-modal-title { text-align: center; }
+.cal-sync-modal > .card-date { text-align: center; }
+.cal-list { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+.cal-opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 10px 14px;
+  border: 1.5px solid var(--track-soft); border-radius: 16px; background: var(--card); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.cal-opt:active { transform: scale(0.985); }
+.cal-opt.is-on { border-color: var(--peach); background: var(--peach-soft); }
+.cal-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12); }
+.cal-opt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cal-opt-text b { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-opt-text small { font-size: 12px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-tick { font-weight: 700; color: var(--accent-ink); opacity: 0; transform: scale(0.6); transition: opacity .15s ease, transform .2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.cal-opt.is-on .cal-tick { opacity: 1; transform: scale(1); }
+.cal-switch-row { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 12px 2px; cursor: pointer; }
+.cal-switch-row > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cal-switch-row b { font-weight: 600; font-size: 15px; }
+.cal-switch-row small { font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; }
+.cal-sync-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); background: var(--lavender-soft); border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
+.cal-sync-note.is-warn { background: var(--cancel-soft); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .cal-opt, .cal-tick { transition: none; } .cal-opt:active { transform: none; } }

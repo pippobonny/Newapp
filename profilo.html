@@ -282,6 +282,12 @@
              a una riga di push_subscriptions) e solo se il browser/dispositivo
              supporta le notifiche push: su iPhone, ad esempio, solo se l'app è
              stata aggiunta alla schermata Home (Fil, 2026-07-19). -->
+        <!-- Sincronizza calendario (2026-12-27, ramo "calendario"): solo nell'app
+             (Android/iPhone) e solo con un account; il sito non puo' scrivere nel calendario. -->
+        <div class="settings-row" id="calSyncRow" style="display:none;">
+          <div class="left" style="display:flex; align-items:center; gap:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path></svg><span>Sincronizza calendario</span></div>
+          <div style="display:flex; align-items:center; gap:6px;"><span id="calSyncRowValue" style="font-size:13px; color:var(--ink-soft);"></span>›</div>
+        </div>
         <div class="settings-row" id="pushNotifRow" style="display:none;">
           <div class="left" id="pushNotifLabel" style="display:flex; align-items:center; gap:8px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M12 3a6 6 0 0 0-6 6v3.2c0 .87-.35 1.7-.97 2.32L4 15.5h16l-1.03-1.98A3.28 3.28 0 0 1 18 11.2V9a6 6 0 0 0-6-6z"></path><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0"></path></svg><span id="pushNotifLabelText">Attiva notifiche push</span></div>
           <div>›</div>
@@ -408,6 +414,145 @@
             });
           });
           phone.appendChild(overlay);
+        });
+      })();
+      /* ---------- Sincronizza calendario (2026-12-27, ramo "calendario") ---------- */
+      (function initCalSync() {
+        var row = document.getElementById('calSyncRow');
+        var valueEl = document.getElementById('calSyncRowValue');
+        if (!row || !window.SeevaData || !SeevaData.calSyncAvailable) return;
+        var tt = window.t || function (x) { return x; };
+        function esc(x) { return SeevaData.escapeHTML(x); }
+        function refreshValue() {
+          var c = SeevaData.calSyncGetConfig();
+          valueEl.textContent = c && c.on ? (c.needsPermission ? tt('Serve il permesso') : tt('Attiva')) : '';
+        }
+        SeevaData.calSyncAvailable().then(function (ok) {
+          if (!ok) return;           // sito o app vecchia: la riga non compare
+          row.style.display = '';
+          refreshValue();
+        }, function () { /* ignora */ });
+
+        row.addEventListener('click', function () {
+          var phone = document.querySelector('.phone');
+          if (!phone || document.getElementById('calSyncModal')) return;
+          var cfg = SeevaData.calSyncGetConfig() || {};
+          var state = { calId: cfg.calId || '', calName: cfg.calName || '', tentative: !!cfg.tentative, calendars: null, granted: null };
+          var overlay = document.createElement('div');
+          overlay.className = 'signup-overlay';
+          overlay.id = 'calSyncModal';
+          var box = document.createElement('div');
+          box.className = 'signup-modal cal-sync-modal';
+          overlay.appendChild(box);
+          function close() { if (overlay.parentNode) overlay.parentNode.removeChild(overlay); refreshValue(); }
+          overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+
+          function head(sub) {
+            return '<div class="signup-modal-title">' + tt('Sincronizza calendario') + '</div>'
+              + '<div class="card-date" style="margin:6px 0 14px;">' + sub + '</div>';
+          }
+          function renderAsk() {
+            box.innerHTML = head(tt('Metti i tuoi eventi di seeva nel calendario del telefono: si spostano e si tolgono da soli se cambiano.'))
+              + '<div class="cal-sync-note">' + tt('seeva aggiunge, sposta e toglie solo i propri eventi. Non legge gli altri tuoi impegni.') + '</div>'
+              + '<button type="button" class="primary-btn" id="calAllowBtn" style="margin:14px 0 0;">' + tt('Consenti l\'accesso al calendario') + '</button>'
+              + '<div style="text-align:center; margin-top:12px;"><span class="signup-skip-link" id="calCloseBtn">' + tt('Non ora') + '</span></div>';
+            box.querySelector('#calCloseBtn').addEventListener('click', close);
+            var b = box.querySelector('#calAllowBtn');
+            b.addEventListener('click', async function () {
+              b.disabled = true; b.textContent = tt('Un attimo…');
+              var ok = false;
+              try { ok = await SeevaData.calSyncRequestAccess(); } catch (err) { ok = false; }
+              if (!ok) {
+                state.granted = false;
+                box.querySelector('.cal-sync-note').innerHTML = tt('Permesso non dato. Puoi attivarlo dalle impostazioni del telefono, nella scheda di seeva, alla voce Calendario.');
+                box.querySelector('.cal-sync-note').classList.add('is-warn');
+                b.disabled = false; b.textContent = tt('Riprova');
+                return;
+              }
+              state.granted = true;
+              loadCalendars();
+            });
+          }
+          async function loadCalendars() {
+            box.innerHTML = head(tt('Un attimo…')) + '<div class="sk-wrap" aria-hidden="true"><div class="sk-card" style="padding:12px"><span class="sk" style="width:60%"></span></div><div class="sk-card" style="padding:12px"><span class="sk" style="width:45%"></span></div></div>';
+            try { state.calendars = await SeevaData.calSyncListCalendars(); }
+            catch (err) { state.calendars = []; }
+            renderForm();
+          }
+          function renderForm() {
+            var list = state.calendars || [];
+            if (!list.length) {
+              box.innerHTML = head(tt('Non trovo nessun calendario su cui scrivere.')) + '<div class="cal-sync-note">' + tt('Apri l\'app Calendario del telefono, controlla di avere un calendario attivo e riprova.') + '</div>'
+                + '<div style="text-align:center; margin-top:14px;"><span class="signup-skip-link" id="calCloseBtn">' + tt('Chiudi') + '</span></div>';
+              box.querySelector('#calCloseBtn').addEventListener('click', close);
+              return;
+            }
+            if (!state.calId || !list.some(function (c) { return c.id === state.calId; })) {
+              var pref = list.filter(function (c) { return c.primary; })[0] || list[0];
+              state.calId = pref.id; state.calName = pref.name;
+            }
+            box.innerHTML = head(tt('In quale calendario li metto?'))
+              + '<div class="cal-list" role="radiogroup">' + list.map(function (c) {
+                  var on = c.id === state.calId;
+                  return '<button type="button" role="radio" aria-checked="' + on + '" class="cal-opt' + (on ? ' is-on' : '') + '" data-cal="' + esc(c.id) + '">'
+                    + '<span class="cal-dot" style="background:' + esc(c.color || '#888') + ';"></span>'
+                    + '<span class="cal-opt-text" data-no-i18n><b>' + esc(c.name || '') + '</b>' + (c.account ? '<small>' + esc(c.account) + '</small>' : '') + '</span>'
+                    + '<span class="cal-tick">✓</span></button>';
+                }).join('') + '</div>'
+              + '<label class="cal-switch-row"><span><b>' + tt('Anche gli eventi ancora in forse') + '</b><small>' + tt('Compaiono con "(forse)" e si sistemano quando la data è confermata.') + '</small></span>'
+              + '<input type="checkbox" id="calTentative" class="option-row-switch"' + (state.tentative ? ' checked' : '') + '></label>'
+              + '<div class="cal-sync-note">' + tt('Gli eventi confermati ci vanno da soli, e se cambiano o vengono annullati il calendario si aggiorna quando apri seeva.') + '</div>'
+              + '<button type="button" class="primary-btn" id="calSaveBtn" style="margin:14px 0 0;">' + (cfg.on ? tt('Salva') : tt('Attiva e sincronizza')) + '</button>'
+              + (cfg.on ? '<div style="text-align:center; margin-top:12px;"><span class="signup-skip-link" id="calOffBtn" style="color:var(--cancel-ink);">' + tt('Smetti di sincronizzare') + '</span></div>' : '')
+              + '<div style="text-align:center; margin-top:12px;"><span class="signup-skip-link" id="calCloseBtn">' + tt('Chiudi') + '</span></div>';
+            box.querySelector('#calCloseBtn').addEventListener('click', close);
+            Array.prototype.forEach.call(box.querySelectorAll('.cal-opt'), function (b) {
+              b.addEventListener('click', function () {
+                state.calId = b.getAttribute('data-cal');
+                var c = list.filter(function (x) { return x.id === state.calId; })[0];
+                state.calName = c ? c.name : '';
+                Array.prototype.forEach.call(box.querySelectorAll('.cal-opt'), function (o) {
+                  var on = o === b; o.classList.toggle('is-on', on); o.setAttribute('aria-checked', on);
+                });
+              });
+            });
+            box.querySelector('#calTentative').addEventListener('change', function (e) { state.tentative = e.target.checked; });
+            var save = box.querySelector('#calSaveBtn');
+            save.addEventListener('click', async function () {
+              save.disabled = true; save.textContent = tt('Sincronizzo…');
+              var calChanged = cfg.on && cfg.calId && cfg.calId !== state.calId;
+              try {
+                if (calChanged) await SeevaData.calSyncRemoveAll();      // cambio calendario: via dal vecchio
+                var tentOff = cfg.on && cfg.tentative && !state.tentative; // il run toglie da solo gli "in forse"
+                SeevaData.calSyncSetConfig({ on: true, calId: state.calId, calName: state.calName, tentative: state.tentative, needsPermission: false });
+                var events = await SeevaData.getEvents();
+                var r = await SeevaData.calSyncRun(events);
+                var n = (r && (r.added || 0) + (r.updated || 0)) || 0;
+                if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(r && r.errors ? tt('Fatto, ma qualche evento non è andato. Riprova.') : (n ? tt('Calendario sincronizzato ✓') : tt('Calendario collegato ✓')));
+              } catch (err) {
+                if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(tt('Non sono riuscito a sincronizzare. Riprova.'));
+              }
+              close();
+            });
+            var off = box.querySelector('#calOffBtn');
+            if (off) off.addEventListener('click', async function () {
+              var sure = await SeevaUI.ask(tt('Smetto di sincronizzare e tolgo dal calendario gli eventi che seeva ci aveva messo?'));
+              if (!sure) return;
+              off.textContent = tt('Tolgo…');
+              try { await SeevaData.calSyncRemoveAll(); } catch (err) { /* ignora */ }
+              SeevaData.calSyncSetConfig(null);
+              if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(tt('Sincronizzazione spenta'));
+              close();
+            });
+          }
+
+          phone.appendChild(overlay);
+          // se il permesso c'e' gia' si salta la prima schermata
+          (async function () {
+            var granted = false;
+            try { var r = await SeevaData.calSyncRequestAccessCheck(); granted = !!r; } catch (err) { granted = false; }
+            if (granted) loadCalendars(); else renderAsk();
+          })();
         });
       })();
       var pushNotifLabel = document.getElementById('pushNotifLabel');

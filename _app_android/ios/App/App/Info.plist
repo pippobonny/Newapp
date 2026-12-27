@@ -77,7 +77,9 @@
 	<string>seeva usa il microfono solo se vuoi dettare a voce la descrizione di un evento.</string>
 	<!-- "Aggiungi al calendario": l'editor di sistema (EventKitUI) salva solo l'evento scelto -->
 	<key>NSCalendarsUsageDescription</key>
-	<string>seeva aggiunge al tuo calendario solo gli eventi che scegli tu con "Aggiungi al calendario".</string>
+	<string>seeva aggiunge al tuo calendario i tuoi eventi di seeva (solo se accendi "Sincronizza calendario") e li tiene aggiornati. Non legge gli altri tuoi eventi.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>seeva aggiunge al calendario che scegli i tuoi eventi di seeva e li tiene aggiornati. Non legge gli altri tuoi eventi.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>seeva aggiunge al tuo calendario solo gli eventi che scegli tu con "Aggiungi al calendario".</string>
 	<!-- Rubrica (2026-11-27): si usa la scelta dei contatti di iOS, che non chiede
