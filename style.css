@@ -5511,3 +5511,48 @@ html.kb-open .pp-overlay { bottom: 0; }
 .cal-sync-note { font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); background: var(--lavender-soft); border-radius: 14px; padding: 10px 14px; margin-top: 6px; }
 .cal-sync-note.is-warn { background: var(--cancel-soft); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .cal-opt, .cal-tick { transition: none; } .cal-opt:active { transform: none; } }
+
+/* ---------- Mascotte: il procione (2026-12-27, ramo "mascotte") ---------- */
+.mascot-wrap { display: flex; justify-content: center; margin: 0 0 4px; pointer-events: none; }
+.mascot-wrap svg.mascot { width: 150px; height: 150px; overflow: hidden; }
+.mascot * { transform-box: fill-box; }
+.mascot .m-all { transform-origin: 50% 100%; animation: mascotBreathe 4.2s ease-in-out infinite; }
+.mascot .m-head { transform-origin: 50% 90%; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.mascot .m-tail { transform-origin: 20% 90%; animation: mascotTail 3.4s ease-in-out infinite; }
+.mascot .m-pupil { transition: transform .18s ease-out; }
+.mascot .m-eye { transform-origin: 50% 50%; animation: mascotBlink 5.2s infinite; }
+.mascot .m-paw { transition: transform .42s cubic-bezier(.34,1.45,.64,1); }
+.mascot .m-joyeyes, .mascot .m-mouth-sad, .mascot .m-mouth-open, .mascot .m-tongue, .mascot .m-tear { opacity: 0; transition: opacity .18s ease; }
+.mascot .m-brow-l, .mascot .m-brow-r { transition: transform .25s ease; transform-origin: 50% 50%; }
+/* nascosta (password): le zampe salgono sugli occhi */
+.mascot[data-state="hide"] .m-paw-l { transform: translate(14px, -92px) rotate(8deg); }
+.mascot[data-state="hide"] .m-paw-r { transform: translate(-14px, -92px) rotate(-8deg); }
+.mascot[data-state="hide"] .m-head { transform: translateY(2px); }
+/* contento: occhi ^ ^, bocca aperta, saltello, zampe in alto */
+.mascot[data-state="happy"] .m-eyes { opacity: 0; }
+.mascot[data-state="happy"] .m-joyeyes { opacity: 1; }
+.mascot[data-state="happy"] .m-mouth-smile { opacity: 0; }
+.mascot[data-state="happy"] .m-mouth-open, .mascot[data-state="happy"] .m-tongue { opacity: 1; }
+.mascot[data-state="happy"] .m-all { animation: mascotHop .6s cubic-bezier(.3,1.6,.5,1) 2; }
+.mascot[data-state="happy"] .m-paw-l { transform: translate(-22px, -70px) rotate(-24deg); }
+.mascot[data-state="happy"] .m-paw-r { transform: translate(22px, -70px) rotate(24deg); }
+.mascot[data-state="happy"] .m-ears { animation: mascotEars .5s ease 2; }
+/* triste: sopracciglia giu', bocca all'ingiu', una lacrima, testa bassa */
+.mascot[data-state="sad"] .m-mouth-smile { opacity: 0; }
+.mascot[data-state="sad"] .m-mouth-sad, .mascot[data-state="sad"] .m-tear { opacity: 1; }
+.mascot[data-state="sad"] .m-brow-l { transform: translateY(-2px) rotate(-14deg); }
+.mascot[data-state="sad"] .m-brow-r { transform: translateY(-2px) rotate(14deg); }
+.mascot[data-state="sad"] .m-head { transform: translateY(6px) rotate(-2deg); }
+.mascot[data-state="sad"] .m-tear { animation: mascotTear 1.6s ease-in infinite; }
+@keyframes mascotBreathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.012,1.02); } }
+@keyframes mascotTail { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
+@keyframes mascotBlink { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes mascotHop { 0%,100% { transform: translateY(0); } 45% { transform: translateY(-14px) scale(1.02,.99); } }
+@keyframes mascotEars { 0%,100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 70% { transform: rotate(4deg); } }
+@keyframes mascotTear { 0% { transform: translateY(0); opacity: 1; } 80% { transform: translateY(16px); opacity: .0; } 100% { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mascot .m-all, .mascot .m-tail, .mascot .m-eye, .mascot[data-state="happy"] .m-all, .mascot[data-state="happy"] .m-ears, .mascot[data-state="sad"] .m-tear { animation: none; }
+  .mascot .m-paw, .mascot .m-head, .mascot .m-pupil { transition: none; }
+}
+.mascot .m-arm { opacity: 0; transition: opacity .2s ease; }
+.mascot[data-state="hide"] .m-arm, .mascot[data-state="happy"] .m-arm { opacity: 1; }

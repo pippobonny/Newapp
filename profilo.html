@@ -81,6 +81,8 @@
           <input type="file" id="createAvatarCamera" accept="image/*" capture="user" style="display:none;">
         </div>
 
+        <!-- Mascotte (2026-12-27, ramo "mascotte"): il procione guarda mentre scrivi, si copre gli occhi con la password, festeggia se entri e si rattrista se sbagli. -->
+        <div class="mascot-wrap" id="mascotWrap" aria-hidden="false"></div>
         <div class="section-title first" id="createViewTitle">Crea il tuo profilo</div>
 
         <!-- Prima le due scelte vere (email o Google), subito visibili senza
@@ -324,6 +326,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
   <script src="data.js"></script>
+  <script src="mascotte.js"></script>
   <script>
     (async function () {
       var createView = document.getElementById('createProfileView');
@@ -825,9 +828,22 @@
         }
       }
 
+      /* Mascotte del login/registrazione (ramo "mascotte") */
+      var mascotWrapEl = document.getElementById('mascotWrap');
+      var mascot = (window.SeevaMascot && mascotWrapEl) ? SeevaMascot.mount(mascotWrapEl) : null;
+      window.__seevaMascot = mascot;
+      if (mascot) {
+        mascot.wireInputs(createView);
+        // errore scritto sotto il form -> si rattrista; sparito -> torna calmo
+        new MutationObserver(function () {
+          if (createError.textContent.trim()) mascot.sad();
+          else if (mascot.state() === 'sad') mascot.calm();
+        }).observe(createError, { childList: true, characterData: true, subtree: true });
+      }
       function showCreateView(isEdit, initialAuthMode) {
         if (!isEdit) SeevaData.trackStep('signup_shown', true); // contatore anonimo
         isEditMode = isEdit;
+        if (mascotWrapEl) mascotWrapEl.style.display = isEdit ? 'none' : '';
         hideAllProfileViews();
         createView.style.display = '';
         createError.textContent = '';
@@ -1052,6 +1068,8 @@
           }
 
           createBtn.disabled = false;
+          // Mascotte contenta un attimo prima di entrare (ramo "mascotte")
+          if (mascot) { mascot.happy(); await new Promise(function (r) { window.setTimeout(r, 1200); }); }
           // Login esplicito con un account già esistente: punto giusto per
           // proporre le notifiche push (Fil, 2026-07-19), se ha senso farlo
           // su questo dispositivo (vedi offerPushPromptIfNeeded) -- poi
