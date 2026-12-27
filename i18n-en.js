@@ -1075,6 +1075,20 @@
 };
   // Ondata 1 (2026-12-27): testi nuovi o cambiati
   var more = {
+ "🍕 Cena": "🍕 Dinner",
+ "🍹 Aperitivo": "🍹 Drinks",
+ "🍝 Pranzo": "🍝 Lunch",
+ "⚽ Calcetto": "⚽ Five-a-side",
+ "🏕️ Weekend": "🏕️ Weekend",
+ "🎂 Compleanno": "🎂 Birthday",
+ "Ho deciso il giorno": "I've picked the day",
+ "Facciamo votare": "Let's vote",
+ "Stasera": "Tonight",
+ "Domani": "Tomorrow",
+ "Manda il link nel gruppo": "Send the link to the group",
+ "consigliato": "recommended",
+ "Chiunque lo apra risponde con un tocco, anche senza app.": "Anyone who opens it replies with one tap, even without the app.",
+ "Oppure scegli le persone": "Or pick the people",
  "Cognome": "Surname",
  "(facoltativo)": "(optional)",
  "Ultimo passo: come ti chiami?": "Last step: what's your name?",

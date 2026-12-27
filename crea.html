@@ -75,6 +75,14 @@
 
       <div class="wizard-step cr-section" id="wizardStep1">
         <div class="cr-section-title"><span class="cr-num">1</span>Cosa</div>
+        <div class="cr-tpl-row" id="crTemplates">
+          <button type="button" class="cr-tpl" data-tpl="Cena" data-time="20:30">🍕 Cena</button>
+          <button type="button" class="cr-tpl" data-tpl="Aperitivo" data-time="19:00">🍹 Aperitivo</button>
+          <button type="button" class="cr-tpl" data-tpl="Pranzo" data-time="13:00">🍝 Pranzo</button>
+          <button type="button" class="cr-tpl" data-tpl="Calcetto" data-time="21:00">⚽ Calcetto</button>
+          <button type="button" class="cr-tpl" data-tpl="Weekend" data-time="">🏕️ Weekend</button>
+          <button type="button" class="cr-tpl" data-tpl="Compleanno" data-time="">🎂 Compleanno</button>
+        </div>
         <div class="field">
           <label>Nome <svg id="eventNamePencil" class="field-pencil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></label>
           <input type="text" id="eventName" placeholder="Es. Pizza da Mario" autocomplete="off" maxlength="80">
@@ -101,6 +109,11 @@
         <div class="cr-section-title"><span class="cr-num">2</span>Quando</div>
         <div class="field">
           
+          <div class="cr-seg" id="crDecideSeg">
+            <div class="is-on" data-decide="fixed">Ho deciso il giorno</div>
+            <div data-decide="vote">Facciamo votare</div>
+          </div>
+          <div class="cr-quick" id="crQuickDates"></div>
           <div class="pill-row" id="dateModeTabs">
             <div class="pill active" data-mode="singole">Giorni</div>
             <div class="pill" data-mode="range">Dal … al …</div>
@@ -167,6 +180,13 @@
 
       <div class="wizard-step cr-section" id="wizardStep2">
         <div class="cr-section-title"><span class="cr-num">3</span>Chi inviti</div>
+        <div class="cr-group-card" id="crGroupCard">
+          <span class="cr-group-emoji">💬</span>
+          <div class="cr-group-body"><div class="cr-group-title">Manda il link nel gruppo <span class="cr-group-badge">consigliato</span></div>
+          <div class="cr-group-sub">Chiunque lo apra risponde con un tocco, anche senza app.</div></div>
+          <input type="checkbox" id="crGroupSwitch" class="option-row-switch" aria-label="Link nel gruppo">
+        </div>
+        <div class="cr-or">Oppure scegli le persone</div>
         <div id="crPeoplePicker"></div>
         <div class="field" id="friendListSelectField" style="display:none;">
           <label>Lista amici (opzionale)</label>
@@ -1407,6 +1427,8 @@
           var c = document.querySelector('#crExtraChips [data-x="' + k + '"]');
           if (c) c.classList.toggle('is-on', !!on[k]);
         });
+        var crGs = document.getElementById('crGroupSwitch');
+        if (crGs) crGs.checked = openInviteCheckbox.checked;
         // Una frase su cosa succede dopo (Fil, 2026-11-01).
         var hintEl = document.getElementById('crExtrasHint');
         if (hintEl) {
@@ -1782,6 +1804,126 @@
           formError.textContent = '';
         });
       });
+
+      /* ---------- Ondata 2 (2026-12-27): "Ho deciso il giorno / Facciamo votare",
+         giorni rapidi e modelli. Non cambiano la logica delle date: muovono solo
+         i campi che gia' esistono (date singole, orario, nome). ---------- */
+      (function crQuickStart() {
+        var seg = document.getElementById('crDecideSeg');
+        var quick = document.getElementById('crQuickDates');
+        var tplRow = document.getElementById('crTemplates');
+        if (!seg || !quick || !tplRow) return;
+        if (isEditMode) {
+          seg.style.display = 'none';
+          quick.style.display = 'none';
+          tplRow.style.display = 'none';
+          return;
+        }
+        var decide = 'fixed';
+        function fire(el) {
+          ['input', 'change'].forEach(function (n) { el.dispatchEvent(new Event(n, { bubbles: true })); });
+        }
+        function dateInputs() { return dateRowList.querySelectorAll('input[type="date"]'); }
+        function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+        function goSingleMode() {
+          if (activeDateMode === 'singole') return;
+          var p = dateModeTabs.querySelector('.pill[data-mode="singole"]');
+          if (p) p.click();
+        }
+        function markSeg() {
+          seg.querySelectorAll('[data-decide]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-decide') === decide); });
+        }
+        function applyDecide() {
+          var addBtn = document.getElementById('addDateBtn');
+          markSeg();
+          if (decide === 'fixed') {
+            goSingleMode();
+            var rows = dateRowList.querySelectorAll('.date-row');
+            for (var i = rows.length - 1; i > 0; i--) rows[i].remove();
+            dateModeTabs.style.display = 'none';
+            addBtn.style.display = 'none';
+          } else {
+            dateModeTabs.style.display = '';
+            addBtn.style.display = '';
+            if (dateRowList.querySelectorAll('.date-row').length < 2) dateRowList.appendChild(makeDateRow());
+          }
+        }
+        // se le date arrivano da una bozza (o si passa a "Dal-al"/"Ogni settimana"), la scelta segue
+        function followDom() {
+          var voting = dateRowList.querySelectorAll('.date-row').length > 1 || activeDateMode !== 'singole';
+          if (voting && decide === 'fixed') {
+            decide = 'vote';
+            markSeg();
+            dateModeTabs.style.display = '';
+            document.getElementById('addDateBtn').style.display = '';
+          }
+        }
+        new MutationObserver(followDom).observe(dateRowList, { childList: true });
+        dateModeTabs.addEventListener('click', function () { window.setTimeout(followDom, 0); });
+        seg.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-decide]');
+          if (!b) return;
+          decide = b.getAttribute('data-decide');
+          applyDecide();
+        });
+
+        // giorni rapidi: Stasera, Domani, prossimo sabato e domenica
+        var now = new Date();
+        var cands = [{ label: 'Stasera', d: new Date(now) }, { label: 'Domani', d: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) }];
+        [6, 0].forEach(function (wd) {
+          var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+          for (var k = 0; k < 8 && d.getDay() !== wd; k++) d.setDate(d.getDate() + 1);
+          var fmt = d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '');
+          cands.push({ label: fmt.charAt(0).toUpperCase() + fmt.slice(1), d: d });
+        });
+        quick.innerHTML = cands.map(function (c, i) { return '<button type="button" class="cr-tpl" data-q="' + i + '" data-no-i18n>' + c.label + '</button>'; }).join('');
+        quick.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-q]');
+          if (!b) return;
+          var value = iso(cands[+b.getAttribute('data-q')].d);
+          goSingleMode();
+          var inputs = dateInputs();
+          var target = null;
+          if (decide === 'fixed') { target = inputs[0]; }
+          else {
+            for (var i = 0; i < inputs.length; i++) { if (inputs[i].value === value) return; if (!inputs[i].value && !target) target = inputs[i]; }
+            if (!target) { dateRowList.appendChild(makeDateRow()); target = dateInputs()[dateInputs().length - 1]; }
+          }
+          target.value = value;
+          fire(target);
+        });
+
+        // modelli: compilano il nome (se vuoto o gia' un modello) e l'orario (se vuoto)
+        var nameEl = document.getElementById('eventName');
+        var timeEl = document.getElementById('eventTimeInput');
+        var tplNames = [].map.call(tplRow.querySelectorAll('[data-tpl]'), function (b) { return b.getAttribute('data-tpl'); });
+        tplRow.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-tpl]');
+          if (!b) return;
+          var cur = nameEl.value.trim();
+          if (!cur || tplNames.indexOf(cur) !== -1) { nameEl.value = b.getAttribute('data-tpl'); fire(nameEl); }
+          var tm = b.getAttribute('data-time');
+          if (tm && timeEl && !timeEl.value) { timeEl.value = tm; fire(timeEl); }
+          if (b.getAttribute('data-tpl') === 'Weekend' && decide === 'fixed') { decide = 'vote'; applyDecide(); }
+          tplRow.querySelectorAll('.cr-tpl').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+          nameEl.focus();
+          try { nameEl.setSelectionRange(nameEl.value.length, nameEl.value.length); } catch (err) { /* ignora */ }
+        });
+        applyDecide();
+      })();
+
+      // "Link nel gruppo" come scelta grande in "Chi inviti" (stesso interruttore di prima)
+      (function crGroupSwitchInit() {
+        var gs = document.getElementById('crGroupSwitch');
+        if (!gs) return;
+        gs.checked = openInviteCheckbox.checked;
+        gs.addEventListener('change', function () {
+          openInviteCheckbox.checked = gs.checked;
+          openInviteCheckbox.dispatchEvent(new Event('change', { bubbles: true }));
+          crSyncExtras();
+        });
+        openInviteCheckbox.addEventListener('change', function () { gs.checked = openInviteCheckbox.checked; });
+      })();
 
       /* select del mese per la ricorrenza: prossimi 12 mesi, a partire da questo */
       var patternMonthSelect = document.getElementById('patternMonth');
