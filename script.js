@@ -3089,10 +3089,13 @@
       if (!/image/.test(input.getAttribute('accept') || '')) return;
       if (input.getAttribute('data-src-chosen') === '1') { input.removeAttribute('data-src-chosen'); return; }
       if (input.hasAttribute('capture')) return;
+      // la chat ha gia' il suo menu Scatta/Galleria: qui non va chiesto due volte (la finestra finiva SOTTO la chat, 2026-12-28)
+      if (input.closest && input.closest('.cm-composer')) return;
       e.preventDefault();
-      var host = document.querySelector('.phone') || document.body;
+      var host = document.body;
       var overlay = document.createElement('div');
       overlay.className = 'signup-overlay';
+      overlay.style.zIndex = '20000'; overlay.style.position = 'fixed';
       overlay.innerHTML = '<div class="signup-modal">'
         + '<div class="signup-modal-title">Aggiungi una foto</div>'
         + '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">'
