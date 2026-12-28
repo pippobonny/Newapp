@@ -2219,7 +2219,7 @@
         // Quando + Dove in una card sola (Fil, 2026-10-26), poi la tua
         // risposta a piena larghezza.
         var infoCardHTML = (confirmedSummaryHTML || whereRowHTML)
-          ? '<div class="event-info-card">' + confirmedSummaryHTML + whereRowHTML + '</div>' : '';
+          ? '<div class="event-info-card">' + confirmedSummaryHTML + buildStatusBarHTML(roster, info) + whereRowHTML + '</div>' : '';
         var locationAndAvailabilityHTML = infoCardHTML + availabilityHTML;
 
         // "📅 I giorni in cui ci sei" nel menu ⋮ (Fil, 2026-07-19): stessa
@@ -2318,13 +2318,17 @@
             + '<span class="org-action-label">' + label + '</span>'
             + '</button>';
         }
+        /* Tre azioni invece di cinque (schermata 7 dello studio di usabilita, 2026-12-28):
+           Invita (apre WhatsApp / link / aggiungi persone), Ricorda a N, Altro
+           (Scrivi a tutti, Sondaggio). Le azioni vere sono sempre quelle di prima:
+           i fogli qui sotto "premono" le stesse voci del menu. */
+        var orgSvg = function (inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">' + inner + '</svg>'; };
         var orgActionsHTML = !isOrganizer || info.status === 'cancelled' ? '' : ''
-          + '<div class="org-actions">'
-          + (orgIsOpen ? orgActionBtn('orgInviteBtn', '<circle cx="9" cy="8.5" r="3"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><line x1="18" y1="8" x2="18" y2="14"></line><line x1="15" y1="11" x2="21" y2="11"></line>', 'Invita') : '')
-          + (orgIsOpen && orgPendingCount > 0 ? orgActionBtn('orgNudgeBtn', '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>', 'Ricorda', '<span class="org-action-count">' + orgPendingCount + '</span>') : '')
-          + (orgIsOpen ? orgActionBtn('orgShareBtn', '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>', 'Manda il link') : '')
-          + (orgIsOpen && !openPollOf(event) && SeevaData.hasAccount() ? orgActionBtn('orgPollBtn', '<line x1="4" y1="20" x2="20" y2="20"></line><rect x="5" y="11" width="3.2" height="6" rx="1"></rect><rect x="10.4" y="6" width="3.2" height="11" rx="1"></rect><rect x="15.8" y="9" width="3.2" height="8" rx="1"></rect>', 'Sondaggio') : '')
-          + orgActionBtn('orgAnnounceBtn', '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>', 'Scrivi a tutti')
+          + '<div class="org-actions org-actions3">'
+          + (orgIsOpen ? '<button type="button" class="org-action is-main" id="orgInviteSheetBtn"><span class="org-action-icon">' + orgSvg('<circle cx="9" cy="8.5" r="3"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><line x1="18" y1="8" x2="18" y2="14"></line><line x1="15" y1="11" x2="21" y2="11"></line>') + '</span><span class="org-action-label">' + t('Invita') + '</span></button>' : '')
+          + (orgIsOpen && orgPendingCount > 0 ? '<button type="button" class="org-action" id="orgNudgeBtn"><span class="org-action-icon">' + orgSvg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>') + '</span><span class="org-action-label">' + (orgPendingCount === 1 ? t('Ricorda a 1 persona') : t('Ricorda a {n}', { n: orgPendingCount })) + '</span></button>' : '')
+          + (orgIsOpen ? '<button type="button" class="org-action" id="orgMoreBtn"><span class="org-action-icon">' + orgSvg('<circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle>') + '</span><span class="org-action-label">' + t('Altro') + '</span></button>'
+            : '<button type="button" class="org-action" id="orgAnnounceBtn"><span class="org-action-icon">' + orgSvg('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>') + '</span><span class="org-action-label">' + t('Scrivi a tutti') + '</span></button>')
           + '</div>';
 
         // Spese e "chi porta cosa" in vista (analisi design 2026-11-05):
@@ -2400,10 +2404,10 @@
 
         bindEvents();
         bindPolls();
+        bindOrgSheets();
+        updateAnswerBar(info);
         var orgPollBtnEl = document.getElementById('orgPollBtn');
         if (orgPollBtnEl) orgPollBtnEl.addEventListener('click', function (e) { e.stopPropagation(); openCreatePollPopup(); });
-        var orgActionsEl = contentEl.querySelector('.org-actions');
-        if (orgActionsEl && orgActionsEl.children.length >= 5) orgActionsEl.classList.add('is-crowded');
         var outcomeYesBtn = document.getElementById('outcomeYesBtn');
         if (outcomeYesBtn) outcomeYesBtn.addEventListener('click', function () { saveOutcome(true, false); });
         var outcomeNoBtn = document.getElementById('outcomeNoBtn');
@@ -4143,6 +4147,104 @@
          ha solo l'icona). shareUrl ricalcolato qui al tap, non catturato
          da un giro di render() passato: l'URL/query string potrebbero
          essere cambiati nel frattempo (es. su un giro senza ?id= esplicito). */
+      /* ---------- Schermata 7 (2026-12-28): barra di stato, fogli azioni, barra risposta ---------- */
+      function buildStatusBarHTML(rosterObj, info) {
+        var rows = (rosterObj && rosterObj.rows) || [];
+        if (rows.length < 2 || info.status === 'cancelled' || info.status === 'passato') return '';
+        var c = { available: 0, maybe: 0, absent: 0, pending: 0 };
+        rows.forEach(function (r) { if (c[r.statusKey] != null) c[r.statusKey]++; });
+        var segs = [['available', 's-yes', 'Ci sono'], ['maybe', 's-maybe', 'Forse'], ['absent', 's-no', 'No'], ['pending', 's-wait', 'In attesa']];
+        return '<div class="status-bar-wrap">'
+          + '<div class="status-bar">' + segs.map(function (s) { return c[s[0]] ? '<i class="' + s[1] + '" style="flex:' + c[s[0]] + '"></i>' : ''; }).join('') + '</div>'
+          + '<div class="status-legend">' + segs.map(function (s) { return c[s[0]] ? '<span><b class="' + s[1] + '"></b>' + c[s[0]] + ' ' + t(s[2]) + '</span>' : ''; }).join('') + '</div>'
+          + '</div>';
+      }
+
+      var evSheetEl = null;
+      function closeEvSheet() {
+        var s = evSheetEl; if (!s) return; evSheetEl = null;
+        s.classList.remove('is-on'); window.setTimeout(function () { s.remove(); }, 200);
+      }
+      function openEvSheet(title, rows) {
+        closeEvSheet();
+        var s = document.createElement('div'); s.className = 'ev-sheet';
+        s.innerHTML = '<div class="ev-sheet-bg"></div><div class="ev-sheet-box"><div class="ev-sheet-grip"></div>'
+          + (title ? '<div class="ev-sheet-title">' + SeevaData.escapeHTML(title) + '</div>' : '')
+          + rows.map(function (r, i) {
+            return '<button type="button" class="ev-sheet-row" data-i="' + i + '"><span class="ev-sheet-ico" style="' + (r.tint ? 'background:' + r.tint : '') + '">' + r.icon + '</span><span class="ev-sheet-txt"><b>' + SeevaData.escapeHTML(r.label) + '</b>' + (r.sub ? '<small>' + SeevaData.escapeHTML(r.sub) + '</small>' : '') + '</span></button>';
+          }).join('') + '</div>';
+        document.body.appendChild(s); evSheetEl = s;
+        window.requestAnimationFrame(function () { s.classList.add('is-on'); });
+        s.querySelector('.ev-sheet-bg').addEventListener('click', closeEvSheet);
+        s.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-i]'); if (!b) return;
+          var row = rows[parseInt(b.getAttribute('data-i'), 10)]; closeEvSheet();
+          if (row && row.run) window.setTimeout(row.run, 120);
+        });
+      }
+      function evSvg(inner) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">' + inner + '</svg>'; }
+      function pressMenu(id) { var el = document.getElementById(id); if (el) el.click(); }
+      function bindOrgSheets() {
+        var inv = document.getElementById('orgInviteSheetBtn');
+        if (inv) inv.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var shareUrl = event.shareToken ? SeevaData.SITE_URL + '/amico.html?token=' + encodeURIComponent(event.shareToken) : SeevaData.SITE_URL + window.location.pathname + window.location.search;
+          openEvSheet(t('Invita'), [
+            { icon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.8-.1 1.4z"/></svg>', tint: '#D9F5E3', label: t('Manda su WhatsApp'), sub: t('Con il messaggio già pronto'), run: function () { window.open('https://wa.me/?text=' + encodeURIComponent(SeevaData.buildEventShareText(event, shareUrl)), '_blank', 'noopener'); } },
+            { icon: evSvg('<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line>'), label: t('Altre app o copia il link'), run: function () { pressMenu('shareFab'); } },
+            { icon: evSvg('<circle cx="9" cy="8.5" r="3"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><line x1="18" y1="8" x2="18" y2="14"></line><line x1="15" y1="11" x2="21" y2="11"></line>'), label: t('Aggiungi persone da seeva'), sub: t('Cerca per nome tra i tuoi amici'), run: function () { pressMenu('menuAddPeopleBtn'); } }
+          ]);
+        });
+        var more = document.getElementById('orgMoreBtn');
+        if (more) more.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var rows = [{ icon: evSvg('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path>'), label: t('Scrivi a tutti'), sub: t('Un messaggio che arriva a tutti gli invitati'), run: function () { pressMenu('menuAnnounceBtn'); } }];
+          if (!openPollOf(event) && SeevaData.hasAccount()) rows.push({ icon: evSvg('<line x1="4" y1="20" x2="20" y2="20"></line><rect x="5" y="11" width="3.2" height="6" rx="1"></rect><rect x="10.4" y="6" width="3.2" height="11" rx="1"></rect><rect x="15.8" y="9" width="3.2" height="8" rx="1"></rect>'), label: t('Fai un sondaggio'), sub: t('Per scegliere insieme qualcosa'), run: function () { openCreatePollPopup(); } });
+          openEvSheet(t('Altro'), rows);
+        });
+      }
+
+      /* Barra "La mia risposta" sempre in basso, a portata di pollice: compare solo se chi guarda
+         non ha ancora risposto e i pulsanti veri non si vedono (piu' in alto nella pagina); i
+         tasti "premono" quelli veri, cosi' la logica resta una sola. */
+      var answerBarObserver = null;
+      function updateAnswerBar(info) {
+        var bar = document.getElementById('answerBar'); if (!bar) return;
+        if (answerBarObserver) { try { answerBarObserver.disconnect(); } catch (e) { /* ignora */ } answerBarObserver = null; }
+        bar.classList.remove('is-on'); document.querySelector('.screen').classList.remove('has-answer-bar');
+        var blocked = isOrganizer || isLockedGuest || !event || info.status === 'cancelled' || info.status === 'passato' || !guestName;
+        var yes = document.getElementById('singleDateYesBtn'), seg = document.getElementById('rsvpSeg'), grid = document.getElementById('dayGrid');
+        var target = null, html = '', mode = '';
+        if (!blocked && yes) {
+          target = yes; mode = 'single';
+          html = '<button type="button" class="ab-btn is-yes" data-ab="yes">✓ ' + t('Ci sono') + '</button>'
+            + (document.getElementById('singleDateMaybeBtn') ? '<button type="button" class="ab-btn is-maybe" data-ab="maybe">🤔 ' + t('Forse') + '</button>' : '')
+            + '<button type="button" class="ab-btn is-no" data-ab="no">✕ ' + t('Non ci sono') + '</button>';
+        } else if (!blocked && seg && !seg.querySelector('.is-active')) {
+          target = seg; mode = 'seg';
+          html = [].map.call(seg.querySelectorAll('[data-rsvp]'), function (b) { return '<button type="button" class="ab-btn is-' + b.getAttribute('data-rsvp') + '" data-ab="' + b.getAttribute('data-rsvp') + '">' + b.textContent + '</button>'; }).join('');
+        } else if (!blocked && grid) {
+          target = grid; mode = 'days';
+          html = '<button type="button" class="ab-btn is-days" data-ab="days">' + t('Scegli i giorni in cui ci sei') + '</button>';
+        }
+        if (!target) return;
+        bar.innerHTML = html;
+        bar.onclick = function (e) {
+          var b = e.target.closest('[data-ab]'); if (!b) return;
+          var k = b.getAttribute('data-ab');
+          if (mode === 'days') { target.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+          var real = mode === 'single' ? document.getElementById(k === 'yes' ? 'singleDateYesBtn' : (k === 'maybe' ? 'singleDateMaybeBtn' : 'singleDateNoBtn')) : seg.querySelector('[data-rsvp="' + k + '"]');
+          if (real) real.click();
+        };
+        if (!('IntersectionObserver' in window)) { bar.classList.add('is-on'); return; }
+        answerBarObserver = new IntersectionObserver(function (entries) {
+          var visible = entries[0].isIntersecting;
+          bar.classList.toggle('is-on', !visible);
+          document.querySelector('.screen').classList.toggle('has-answer-bar', !visible);
+        }, { root: null, threshold: 0.15 });
+        answerBarObserver.observe(target);
+      }
+
       function setupShareFab() {
         var shareFab = document.getElementById('shareFab');
         if (!shareFab) return;
