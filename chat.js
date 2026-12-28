@@ -591,7 +591,7 @@
         var id = seek.getAttribute('data-seek');
         if (au.id !== id) audioToggle(id);
         var rect = seek.getBoundingClientRect(), frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        var a = au.el; if (a) { var go = function () { if (isFinite(a.duration)) a.currentTime = frac * a.duration; }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); }
+        var a = au.el, sm = S.byId[id]; if (a) { /* i vocali registrati col browser (webm) dichiarano durata infinita: si usa la durata salvata (2026-12-28, 'non posso riascoltarlo dall'inizio') */ var go = function () { var d = isFinite(a.duration) && a.duration > 0 ? a.duration : (sm && sm.audioSeconds) || 0; if (d) { try { a.currentTime = Math.min(frac * d, Math.max(0, d - 0.05)); } catch (er) { /* ignora */ } } }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true }); }
         return;
       }
       var sp = e.target.closest('.cm-speed');
