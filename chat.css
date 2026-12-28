@@ -232,7 +232,7 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .status-bar-wrap { padding: 2px 4px 10px; }
 .status-bar { display: flex; gap: 3px; height: 9px; border-radius: 5px; overflow: hidden; }
 .status-bar i { display: block; min-width: 6px; border-radius: 5px; transition: flex .3s ease; }
-.s-yes { background: var(--confirmed, #3C9B5C); } .s-maybe { background: var(--butter, #FFB35C); } .s-no { background: var(--cancel, #D9534F); } .s-wait { background: var(--track-soft, #E6DDE9); }
+.s-yes { background: var(--confirmed, #3C9B5C); } .s-maybe { background: var(--butter, #FFB35C); } .s-no { background: var(--cancel, #D9534F); } .s-wait { background: rgba(110, 94, 115, .28); }
 .status-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 7px; font-size: 12px; color: var(--ink-soft); }
 .status-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .status-legend b { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
