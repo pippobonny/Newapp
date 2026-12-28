@@ -2307,7 +2307,7 @@
         // documento UX): foto e titolo, Quando, Dove, la tua risposta,
         // Partecipanti, poi i dettagli (descrizione). Le azioni più utili
         // per chi organizza non sono più nascoste nel menu ⋮: pulsanti in
-        // vista sotto il titolo (Invita, Sollecita, Condividi, Avviso). Le
+        // vista sotto il titolo (Invita, Ricorda, Altro). Le
         // voci di menu restano nell'HTML (nascoste) e i pulsanti le
         // "premono", così la logica di ognuna resta una sola.
         var orgIsOpen = isOrganizer && info.status !== 'cancelled' && info.status !== 'passato';
@@ -3789,7 +3789,7 @@
          chi non ha l'app (invitato solo col nome, nessun account collegato:
          nessuna notifica possibile) con il tasto per mandargli il link a
          mano — stessa condivisione della bolla #shareFab. */
-      /* Popup "Manda un avviso a tutti" (Fil, 2026-10-07). */
+      /* Popup "Scrivi a tutti" (Fil, 2026-10-07). */
       function openAnnouncePopup() {
         var phone = document.querySelector('.phone');
         if (!phone) return;
@@ -3849,7 +3849,7 @@
 
         var mainText = notifiedNames.length
           ? (notifiedNames.length === 1 ? t('Promemoria mandato a 1 persona:') : t('Promemoria mandato a {n} persone:', { n: notifiedNames.length })) + '<br><b>' + notifiedNames.map(esc).join(', ') + '</b>'
-          : 'Nessuno da sollecitare con l\'app.';
+          : 'Nessuno a cui ricordare con l\'app.';
         var unreachableHTML = unreachable.length
           ? '<div class="signup-modal-text" style="margin-top:12px;">' + (unreachable.length === 1 ? t('<b>{names}</b> non ha l\'app: mandagli tu il link.', { names: unreachable.map(esc).join(', ') }) : t('<b>{names}</b> non hanno l\'app: mandagli tu il link.', { names: unreachable.map(esc).join(', ') })) + '</div>'
             + '<button type="button" class="primary-btn" id="nudgeShareBtn" style="margin-top:12px; margin-bottom:0;">Condividi il link</button>'
@@ -3933,7 +3933,7 @@
           var left = Math.ceil((at + 15 * 60000 - Date.now()) / 60000);
           if (at && left > 0) {
             el.innerHTML = el._moLabel.replace(/<\/svg>[\s\S]*$/, '</svg> ')
-              + '<span class="mo-nudge-done">✓ ' + (left === 1 ? t('Sollecitato · di nuovo tra 1 minuto') : t('Sollecitato · di nuovo tra {n} minuti', { n: left })) + '</span>';
+              + '<span class="mo-nudge-done">✓ ' + (left === 1 ? t('Ricordato · di nuovo tra 1 minuto') : t('Ricordato · di nuovo tra {n} minuti', { n: left })) + '</span>';
             el.classList.add('mo-cooling');
           } else {
             el.innerHTML = el._moLabel;
@@ -3976,14 +3976,14 @@
             try {
               result = await SeevaData.nudgePendingInvitees(event.id);
             } catch (err) {
-              SeevaUI.alert('Non sono riuscito a mandare il sollecito (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
+              SeevaUI.alert('Non sono riuscito a mandare il promemoria (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
               return;
             } finally {
               nudgeBtn.removeAttribute('data-busy');
             }
             if (result.cooldown) {
               var mins = Math.max(1, Math.ceil((result.retryAfterSeconds || 60) / 60));
-              SeevaUI.alert(mins === 1 ? t('Hai già sollecitato da poco. Puoi rimandarlo tra 1 minuto.') : t('Hai già sollecitato da poco. Puoi rimandarlo tra {n} minuti.', { n: mins }));
+              SeevaUI.alert(mins === 1 ? t('Hai già mandato un promemoria da poco. Puoi rimandarlo tra 1 minuto.') : t('Hai già mandato un promemoria da poco. Puoi rimandarlo tra {n} minuti.', { n: mins }));
               return;
             }
             try { localStorage.setItem('seeva:nudgedAt:' + event.id, String(Date.now())); } catch (err) { /* ignora */ }
