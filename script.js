@@ -3877,6 +3877,51 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
+
+/* ==========================================================================
+   SeevaPress (2026-12-28, ramo "primo-minuto"): feedback al tocco uguale per tutta l'app.
+   Al tocco l'elemento si abbassa (classe .is-press, proprieta' CSS "scale": non
+   confligge con altri transform); al rilascio torna su con un piccolo rimbalzo
+   (Web Animations); se il dito si trascina per scorrere (pointercancel) torna su
+   dolcemente, senza rimbalzo. Spento con "riduci animazioni".
+   ========================================================================== */
+(function () {
+  if (window.__seevaPress) return; window.__seevaPress = true;
+  var SEL = 'button, a.card, [role="button"], .card, .chip, .pill, .cr-tpl, .cr-x, .cr-more, .settings-row, .menu-dropdown-item, .home-tile, .info-tile.is-clickable, .who-coming-tile, .primary-btn, .add-date-btn, .repeat-btn, .bell, .hm-row, .hm-act-btn, .hm-act-top, .hm-agenda-btn, .hm-more, .rsvp-seg-btn, .pp-row, .pp-item, .cm-react, .cm-attach';
+  var NOT = '.back-btn, .share-fab, .report-problem-btn, .audio-play-btn, .item-take, .item-cost-btn, .item-add-btn, .sv-sheet-close, .nav-item, input, textarea, select, [disabled], [data-no-press]';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = null;
+  function target(e) {
+    var t = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!t || t.matches(NOT) || t.closest('[data-no-press]')) return null;
+    return t;
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (reduce || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    var t = target(e); if (!t) return;
+    cur = t;
+    var r = t.getBoundingClientRect();
+    // piu' l'elemento e' grande, meno si abbassa (un pulsante piccolo 0.95, una scheda larga 0.985)
+    t.style.setProperty('--press-s', (r.width > 280 || r.height > 110) ? '0.985' : (r.width > 140 ? '0.97' : '0.95'));
+    t.classList.add('is-press');
+  }, { passive: true });
+  function up(cancel) {
+    var t = cur; if (!t) return; cur = null;
+    var from = parseFloat(t.style.getPropertyValue('--press-s')) || 0.96;
+    t.classList.remove('is-press');
+    if (!t.animate) return;
+    try {
+      t.animate(cancel
+        ? [{ scale: from }, { scale: 1 }]
+        : [{ scale: from }, { scale: 1 + (1 - from) * 0.28, offset: 0.55 }, { scale: 1 }],
+      { duration: cancel ? 160 : 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+    } catch (err) { /* ignora */ }
+  }
+  document.addEventListener('pointerup', function () { up(false); }, { passive: true });
+  document.addEventListener('pointercancel', function () { up(true); }, { passive: true });
+  window.SeevaPress = { selector: SEL };
+})();
+
 /* =========================================================
    Occhio "mostra / nascondi password" (1.0.1)
    Si applica da solo a OGNI campo password della pagina, anche a quelli

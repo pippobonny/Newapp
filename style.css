@@ -2707,7 +2707,7 @@ a.notif-item:active { background: var(--track-soft); }
 .home-tile:active,
 .info-tile.is-clickable:active,
 .who-coming-tile:active {
-  transform: scale(0.97);
+  /* il feedback al tocco e' ora gestito da SeevaPress (script.js, classe .is-press) */
 }
 
 /* Ripple: cerchio generato via JS al click */
@@ -5653,3 +5653,31 @@ html.cr-first .cr-section-title .cr-num { display: none; }
 .cr-more { text-align: center; font-weight: 600; font-size: 14px; color: var(--ink-soft); padding: 12px 8px; margin: 4px 0 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .cr-skip-home { display: block; text-align: center; font-size: 13px; color: var(--ink-soft); text-decoration: none; padding: 4px 8px 28px; margin-top: -12px; }
 .cr-skip-home:active { opacity: .6; }
+
+
+/* ==========================================================================
+   Movimento di seeva (2026-12-28, ramo "primo-minuto"): poche misure, usate ovunque.
+   --ease-out: arrivo morbido; --spring: arrivo con un piccolissimo assestamento.
+   Tocco: SeevaPress (script.js) abbassa l'elemento e lo rilascia con un rimbalzo lieve.
+   ========================================================================== */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --spring-soft: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --d-fast: .16s;
+  --d-base: .28s;
+  --d-slow: .46s;
+}
+.is-press { scale: var(--press-s, 0.96); }
+
+/* Finestre al centro: arrivano con un assestamento invece di fermarsi di colpo */
+.signup-modal { animation: sModalIn .5s var(--spring-soft) both; }
+/* Avviso (toast): sale con l'assestamento */
+.toast { transition: transform .45s var(--spring), opacity .25s ease; }
+/* Menu a tre puntini: esce dall'angolo con l'assestamento */
+.menu-dropdown.open { transition: transform .3s var(--spring), opacity .18s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .is-press { scale: 1; }
+  .signup-modal { animation: none; }
+}
