@@ -5671,11 +5671,11 @@ html.cr-first .cr-section-title .cr-num { display: none; }
 .is-press { scale: var(--press-s, 0.96); }
 
 /* Finestre al centro: arrivano con un assestamento invece di fermarsi di colpo */
-.signup-modal { animation: sModalIn .5s var(--spring-soft) both; }
+.signup-modal { animation: sModalIn .36s var(--spring-soft) both; }
 /* Avviso (toast): sale con l'assestamento */
-.toast { transition: transform .45s var(--spring), opacity .25s ease; }
+.toast { transition: transform .36s var(--spring-soft), opacity .22s ease; }
 /* Menu a tre puntini: esce dall'angolo con l'assestamento */
-.menu-dropdown.open { transition: transform .3s var(--spring), opacity .18s ease; }
+.menu-dropdown.open { transition: transform .26s var(--spring-soft), opacity .16s ease; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-press { scale: 1; }
@@ -5746,3 +5746,14 @@ html.cr-first #wizardStep1 { margin-bottom: 8px; }
 .org-action.is-main .org-action-icon { background: rgba(255, 255, 255, 0.25) !important; color: #fff !important; }
 /* Chiusura evento: freccia e ⋮ sono fuori dalla pagina che si rimpicciolisce e restavano come fantasmi sopra la Home */
 html.vt-leave .back-btn, html.vt-leave #eventMenuBtn { opacity: 0 !important; transition: none !important; }
+
+/* Cambio scheda in basso: dissolvenza veloce (Material 3 "top level": esce in fretta, entra subito dopo) */
+html:active-view-transition-type(toplevel)::view-transition-old(root) { animation: vt-fade-out .12s ease-in both; }
+html:active-view-transition-type(toplevel)::view-transition-new(root) { animation: vt-fade-in .24s cubic-bezier(0.2, 0, 0, 1) .06s both; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+
+/* Cambio scheda in basso nell'app: esce in fretta, entra subito dopo (solo dissolvenza) */
+.screen.fade-out { transition: opacity 0.1s ease-in; opacity: 0; }
+.screen.fade-in-from { transition: none; opacity: 0; transform: none; }
+.screen.slide-in-active { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s cubic-bezier(0.2, 0, 0, 1); }

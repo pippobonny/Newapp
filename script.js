@@ -161,7 +161,17 @@
         var nt = window.navigation && navigation.activation && navigation.activation.navigationType;
         if (nt === 'traverse' && !dir) dir = 'backward';
       } catch (err) { /* ignora */ }
-      try { e.viewTransition.types.add(dir === 'backward' ? 'backward' : 'forward'); } catch (err) { /* tipi non supportati: animazione di base */ }
+      // Cambio tra le schede della barra in basso (Home/Agenda/Amici/Profilo): dissolvenza, senza scorrimento
+      // (Material 3 "top level": le schede non sono una dentro l'altra, quindi non si "muovono" l'una verso l'altra)
+      var topLevel = false;
+      try {
+        var TOP = ['index.html', 'eventi.html', 'amici.html', 'profilo.html'];
+        var fromU = navigation.activation && navigation.activation.from && navigation.activation.from.url;
+        var fn = fromU ? new URL(fromU).pathname.split('/').pop() || 'index.html' : '';
+        var tn = location.pathname.split('/').pop() || 'index.html';
+        topLevel = TOP.indexOf(fn) !== -1 && TOP.indexOf(tn) !== -1 && fn !== tn;
+      } catch (err) { /* ignora */ }
+      try { e.viewTransition.types.add(topLevel ? 'toplevel' : (dir === 'backward' ? 'backward' : 'forward')); } catch (err) { /* tipi non supportati: animazione di base */ }
     });
     // Tocco su un evento (anche card disegnate dopo, non legate a mano):
     // il suo titolo diventa quello che "vola" nell'intestazione.
@@ -214,7 +224,7 @@
   }
 
   function resetScreen(screen) {
-    screen.classList.remove('slide-out-left', 'slide-out-right', 'slide-in-from-left', 'slide-in-from-right', 'slide-in-active');
+    screen.classList.remove('slide-out-left', 'slide-out-right', 'slide-in-from-left', 'slide-in-from-right', 'slide-in-active', 'fade-out', 'fade-in-from');
   }
 
   /* ---------- 0. Pallino indicatore nella navbar ---------- */
@@ -545,7 +555,8 @@
     window.__seevaUnmount = null;
 
     screen.classList.remove('slide-in-active');
-    screen.classList.add(direction === 'forward' ? 'slide-out-left' : 'slide-out-right');
+    // cambio scheda in basso: dissolvenza (Material 3 "top level"), niente scorrimento laterale
+    screen.classList.add('fade-out');
 
     window.setTimeout(function () {
       screen.innerHTML = view.screenHTML;
@@ -569,10 +580,10 @@
       }
 
       resetScreen(screen);
-      screen.classList.add(direction === 'forward' ? 'slide-in-from-right' : 'slide-in-from-left');
+      screen.classList.add('fade-in-from');
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
-          screen.classList.remove('slide-in-from-right', 'slide-in-from-left');
+          screen.classList.remove('fade-in-from', 'fade-out');
           screen.classList.add('slide-in-active');
         });
       });
@@ -3952,10 +3963,12 @@
     t.classList.remove('is-press');
     if (!t.animate) return;
     try {
+      // tasti usati di continuo (risposte, azioni, invio): rimbalzo piccolo e veloce, non fanno aspettare
+      var often = t.matches && t.matches('.rsvp-seg-btn, .hm-act-btn, .hm-act-top, .primary-btn, .cm-react, .org-action');
       t.animate(cancel
         ? [{ scale: from }, { scale: 1 }]
-        : [{ scale: from }, { scale: 1 + (1 - from) * 0.28, offset: 0.55 }, { scale: 1 }],
-      { duration: cancel ? 160 : 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        : [{ scale: from }, { scale: 1 + (1 - from) * (often ? 0.1 : 0.28), offset: 0.55 }, { scale: 1 }],
+      { duration: cancel ? 160 : (often ? 240 : 420), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     } catch (err) { /* ignora */ }
   }
   document.addEventListener('pointerup', function () { up(false); }, { passive: true });
