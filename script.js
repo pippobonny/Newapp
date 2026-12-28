@@ -3304,7 +3304,7 @@
       text.setAttribute('autocomplete', 'off');
       text.readOnly = true;
       text.tabIndex = -1;
-      text.placeholder = 'Scegli il giorno';
+      text.placeholder = document.getElementById('crPickLabel') ? 'Tocca per scegliere' : 'Scegli il giorno';
       dateInput.parentNode.insertBefore(wrap, dateInput);
       wrap.appendChild(text);
       wrap.appendChild(dateInput);

@@ -5727,3 +5727,19 @@ html.vt-return::view-transition-old(ev-close) { animation: vt-close-fade .55s ea
 .auth-waves .aw-c path { fill: var(--peach); opacity: .16; }
 @keyframes awFlow { from { transform: translateX(0); } to { transform: translateX(-33.3333%); } }
 @media (prefers-reduced-motion: reduce) { .auth-waves .aw { animation: none; } }
+
+/* Gerarchia (2026-12-28): "Scegli il giorno" in evidenza, "Non sei sicuro? Fai votare" come seconda scelta */
+.cr-pick-label { font-size: 17px; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
+.cr-decide-link { margin: 14px 2px 4px; font-size: 14px; color: var(--ink-soft); text-align: center; cursor: pointer; padding: 8px; }
+.cr-decide-link b { color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.cr-decide-link:active { opacity: .6; }
+/* Gerarchia crea evento: etichette dei campi piu' leggibili, niente buco sotto il nome */
+.cr-section .field > label { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+html.cr-first #step1Error { display: none; }
+html.cr-first #wizardStep1 { margin-bottom: 8px; }
+
+/* Gerarchia (2026-12-28): il tasto principale ("Invita") pieno e di colore, gli altri piu' discreti */
+.org-action.is-main { background: var(--accent-ink); color: #fff; box-shadow: 0 8px 20px rgba(200, 90, 10, 0.28); }
+.org-action.is-main .org-action-icon { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.org-action.is-main .org-action-label { font-weight: 700; }
+.org-action:not(.is-main) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--track-soft); }

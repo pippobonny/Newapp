@@ -101,11 +101,15 @@
         <div class="cr-section-title"><span class="cr-num">2</span>Quando</div>
         <div class="field">
           
-          <div class="cr-seg" id="crDecideSeg">
+          <!-- 2026-12-28 (gerarchia): una sola scelta in evidenza, "Scegli il giorno".
+               "Non sei sicuro? Fai votare" e' la seconda scelta, sotto, discreta.
+               Il selettore a due tasti resta nascosto: la logica sotto lo usa ancora. -->
+          <div class="cr-pick-label" id="crPickLabel">Scegli il giorno</div>
+          <div class="cr-seg" id="crDecideSeg" style="display:none;">
             <div class="is-on" data-decide="fixed">Ho deciso il giorno</div>
             <div data-decide="vote">Facciamo votare</div>
           </div>
-          <div class="cr-quick" id="crQuickDates"></div>
+          <div class="cr-quick" id="crQuickDates" style="display:none;"></div>
           <div class="pill-row" id="dateModeTabs">
             <div class="pill active" data-mode="singole">Giorni</div>
             <div class="pill" data-mode="range">Dal … al …</div>
@@ -154,6 +158,8 @@
             </div>
             <div class="field-hint">Genera automaticamente tutte le date che corrispondono, nel mese scelto.</div>
           </div>
+
+          <div class="cr-decide-link" id="crDecideLink" role="button">Non sei sicuro? <b>Fai votare</b></div>
         </div>
 
         <!-- Orario facoltativo (Fil, 2026-07-20): UNO solo per tutto
@@ -1875,6 +1881,9 @@
         function markSeg() {
           seg.querySelectorAll('[data-decide]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-decide') === decide); });
           seg.setAttribute('data-pos', decide === 'vote' ? '1' : '0'); // la "pastiglia" scivola (vedi .cr-seg::before)
+          var lk = document.getElementById('crDecideLink'), pl = document.getElementById('crPickLabel');
+          if (lk) lk.innerHTML = decide === 'vote' ? 'Hai deciso? <b>Scegli un giorno solo</b>' : 'Non sei sicuro? <b>Fai votare</b>';
+          if (pl) pl.textContent = decide === 'vote' ? 'Scegli i giorni da far votare' : 'Scegli il giorno';
         }
         function applyDecide() {
           var addBtn = document.getElementById('addDateBtn');
@@ -1903,6 +1912,11 @@
         }
         new MutationObserver(followDom).observe(dateRowList, { childList: true });
         dateModeTabs.addEventListener('click', function () { window.setTimeout(followDom, 0); });
+        var decLink = document.getElementById('crDecideLink');
+        if (decLink) decLink.addEventListener('click', function () {
+          decide = decide === 'vote' ? 'fixed' : 'vote';
+          applyDecide();
+        });
         seg.addEventListener('click', function (e) {
           var b = e.target.closest('[data-decide]');
           if (!b) return;
