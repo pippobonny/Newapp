@@ -5623,3 +5623,9 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 
 /* Chi inviti: frase che si legge (28/12, Fil: il testo piccolo nessuno lo legge) */
 .cr-intro { font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 2px 14px; }
+
+/* Rubrica con permesso nella barra "Chi inviti" (28/12) */
+.pp-book { margin: 0 16px; }
+.pp-book-btn { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; cursor: pointer; background: var(--peach-soft); color: var(--ink); border-radius: 14px; padding: 12px 14px; font: 600 15px 'Inter', sans-serif; text-align: left; -webkit-tap-highlight-color: transparent; }
+.pp-book-btn:active { transform: scale(.98); }
+.pp-book-note { font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin: 6px 4px 8px; }

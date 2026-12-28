@@ -1223,6 +1223,7 @@
       var crAvatarStore = {};
       try { crAvatarStore = SeevaData.getAvatarsInstant() || {}; } catch (err) { crAvatarStore = {}; }
       var crPeople = [];
+      var crPhones = {}; // numeri dei contatti scelti dalla rubrica: restano solo in memoria, per il bottone WhatsApp dopo la creazione
 
       function crBuildPeople(evs) {
         var map = {};
@@ -1338,7 +1339,7 @@
         SeevaUI.openPeoplePicker({
           title: 'Chi inviti?',
           known: crPeople.map(function (p) { return { name: p.name, accountId: p.accountId || null, avatarUrl: p.accountId ? (crAvatarStore[p.accountId] || null) : null, sub: '' }; }),
-          selected: manualNames.map(function (m) { return { name: m.name, accountId: m.accountId || null, avatarUrl: m.avatarUrl || null }; }),
+          selected: manualNames.map(function (m) { return { name: m.name, accountId: m.accountId || null, avatarUrl: m.avatarUrl || null, phone: crPhones[m.name.trim().toLowerCase()] || null }; }),
           allowFreeName: true,
           // Chi non è su seeva: si usa il link a tutti (esiste dopo la creazione).
           onShareLink: function () {
@@ -1350,6 +1351,7 @@
             if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(t('Link a tutti attivo: lo condividi appena crei l\'evento'));
           },
           onDone: function (sel) {
+            sel.forEach(function (p) { if (p.phone) crPhones[p.name.trim().toLowerCase()] = p.phone; });
             manualNames = sel.map(function (p) { return { name: p.name, accountId: p.accountId || null, avatarUrl: p.avatarUrl || null }; });
             sel.forEach(function (p) {
               var k = p.name.trim().toLowerCase();
@@ -2355,7 +2357,12 @@
             var person = noApp[+btn.getAttribute('data-i')];
             var baseText = SeevaData.buildEventShareText ? SeevaData.buildEventShareText(event, shareUrl) : shareUrl;
             try { SeevaData.trackStep('created_share_wa'); } catch (err) { /* contatore anonimo */ }
-            var one = 'https://wa.me/?text=' + encodeURIComponent(t('Ciao {name}!', { name: person ? person.name : '' }) + ' ' + baseText);
+            var onePhone = person && crPhones[String(person.name || '').trim().toLowerCase()];
+            var oneDigits = onePhone ? String(onePhone).replace(/[^0-9+]/g, '') : '';
+            if (oneDigits.indexOf('00') === 0) oneDigits = '+' + oneDigits.slice(2);
+            oneDigits = oneDigits.replace(/\+/g, '');
+            if (onePhone && /^3\d{8,9}$/.test(oneDigits)) oneDigits = '39' + oneDigits; // cellulare italiano senza prefisso
+            var one = 'https://wa.me/' + (oneDigits.length >= 8 ? oneDigits : '') + '?text=' + encodeURIComponent(t('Ciao {name}!', { name: person ? person.name : '' }) + ' ' + baseText);
             var w1 = null;
             try { w1 = window.open(one, '_blank'); } catch (err2) { w1 = null; }
             if (!w1) window.location.href = one;

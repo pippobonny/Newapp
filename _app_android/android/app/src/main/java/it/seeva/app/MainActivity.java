@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
         // Vibrazione leggera e impronta/volto (2026-11-29), come l'iPhone.
         registerPlugin(SeevaHapticsPlugin.class);
         registerPlugin(SeevaBiometricPlugin.class);
+        // Rubrica: ricerca nei contatti con permesso (2026-12-28), stesso nome del plugin iPhone.
+        registerPlugin(SeevaContactsPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

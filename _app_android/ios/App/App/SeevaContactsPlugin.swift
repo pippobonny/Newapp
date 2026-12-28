@@ -15,8 +15,12 @@ public class SeevaContactsPlugin: CAPPlugin, CAPBridgedPlugin, CNContactPickerDe
     public let identifier = "SeevaContactsPlugin"
     public let jsName = "SeevaContacts"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "access", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestAccess", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "search", returnType: CAPPluginReturnPromise)
     ]
+    private let store = CNContactStore()
 
     private var pendingCall: CAPPluginCall?
 
@@ -34,6 +38,59 @@ public class SeevaContactsPlugin: CAPPlugin, CAPBridgedPlugin, CNContactPickerDe
             picker.delegate = self
             vc.present(picker, animated: true)
         }
+    }
+
+    /* Ricerca nella rubrica CON permesso (2026-12-28, ramo "barra-unica", NON ancora pubblicata):
+       la persona scrive un nome nella barra di "Chi inviti" e seeva cerca tra i contatti del
+       telefono. La ricerca avviene sul telefono: all'esterno non esce niente (al massimo il
+       codice cifrato delle email dei contatti mostrati, e solo col consenso gia' esistente).
+       access() = stato del permesso; requestAccess() = mostra la richiesta di iOS (solo se non
+       ancora decisa); search(query) = fino a 12 contatti { name, phones, emails }. */
+    @objc func access(_ call: CAPPluginCall) {
+        call.resolve(SeevaContactsPlugin.statusObject())
+    }
+
+    @objc func requestAccess(_ call: CAPPluginCall) {
+        store.requestAccess(for: .contacts) { granted, _ in
+            call.resolve(["granted": granted, "status": granted ? "granted" : "denied"])
+        }
+    }
+
+    @objc func search(_ call: CAPPluginCall) {
+        let q = (call.getString("query") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.count < 2 { call.resolve(["contacts": []]); return }
+        if (SeevaContactsPlugin.statusObject()["granted"] as? Bool) != true {
+            call.reject("Permesso rubrica mancante")
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let keys: [CNKeyDescriptor] = [
+                CNContactGivenNameKey as CNKeyDescriptor,
+                CNContactFamilyNameKey as CNKeyDescriptor,
+                CNContactOrganizationNameKey as CNKeyDescriptor,
+                CNContactPhoneNumbersKey as CNKeyDescriptor,
+                CNContactEmailAddressesKey as CNKeyDescriptor
+            ]
+            do {
+                let found = try self.store.unifiedContacts(matching: CNContact.predicateForContacts(matchingName: q), keysToFetch: keys)
+                var out: [[String: Any]] = []
+                for c in found.prefix(12) {
+                    out.append(SeevaContactsPlugin.describe(c))
+                }
+                call.resolve(["contacts": out])
+            } catch {
+                call.reject("Non riesco a leggere la rubrica")
+            }
+        }
+    }
+
+    // granted = true anche con l'accesso "limitato" di iOS 18 (rawValue 3)
+    private static func statusObject() -> [String: Any] {
+        let st = CNContactStore.authorizationStatus(for: .contacts)
+        var name = "notDetermined"
+        if st == .authorized || st.rawValue == 3 { name = "granted" }
+        else if st == .denied || st == .restricted { name = "denied" }
+        return ["status": name, "granted": name == "granted"]
     }
 
     // Annullato: si risponde con una lista vuota (non e' un errore)

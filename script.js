@@ -2760,6 +2760,14 @@
     var contactsOn = !!(window.SeevaIOS && SeevaIOS.contactsAvailable && SeevaIOS.contactsAvailable());
     var bookMatched = [];   // contatti scelti già su seeva
     var bookOthers = [];    // contatti scelti non ancora su seeva
+    /* Ricerca nella rubrica CON permesso (28/12, "una sola barra"): mentre si scrive il nome si cerca
+       anche tra i contatti del telefono. Stati: checking | ask | granted | denied | na (non disponibile). */
+    var bookSearch = !!(window.SeevaIOS && SeevaIOS.contactsSearchAvailable && SeevaIOS.contactsSearchAvailable());
+    if (bookSearch) contactsOn = false; // sostituisce il vecchio bottone "Scegli dalla rubrica"
+    var bookState = bookSearch ? 'checking' : 'na';
+    var bookRes = { q: '', matched: [], others: [] };
+    var bookSeq = 0;
+    var bookTimer = null;
 
     // Suggerimento sotto la barra (solo dove c'è il link a tutti): le prime 3 aperture.
     var hintOn = false;
@@ -2780,6 +2788,7 @@
       + '</div>'
       + '<div class="pp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>'
       + '<input type="search" class="pp-input" placeholder="Scrivi il nome di chi vuoi invitare" autocomplete="off" autocapitalize="words" enterkeyhint="search"></div>'
+      + '<div class="pp-book"></div>'
       + (contactsOn ? '<button type="button" class="pp-contacts-btn" data-pp-contacts style="display:flex;align-items:center;gap:8px;margin:0 16px 8px;padding:9px 14px;border:1px solid var(--track-soft);border-radius:999px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;">📇 <span>Scegli dalla rubrica</span></button>' : '')
       + ''
       + '<div class="pp-selected"></div>'
@@ -2848,7 +2857,32 @@
             + '<button type="button" class="pp-nores-btn" data-pp-invite>Invita col link</button></div>';
         }
       }
-      if (opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
+      var bookHas = false;
+      var bookShown = {};
+      if (bookState === 'granted' && bookRes.q && bookRes.q === query.trim()) {
+        var bmR = bookRes.matched.filter(function (p) { return !shownKeys[keyOf(p)]; });
+        if (bmR.length) {
+          bookHas = true;
+          html += '<div class="pp-sec">' + esc(t('Dalla rubrica, già su seeva')) + '</div>';
+          bmR.forEach(function (p) { var k = keyOf(p); bookShown[k] = true; lookup[k] = p; html += rowHTML(p, k); });
+        }
+        if (opts.allowFreeName) {
+          var boR = bookRes.others.filter(function (c) {
+            var p = { name: c.name, accountId: null };
+            return !shownKeys[keyOf(p)] && !bookShown[keyOf(p)];
+          });
+          if (boR.length) {
+            bookHas = true;
+            html += '<div class="pp-sec">' + esc(t('Dalla rubrica')) + '</div>';
+            boR.forEach(function (c) {
+              var p = { name: c.name, accountId: null, phone: c.phone || null, sub: t('Non ha seeva: gli mandi il link') };
+              var k = keyOf(p); bookShown[k] = true; lookup[k] = p;
+              html += rowHTML(p, k).replace('class="pp-av">', 'class="pp-av pp-av-free">');
+            });
+          }
+        }
+      }
+      if (opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length && !bookHas) {
         html += '<div class="pp-nores"><div class="pp-nores-title">' + esc(t('Non lo trovo su seeva')) + '</div>'
           + '<div class="pp-nores-text">' + esc(t('Puoi aggiungerlo lo stesso qui sotto: dopo aver creato l\'evento gli mandi il link su WhatsApp.')) + '</div>'
           + (contactsOn ? '<button type="button" class="pp-nores-btn" data-pp-contacts>' + esc(t('Cerca nella rubrica')) + '</button>' : '')
@@ -2861,11 +2895,20 @@
       if (opts.allowFreeName && query.trim().length >= 2) {
         var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: gli mandi il link' };
         var fk = keyOf(free);
-        var already = knownShown.concat(others).some(function (p) { return String(p.name).trim().toLowerCase() === free.name.toLowerCase(); });
+        var already = knownShown.concat(others).some(function (p) { return String(p.name).trim().toLowerCase() === free.name.toLowerCase(); }) || !!bookShown[fk];
         if (!already) { lookup[fk] = free; html += '<div class="pp-sec">Non lo trovi? Aggiungilo lo stesso</div>' + rowHTML(free, fk).replace('class="pp-av">', 'class="pp-av pp-av-free">'); }
       }
       if (!html) html = '<div class="pp-empty">' + esc(q ? 'Nessuno trovato con questo nome' : 'Scrivi il nome di chi vuoi aggiungere') + '</div>';
       listEl.innerHTML = html;
+      var bookEl = ov.querySelector('.pp-book');
+      if (bookEl) {
+        if (bookState === 'ask') {
+          bookEl.innerHTML = '<button type="button" class="pp-book-btn" data-pp-bookask><span>📇</span><b>' + esc(t('Cerca anche nella rubrica')) + '</b></button>'
+            + '<div class="pp-book-note">' + esc(t('Il telefono ti chiede il permesso. I contatti restano sul tuo telefono.')) + '</div>';
+        } else if (bookState === 'denied') {
+          bookEl.innerHTML = '<div class="pp-book-note">' + esc(t('La rubrica è spenta. Se vuoi cercare anche lì, attivala dalle impostazioni del telefono (seeva > Contatti).')) + '</div>';
+        } else bookEl.innerHTML = '';
+      }
       selEl.innerHTML = order.map(function (k) {
         var p = selected[k];
         return '<button type="button" class="pp-pill" data-pp-unsel="' + esc(k) + '"><span class="pp-pill-av">' + avatarHTML(p) + '</span><span data-no-i18n>' + esc(p.name) + '</span><span class="pp-pill-x">✕</span></button>';
@@ -2938,18 +2981,60 @@
       var b = e.target.closest('[data-pp-unsel]');
       if (b) toggle(b.getAttribute('data-pp-unsel'));
     });
+    function runBookSearch(q) {
+      if (bookState !== 'granted') return;
+      window.clearTimeout(bookTimer);
+      var mySeq = ++bookSeq;
+      if (q.length < 2) { bookRes = { q: '', matched: [], others: [] }; return; }
+      bookTimer = window.setTimeout(function () {
+        SeevaIOS.searchContacts(q).then(function (list) {
+          if (mySeq !== bookSeq) return null;
+          return SeevaIOS.matchContacts(list).then(function (res) {
+            if (mySeq !== bookSeq) return;
+            bookRes = { q: q, matched: (res && res.matched) || [], others: (res && res.others) || [] };
+            render();
+          });
+        }).catch(function () { /* niente rubrica: restano gli utenti seeva */ });
+      }, 260);
+    }
+    ov.addEventListener('click', function (e) {
+      if (!(e.target.closest && e.target.closest('[data-pp-bookask]'))) return;
+      if (SeevaIOS.grantMatchConsent) SeevaIOS.grantMatchConsent();
+      SeevaIOS.requestContactsAccess().then(function (st) {
+        bookState = st.granted ? 'granted' : (st.status === 'denied' ? 'denied' : 'na');
+        render();
+        if (bookState === 'granted') runBookSearch(query.trim());
+      });
+    });
+    if (bookSearch) {
+      SeevaIOS.contactsAccess().then(function (st) {
+        bookState = st.status === 'granted' ? 'granted' : st.status === 'denied' ? 'denied' : st.status === 'unavailable' ? 'na' : 'ask';
+        render();
+        if (bookState === 'granted') runBookSearch(query.trim());
+      });
+    }
     input.addEventListener('input', function () {
       query = input.value;
       render();
       window.clearTimeout(searchTimer);
       var q = query.trim();
+      runBookSearch(q);
       if (q.length < 2 || !window.SeevaData || !SeevaData.searchPeople) { remote = []; remoteFor = ''; render(); return; }
       var mySeq = ++searchSeq;
       searchTimer = window.setTimeout(function () {
         SeevaData.searchPeople(q).then(function (res) {
           if (mySeq !== searchSeq) return;
           remoteFor = q;
-          remote = (res || []).map(function (r) { return { name: r.username, accountId: r.id, avatarUrl: r.avatarUrl, sub: r.fullName || '' }; });
+          /* Solo nomi davvero simili (28/12, Fil: "se e' molto simile ad un utente di seeva lo trova"):
+             ogni parola scritta deve essere l'INIZIO di una parola del nome utente o del nome vero;
+             con una sola parola corta (meno di 4 lettere) non si mostra nessuno sconosciuto. */
+          var toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+          var strong = function (r) {
+            var words = (String(r.username || '') + ' ' + String(r.fullName || '')).toLowerCase().split(/[\s._-]+/).filter(Boolean);
+            return toks.every(function (tk) { return words.some(function (w) { return w.indexOf(tk) === 0; }); });
+          };
+          var allowRemote = toks.length > 1 || q.length >= 4;
+          remote = allowRemote ? (res || []).filter(strong).slice(0, 5).map(function (r) { return { name: r.username, accountId: r.id, avatarUrl: r.avatarUrl, sub: r.fullName || '' }; }) : [];
           render();
         });
       }, 220);

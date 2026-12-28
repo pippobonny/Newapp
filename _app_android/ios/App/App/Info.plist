@@ -82,10 +82,10 @@
 	<string>seeva aggiunge al calendario che scegli i tuoi eventi di seeva e li tiene aggiornati. Non legge gli altri tuoi eventi.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>seeva aggiunge al tuo calendario solo gli eventi che scegli tu con "Aggiungi al calendario".</string>
-	<!-- Rubrica (2026-11-27): si usa la scelta dei contatti di iOS, che non chiede
-	     permesso; la frase serve comunque se iOS la mostra. -->
+	<!-- Rubrica (2026-12-28): ricerca dei nomi scritti nella barra "Chi inviti" (chiede il permesso
+	     solo quando la persona tocca "Cerca anche nella rubrica"). Resta anche la scelta di sistema. -->
 	<key>NSContactsUsageDescription</key>
-	<string>seeva usa la rubrica solo per farti scegliere chi invitare. I contatti non vengono salvati.</string>
+	<string>seeva cerca nella rubrica i nomi che scrivi, per farti invitare chi vuoi. I contatti restano sul tuo telefono e non vengono salvati.</string>
 	<!-- Face ID per riaprire l'app (impostazione nel Profilo, spenta di base) -->
 	<key>NSFaceIDUsageDescription</key>
 	<string>seeva usa Face ID solo se attivi "Blocca con Face ID" nel Profilo.</string>

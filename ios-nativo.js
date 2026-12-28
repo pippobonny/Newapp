@@ -44,6 +44,11 @@
     call: call,
     contactsAvailable: function () { return false; },
     pickContactsAndMatch: function () { return Promise.resolve(null); },
+    contactsSearchAvailable: function () { return false; },
+    contactsAccess: function () { return Promise.resolve({ granted: false, status: 'unavailable' }); },
+    requestContactsAccess: function () { return Promise.resolve({ granted: false, status: 'unavailable' }); },
+    searchContacts: function () { return Promise.resolve([]); },
+    matchContacts: function () { return Promise.resolve({ matched: [], others: [] }); },
     haptic: function () {}
   };
   window.SeevaIOS = api;
@@ -136,7 +141,29 @@
   }
 
   /* ---------- 3. Rubrica ---------- */
-  if (ON.contatti && isIOS) {
+  if (ON.contatti && (isIOS || isAndroid)) {
+    /* Ricerca nei contatti CON permesso (2026-12-28, "una sola barra"): iPhone e Android.
+       contactsAccess(): { granted, status } ; requestContactsAccess(): mostra la richiesta del
+       telefono; searchContacts(testo): [{ name, phones, emails }] (max 12, solo se concesso);
+       matchContacts(lista): { matched: [...su seeva], others: [...] } con lo stesso consenso
+       "codice cifrato delle email" di prima. Un'app vecchia senza il plugin nuovo risponde
+       "non implementato": contactsAccess() torna status 'unavailable'. */
+    api.contactsSearchAvailable = function () { return true; };
+    api.contactsAccess = function () {
+      return call('SeevaContacts', 'access', {}).then(function (r) { return { granted: !!(r && r.granted), status: (r && r.status) || 'notDetermined' }; },
+        function () { return { granted: false, status: 'unavailable' }; });
+    };
+    api.requestContactsAccess = function () {
+      return call('SeevaContacts', 'requestAccess', {}).then(function (r) { return { granted: !!(r && r.granted), status: (r && r.status) || 'denied' }; },
+        function () { return { granted: false, status: 'unavailable' }; });
+    };
+    api.searchContacts = function (query) {
+      return call('SeevaContacts', 'search', { query: String(query || '') }).then(function (r) {
+        return ((r && r.contacts) || []).filter(function (c) { return c && String(c.name || '').trim(); });
+      }, function () { return []; });
+    };
+  }
+  if (ON.contatti && (isIOS || isAndroid)) {
     var MATCH_OK_KEY = 'seeva:contactsMatchOk';
     var sha256Hex = function (text) {
       return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buf) {
@@ -152,42 +179,52 @@
         return !!ok;
       });
     };
-    api.contactsAvailable = function () { return true; };
+    api.contactsAvailable = function () { return isIOS; };
     /* Apre la rubrica; torna { matched: [{name, accountId, avatarUrl, sub}], others: [{name}] }
        oppure null se la persona non sceglie nessuno. */
+    /* Abbina (col consenso) i contatti agli utenti seeva tramite il codice cifrato delle email.
+       Torna { matched: [{name, accountId, avatarUrl, sub, phone}], others: [{name, phone}] }. */
+    function matchContactsList(contactsIn) {
+      var contacts = (contactsIn || []).filter(function (c) { return c && String(c.name || '').trim(); });
+      var plain = function (c) { return { name: String(c.name).trim(), phone: (c.phones || [])[0] || null }; };
+      if (!contacts.length) return Promise.resolve({ matched: [], others: [] });
+      var withEmail = contacts.filter(function (c) { return (c.emails || []).length; });
+      var canMatch = withEmail.length && hasAccount() && window.crypto && window.crypto.subtle && window.SeevaData && SeevaData.matchContactHashes;
+      var step = canMatch ? askConsent() : Promise.resolve(false);
+      return step.then(function (ok) {
+        if (!ok) return { matched: [], others: contacts.map(plain) };
+        var jobs = [];
+        withEmail.forEach(function (c, ci) {
+          (c.emails || []).slice(0, 5).forEach(function (em) {
+            jobs.push(sha256Hex(String(em).trim().toLowerCase()).then(function (h) { return { h: h, ci: ci }; }));
+          });
+        });
+        return Promise.all(jobs).then(function (pairs) {
+          var byHash = {};
+          pairs.forEach(function (p) { byHash[p.h] = withEmail[p.ci]; });
+          return SeevaData.matchContactHashes(Object.keys(byHash)).then(function (rows) {
+            var matched = [], seenAcc = {}, matchedContacts = [];
+            (rows || []).forEach(function (row) {
+              var c = byHash[row.hash];
+              if (!c || seenAcc[row.id]) return;
+              seenAcc[row.id] = true;
+              matchedContacts.push(c);
+              matched.push({ name: row.username, accountId: row.id, avatarUrl: row.avatarUrl || null, sub: String(c.name).trim(), phone: (c.phones || [])[0] || null });
+            });
+            var others = contacts.filter(function (c) { return matchedContacts.indexOf(c) === -1; }).map(plain);
+            return { matched: matched, others: others };
+          });
+        });
+      });
+    }
+    api.matchContacts = matchContactsList;
+    api.grantMatchConsent = function () { try { localStorage.setItem(MATCH_OK_KEY, '1'); } catch (err) { /* ignora */ } };
+    /* Apre la rubrica di sistema (solo iPhone); torna { matched, others } oppure null se non sceglie nessuno. */
     api.pickContactsAndMatch = function () {
       return call('SeevaContacts', 'pick', {}).then(function (r) {
         var contacts = ((r && r.contacts) || []).filter(function (c) { return c && String(c.name || '').trim(); });
         if (!contacts.length) return null;
-        var withEmail = contacts.filter(function (c) { return (c.emails || []).length; });
-        var canMatch = withEmail.length && hasAccount() && window.crypto && window.crypto.subtle && window.SeevaData && SeevaData.matchContactHashes;
-        var step = canMatch ? askConsent() : Promise.resolve(false);
-        return step.then(function (ok) {
-          if (!ok) return { matched: [], others: contacts.map(function (c) { return { name: String(c.name).trim() }; }) };
-          var jobs = [];
-          withEmail.forEach(function (c, ci) {
-            (c.emails || []).slice(0, 5).forEach(function (em) {
-              jobs.push(sha256Hex(String(em).trim().toLowerCase()).then(function (h) { return { h: h, ci: ci }; }));
-            });
-          });
-          return Promise.all(jobs).then(function (pairs) {
-            var byHash = {};
-            pairs.forEach(function (p) { byHash[p.h] = withEmail[p.ci]; });
-            return SeevaData.matchContactHashes(Object.keys(byHash)).then(function (rows) {
-              var matched = [], seenAcc = {}, matchedContacts = [];
-              (rows || []).forEach(function (row) {
-                var c = byHash[row.hash];
-                if (!c || seenAcc[row.id]) return;
-                seenAcc[row.id] = true;
-                matchedContacts.push(c);
-                matched.push({ name: row.username, accountId: row.id, avatarUrl: row.avatarUrl || null, sub: String(c.name).trim() });
-              });
-              var others = contacts.filter(function (c) { return matchedContacts.indexOf(c) === -1; })
-                .map(function (c) { return { name: String(c.name).trim() }; });
-              return { matched: matched, others: others };
-            });
-          });
-        });
+        return matchContactsList(contacts);
       });
     };
   }
