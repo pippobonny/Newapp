@@ -8,6 +8,19 @@
 (function () {
   var D = window.SEEVA_EN = window.SEEVA_EN || {};
   var src = {
+ "Smetti di rincorrere le risposte": "Stop chasing replies",
+ "Crei l'evento, mandi il link nel gruppo e gli amici rispondono con un tocco. Niente chat infinite.": "Create the event, send the link to the group and your friends reply with one tap. No endless chats.",
+ "Sabato sera": "Saturday evening",
+ "6 ci sono · 2 forse": "6 are in · 2 maybe",
+ "💬 Un link nel gruppo": "💬 One link for the group",
+ "👆 Un tocco per rispondere": "👆 One tap to reply",
+ "🔔 Promemoria": "🔔 Reminders",
+ "Crea e manda il link": "Create and send the link",
+ "Più opzioni": "More options",
+ "Vai alla home": "Go to Home",
+ "Organizza il tuo primo evento": "Organise your first event",
+ "Crea un evento": "Create an event",
+ "Hai ricevuto un invito? Tocca il link che ti hanno mandato: l'evento comparirà qui.": "Got an invitation? Tap the link you were sent: the event will show up here.",
  "Aggiungi all'evento": "Add to the event",
  "💶 Dividi le spese": "💶 Split expenses",
  "Dividi le spese": "Split expenses",

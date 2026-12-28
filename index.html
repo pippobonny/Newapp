@@ -249,17 +249,18 @@
             + '<div class="hm-rows">' + mine.undecided.slice(0, AGENDA_MAX).map(undecidedRowHTML).join('') + '</div>';
         }
 
-        // Ondata 1 (2026-12-27): chi non ha ancora nessun evento (appena iscritto)
-        // vede tre strade chiare invece di "Niente in programma".
+        // Primo minuto (2026-12-28, ramo "primo-minuto"): chi non ha ancora nessun evento
+        // (appena iscritto) vede UNA sola strada: creare il primo evento.
         if (!todo.length && !upcoming.length && !mine.undecided.length && !homeEvents.length && !cancelledCount) {
           try { SeevaData.trackStep('home_first_shown', true); } catch (err) { /* contatore anonimo */ }
-          var cardStyle = 'display:flex; gap:12px; align-items:flex-start; text-decoration:none; color:var(--ink); background:var(--card); border-radius:20px; padding:14px 16px; margin-top:10px; box-shadow:0 2px 10px rgba(58,50,90,0.06);';
           html += '<div class="hm-section">'
-            + '<div class="hm-empty-title" style="margin-top:6px;">Da dove vuoi iniziare?</div>'
-            + '<a href="crea.html" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="' + cardStyle + '"><span style="font-size:28px;">🍕</span><span style="flex:1;"><b>Organizza qualcosa</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span><span class="primary-btn" style="display:block; text-align:center; margin:10px 0 0; padding:11px 14px;">Crea il primo evento</span></span></a>'
-            + '<div style="' + cardStyle + '"><span style="font-size:28px;">✉️</span><span><b>Hai ricevuto un invito?</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Tocca il link che ti hanno mandato: l\'evento comparirà qui.</span></span></div>'
-            + '<a href="amici.html" style="' + cardStyle + '"><span style="font-size:28px;">👥</span><span><b>Trova gli amici</b><span style="display:block; font-size:13px; color:var(--ink-soft); margin-top:2px;">Cercali per nome: potrai invitarli con un tocco.</span></span></a>'
-            + '<div style="background:var(--lavender-soft); border-radius:18px; padding:12px 16px; margin-top:12px; font-size:13px; color:var(--ink-soft); line-height:1.6;"><b style="color:var(--ink);">Come funziona, in 3 mosse</b><br>1 · Scegli il giorno<br>2 · Manda il link agli amici<br>3 · Rispondono con un tocco, seeva ti dice chi viene</div>'
+            + '<a href="crea.html?primo=1" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="display:block; text-decoration:none; color:var(--ink); background:var(--card); border-radius:22px; padding:22px 20px; margin-top:12px; box-shadow:0 2px 12px rgba(58,50,90,0.07); text-align:center;">'
+            + '<span style="font-size:34px; display:block; margin-bottom:6px;">🍕</span>'
+            + '<b style="font-size:18px; display:block;">Organizza il tuo primo evento</b>'
+            + '<span style="display:block; font-size:14px; color:var(--ink-soft); margin:6px 0 14px; line-height:1.5;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span>'
+            + '<span class="primary-btn" style="display:block; margin:0;">Crea un evento</span>'
+            + '</a>'
+            + '<div style="text-align:center; font-size:13px; color:var(--ink-soft); margin-top:14px; line-height:1.5;">Hai ricevuto un invito? Tocca il link che ti hanno mandato: l\'evento comparirà qui.</div>'
             + '</div>';
         } else if (!todo.length && !upcoming.length && !mine.undecided.length) {
           html += '<div class="hm-section"><div class="hm-empty">'
@@ -462,6 +463,17 @@
         // Profilo.
         // Nuova Home (2026-10-04): stessa funzione che usano le liste
         // aperte dai riquadri, quindi i numeri coincidono sempre.
+        // Primo minuto (2026-12-28): con dati FRESCHI (non la cache), se l'account non ha
+        // nessun evento e non ne ha mai creato uno, la prima volta si va dritti a crearlo.
+        if (!preloaded && !events.length && !cancelledExtra) {
+          try {
+            if (SeevaData.hasAccount() && !localStorage.getItem('seeva:primoVisto') && !localStorage.getItem('seeva:haCreato') && !localStorage.getItem('seeva:guestLock')) {
+              localStorage.setItem('seeva:primoVisto', '1');
+              location.replace('crea.html?primo=1');
+              return;
+            }
+          } catch (err) { /* ignora */ }
+        }
         homeEvents = events;
         var mine = SeevaData.classifyMyEvents(events);
         // Gli annullati a mano non si scaricano con la lista (2026-10-05):

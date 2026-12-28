@@ -5638,3 +5638,18 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 .pi-btns { display: flex; gap: 8px; }
 .pi-btns button { flex: 1; min-height: 46px; border-radius: 14px; font: 600 15px 'Inter', sans-serif; cursor: pointer; border: 1.5px solid var(--track-soft); background: var(--bg); color: var(--ink); }
 .pi-btns .pi-yes { background: var(--peach); border-color: var(--peach); color: #fff; }
+
+
+/* Primo evento (2026-12-28, ramo "primo-minuto"): solo Nome e Giorno, il resto dietro "Piu opzioni" */
+html.cr-first #crWhereField,
+html.cr-first #crTimeField,
+html.cr-first #crDecideSeg,
+html.cr-first #dateModeTabs,
+html.cr-first #addDateBtn,
+html.cr-first .date-hint-single,
+html.cr-first #wizardStep2,
+html.cr-first .cr-extras { display: none !important; }
+html.cr-first .cr-section-title .cr-num { display: none; }
+.cr-more { text-align: center; font-weight: 600; font-size: 14px; color: var(--ink-soft); padding: 12px 8px; margin: 4px 0 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cr-skip-home { display: block; text-align: center; font-size: 13px; color: var(--ink-soft); text-decoration: none; padding: 4px 8px 28px; margin-top: -12px; }
+.cr-skip-home:active { opacity: .6; }

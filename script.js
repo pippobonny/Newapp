@@ -3797,19 +3797,14 @@
       return true;
     } catch (e) { return false; }
   }
+  /* Primo minuto (2026-12-28, ramo "primo-minuto"): UNA sola schermata (prima erano 3).
+     Dice a cosa serve in una frase; poi Accedi/Registrati e, a registrazione fatta,
+     la Home porta dritti a creare il primo evento. */
   var SLIDES = [
-    { title: 'Proponi le date', text: 'Crei l\'evento e scegli i giorni possibili. Bastano pochi secondi.',
-      art: '<div class="onb-cal">' + ['L', 'M', 'M', 'G', 'V', 'S', 'D'].map(function (d) { return '<span class="onb-dow">' + d + '</span>'; }).join('')
-        + [10, 11, 12, 13, 14, 15, 16].map(function (n) { return '<span class="onb-day' + (n === 12 || n === 14 || n === 15 ? ' is-on' : '') + '">' + n + '</span>'; }).join('') + '</div>' },
-    { title: 'Gli amici votano', text: 'Ognuno tocca i giorni in cui c\'è. Niente chat infinite per mettersi d\'accordo.',
-      art: '<div class="onb-bars">'
-        + [['Mer 12', 40, 'A'], ['Ven 14', 92, 'G'], ['Sab 15', 62, 'M']].map(function (b, i) {
-          return '<div class="onb-bar' + (i === 1 ? ' is-lead' : '') + '"><span class="onb-bar-fill" style="--h:' + b[1] + '%"></span><span class="onb-face">' + b[2] + '</span><span class="onb-bar-lbl">' + b[0] + '</span></div>';
-        }).join('') + '</div>' },
-    { title: 'seeva conferma da solo', text: 'Quando una data mette d\'accordo il gruppo, l\'evento è confermato. Poi dividete le spese, chi porta cosa e i sondaggi.',
+    { title: 'Smetti di rincorrere le risposte', text: 'Crei l\'evento, mandi il link nel gruppo e gli amici rispondono con un tocco. Niente chat infinite.',
       art: '<div class="onb-ok"><span class="onb-ok-check"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
-        + '<span class="onb-ok-txt"><b>Ven 14 novembre</b><em>Confermato · 6 ci sono</em></span></div>'
-        + '<div class="onb-chips"><span>💶 Spese</span><span>🍕 Chi porta cosa</span><span>📊 Sondaggi</span></div>' }
+        + '<span class="onb-ok-txt"><b>Sabato sera</b><em>6 ci sono · 2 forse</em></span></div>'
+        + '<div class="onb-chips"><span>💬 Un link nel gruppo</span><span>👆 Un tocco per rispondere</span><span>🔔 Promemoria</span></div>' }
   ];
   function needLogin() { return !(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount()); }
   function open() {
@@ -3874,6 +3869,7 @@
       var dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 50) go(i + (dx < 0 ? 1 : -1));
     }, { passive: true });
+    if (SLIDES.length === 1) { var dts = el.querySelector('.onb-dots'); if (dts) dts.style.display = 'none'; next.style.flex = '1'; next.style.width = '100%'; }
     requestAnimationFrame(function () { el.classList.add('is-in'); go(0); try { next.focus(); } catch (e) { /* ignora */ } });
   }
   function start() { if (shouldShow()) open(); }
