@@ -5620,3 +5620,6 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 .mascot.is-typing .m-head { animation: mascotBob 1.3s ease-in-out infinite; }
 @keyframes mascotBob { 0%,100% { transform: rotate(-1.6deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .mascot.is-typing .m-tail, .mascot.is-typing .m-head { animation: none; } }
+
+/* Chi inviti: frase che si legge (28/12, Fil: il testo piccolo nessuno lo legge) */
+.cr-intro { font-size: 15px; line-height: 1.5; color: var(--ink); margin: 0 2px 14px; }

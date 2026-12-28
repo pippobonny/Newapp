@@ -172,13 +172,14 @@
 
       <div class="wizard-step cr-section" id="wizardStep2">
         <div class="cr-section-title"><span class="cr-num">3</span>Chi inviti</div>
+        <div class="cr-intro" id="crIntro">Quando crei l'evento ti diamo il link da mandare su WhatsApp: chi lo apre risponde con un tocco, anche senza app.</div>
         <div class="cr-group-card" id="crGroupCard">
           <span class="cr-group-emoji">💬</span>
           <div class="cr-group-body"><div class="cr-group-title">Manda il link nel gruppo <span class="cr-group-badge">consigliato</span></div>
           <div class="cr-group-sub">Chiunque lo apra risponde con un tocco, anche senza app.</div></div>
           <input type="checkbox" id="crGroupSwitch" class="option-row-switch" aria-label="Link nel gruppo">
         </div>
-        <div class="cr-or">Oppure scegli le persone</div>
+        <div class="cr-or" id="crOrLabel">Oppure scegli le persone</div>
         <div id="crPeoplePicker"></div>
         <div class="field" id="friendListSelectField" style="display:none;">
           <label>Lista amici (opzionale)</label>
@@ -1288,10 +1289,10 @@
         }).join('');
 
         crPeoplePicker.innerHTML = ''
-          + '<button type="button" class="cr-search-btn" id="crSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>Cerca e aggiungi persone</button>'
-          + (pickedPills ? '<div class="cr-sub">Hai scelto</div><div class="cr-chips">' + pickedPills + '</div>' : '')
-          + (listChips ? '<div class="cr-sub">Oppure invita una lista</div><div class="cr-chips">' + listChips + '</div>' : '')
-          + '<div class="field-hint" style="margin:-6px 2px 12px;">Facoltativo: dopo averlo creato mandi il link nel gruppo e chi lo apre si aggiunge da solo. Chi scegli qui riceve anche una notifica.</div>';
+          + '<button type="button" class="cr-search-btn" id="crSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>Chi vuoi invitare? Cerca un nome</button>'
+          + (pickedPills ? '<div class="cr-sub">Inviti</div><div class="cr-chips">' + pickedPills + '</div>' : '')
+          + (listChips ? '<div class="cr-sub">I tuoi gruppi</div><div class="cr-chips">' + listChips + '</div>' : '')
+          + '';
         if (window.SeevaUI && SeevaUI.refresh) SeevaUI.refresh();
       }
 
@@ -1382,7 +1383,17 @@
       // Link aperto a tutti di base (Fil, 2026-10-25: "link nel gruppo"):
       // si crea l'evento, si manda il link nel gruppo WhatsApp e chi lo apre
       // si aggiunge da solo. In modifica resta quello dell'evento.
-      if (!isEditMode) openInviteCheckbox.checked = true;
+      if (!isEditMode) {
+        openInviteCheckbox.checked = true;
+        /* 28/12: un solo modo di invitare, la barra di ricerca; il link aperto e' sempre acceso (Fil) */
+        var crGc = document.getElementById('crGroupCard'), crOr = document.getElementById('crOrLabel');
+        if (crGc) crGc.style.display = 'none';
+        if (crOr) crOr.style.display = 'none';
+        var crLinkChip = document.querySelector('#crExtraChips [data-x="link"]');
+        if (crLinkChip) crLinkChip.style.display = 'none';
+      } else {
+        var crIn = document.getElementById('crIntro'); if (crIn) crIn.style.display = 'none';
+      }
       renderManualNamesList();
       renderPeoplePicker();
       if (!crCachedEvents().length && SeevaData.getEvents) {

@@ -2779,14 +2779,15 @@
       + '<button type="button" class="pp-done"></button>'
       + '</div>'
       + '<div class="pp-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>'
-      + '<input type="search" class="pp-input" placeholder="Cerca per nome o nome utente" autocomplete="off" autocapitalize="words" enterkeyhint="search"></div>'
+      + '<input type="search" class="pp-input" placeholder="Scrivi il nome di chi vuoi invitare" autocomplete="off" autocapitalize="words" enterkeyhint="search"></div>'
       + (contactsOn ? '<button type="button" class="pp-contacts-btn" data-pp-contacts style="display:flex;align-items:center;gap:8px;margin:0 16px 8px;padding:9px 14px;border:1px solid var(--track-soft);border-radius:999px;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;">📇 <span>Scegli dalla rubrica</span></button>' : '')
-      + (hintOn ? '<div class="pp-hint">Chi non è su seeva non compare nella ricerca: usa il link a tutti.</div>' : '')
+      + ''
       + '<div class="pp-selected"></div>'
       + '<div class="pp-list"></div>';
     host.appendChild(ov);
 
     var input = ov.querySelector('.pp-input');
+    window.setTimeout(function () { try { input.focus(); } catch (e) { /* ignora */ } }, 80); // barra pronta a scrivere (28/12)
     var listEl = ov.querySelector('.pp-list');
     var selEl = ov.querySelector('.pp-selected');
     var doneBtn = ov.querySelector('.pp-done');
@@ -2814,7 +2815,7 @@
       known.forEach(function (p) { knownKeys[keyOf(p)] = true; });
       var html = '';
       if (knownShown.length) {
-        html += '<div class="pp-sec">' + esc(q ? 'Tra chi conosci' : 'Amici e persone che hai già invitato') + '</div>';
+        html += '<div class="pp-sec">' + esc(q ? 'Tra chi conosci' : 'Persone che conosci') + '</div>';
         knownShown.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
       }
       // Bug Fil, 2026-12-07: chi era GIA tra i conosciuti ma non combaciava
@@ -2824,7 +2825,7 @@
       knownShown.forEach(function (p) { shownKeys[keyOf(p)] = true; });
       var others = remote.filter(function (p) { return !shownKeys[keyOf(p)]; });
       if (others.length) {
-        html += '<div class="pp-sec">Altri su seeva</div>';
+        html += '<div class="pp-sec">Su seeva</div>';
         others.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
       }
       if (bookMatched.length) {
@@ -2847,18 +2848,21 @@
             + '<button type="button" class="pp-nores-btn" data-pp-invite>Invita col link</button></div>';
         }
       }
-      if (opts.onShareLink && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
+      if (opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
+        html += '<div class="pp-nores"><div class="pp-nores-title">' + esc(t('Non lo trovo su seeva')) + '</div>'
+          + '<div class="pp-nores-text">' + esc(t('Puoi aggiungerlo lo stesso qui sotto: dopo aver creato l\'evento gli mandi il link su WhatsApp.')) + '</div>'
+          + (contactsOn ? '<button type="button" class="pp-nores-btn" data-pp-contacts>' + esc(t('Cerca nella rubrica')) + '</button>' : '')
+          + '</div>';
+      } else if (opts.onShareLink && !opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
         html += '<div class="pp-nores"><div class="pp-nores-title">Nessuno con questo nome su seeva</div>'
           + '<div class="pp-nores-text">Non è ancora iscritto/a? Condividi il link a tutti: chi lo apre entra nell\'evento.</div>'
-          + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button>'
-          + (contactsOn ? '<button type="button" class="pp-nores-btn" data-pp-contacts style="margin-left:8px;background:transparent;color:var(--ink);border:1px solid var(--track-soft);">Cerca nella rubrica</button>' : '')
-          + '</div>';
+          + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button></div>';
       }
       if (opts.allowFreeName && query.trim().length >= 2) {
-        var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: riceverà il link' };
+        var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: gli mandi il link' };
         var fk = keyOf(free);
         var already = knownShown.concat(others).some(function (p) { return String(p.name).trim().toLowerCase() === free.name.toLowerCase(); });
-        if (!already) { lookup[fk] = free; html += '<div class="pp-sec">Non è su seeva?</div>' + rowHTML(free, fk).replace('class="pp-av">', 'class="pp-av pp-av-free">'); }
+        if (!already) { lookup[fk] = free; html += '<div class="pp-sec">Non lo trovi? Aggiungilo lo stesso</div>' + rowHTML(free, fk).replace('class="pp-av">', 'class="pp-av pp-av-free">'); }
       }
       if (!html) html = '<div class="pp-empty">' + esc(q ? 'Nessuno trovato con questo nome' : 'Scrivi il nome di chi vuoi aggiungere') + '</div>';
       listEl.innerHTML = html;
@@ -2892,7 +2896,7 @@
           if (!selected[k]) { selected[k] = p; order.push(k); }
         });
         (res.others || []).forEach(function (o) {
-          var p = { name: String(o.name).replace(/\s+/g, ' ').trim(), accountId: null, sub: 'Non ha seeva: riceverà il link' };
+          var p = { name: String(o.name).replace(/\s+/g, ' ').trim(), accountId: null, sub: 'Non ha seeva: gli mandi il link' };
           if (!p.name) return;
           var k = keyOf(p);
           if (!bookOthers.some(function (x) { return keyOf(x) === k; })) bookOthers.push(p);
