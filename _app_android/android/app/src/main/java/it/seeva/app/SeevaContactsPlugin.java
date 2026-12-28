@@ -83,9 +83,9 @@ public class SeevaContactsPlugin extends Plugin {
                 new String[] { ContactsContract.Contacts._ID, ContactsContract.Contacts.DISPLAY_NAME_PRIMARY },
                 ContactsContract.Contacts.DISPLAY_NAME_PRIMARY + " LIKE ?",
                 new String[] { like },
-                ContactsContract.Contacts.DISPLAY_NAME_PRIMARY + " COLLATE NOCASE ASC LIMIT 12"
+                ContactsContract.Contacts.DISPLAY_NAME_PRIMARY + " ASC"
             );
-            while (c != null && c.moveToNext()) {
+            while (c != null && list.length() < 12 && c.moveToNext()) {
                 String id = String.valueOf(c.getLong(0));
                 JSObject o = new JSObject();
                 o.put("name", c.getString(1));

@@ -1,4 +1,4 @@
--- Doppioni e collegamento invitato <-> profilo (ramo "doppioni", 2026-12-28). NON APPLICATO: serve ok di Fil.
+-- Doppioni e collegamento invitato <-> profilo (ramo "doppioni", 2026-12-28). APPLICATO su Supabase il 2026-12-28 (ok Fil), con in piu revoke da anon.
 -- Solo funzioni NUOVE (nessuna tabella cambiata, nessuna funzione vecchia toccata: le app vecchie continuano a funzionare).
 --  1) suggest_pending_invites: per chi e' loggato, gli inviti ancora "solo nome" che portano il suo nome (username, nome, nome+cognome).
 --  2) claim_my_invitee: "Si', sono io": collega l'invitato (e la sua risposta) al profilo, con gli stessi controlli di (2).

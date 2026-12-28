@@ -8,6 +8,11 @@
 (function () {
   var D = window.SEEVA_EN = window.SEEVA_EN || {};
   var src = {
+ "Aggiungi all'evento": "Add to the event",
+ "💶 Dividi le spese": "💶 Split expenses",
+ "Dividi le spese": "Split expenses",
+ "Togli la divisione spese": "Remove expense splitting",
+ "Togli chi porta cosa": "Remove who brings what",
  "\"Aggiungi a schermata Home\"": "\"Add to Home screen\"",
  "\"Aggiungi alla schermata Home\"": "\"Add to Home Screen\"",
  "\"Installa app\"": "\"Install app\"",
