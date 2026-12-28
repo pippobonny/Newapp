@@ -5690,16 +5690,27 @@ html.cr-first .cr-section-title .cr-num { display: none; }
 .cr-seg > div.is-on { background: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .cr-seg::before { transition: none; } }
 
-/* La scheda dell'evento (Home/Agenda) si allarga fino alla pagina (2026-12-28).
-   Solo quando il tocco ha segnato la navigazione come "morph" (script.js, XDOC_VT). */
+/* La scheda dell'evento (Home/Agenda) si allarga fino alla pagina, e alla chiusura la pagina si rimpicciolisce
+   dentro la scheda, come uno screenshot (2026-12-28). Apertura: html.vt-morph (pagina evento).
+   Chiusura: html.vt-leave (pagina evento che parte) + html.vt-return (Home/Agenda che arriva). */
 html.vt-morph .screen { view-transition-name: ev-card; }
-html.vt-morph::view-transition-old(root),
-html.vt-morph::view-transition-new(root) { animation: none; }
-::view-transition-group(ev-card) { animation-duration: .52s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); overflow: clip; border-radius: 22px; }
+html.vt-morph .event-hero-title { view-transition-name: none; }
+html.vt-morph::view-transition-old(root) { animation: none; }
+html.vt-morph::view-transition-new(root) { animation: vt-card-in .3s ease-out both; }
+::view-transition-group(ev-card) { animation-duration: .58s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); overflow: clip; border-radius: 22px; }
 ::view-transition-old(ev-card) { animation: vt-card-out .22s ease-out both; }
-::view-transition-new(ev-card) { animation: vt-card-in .4s ease-out both; }
+::view-transition-new(ev-card) { animation: vt-card-in .12s ease-out both; }
 @keyframes vt-card-out { to { opacity: 0; } }
 @keyframes vt-card-in { from { opacity: 0; } }
+
+html.vt-leave .screen { view-transition-name: ev-close; }
+html.vt-leave .event-hero-title { view-transition-name: none; }
+html.vt-return::view-transition-old(root), html.vt-return::view-transition-new(root) { animation: none; }
+html.vt-return::view-transition-group(ev-close) { animation: vt-shrink .55s cubic-bezier(0.32, 0.72, 0, 1) both; overflow: clip; }
+html.vt-return::view-transition-old(ev-close) { animation: vt-close-fade .55s ease-in both; }
+@keyframes vt-shrink { to { transform: translate(var(--vt-x, 0px), var(--vt-y, 0px)); width: var(--vt-w, 100%); height: var(--vt-h, 60px); border-radius: 22px; } }
+@keyframes vt-close-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.vt-return::view-transition-group(ev-close), html.vt-morph::view-transition-group(ev-card) { animation: none; } }
 
 /* Onde dietro la scheda di accesso/registrazione (2026-12-28): tre strati dei colori di seeva che scorrono piano */
 .auth-stage { position: relative; }

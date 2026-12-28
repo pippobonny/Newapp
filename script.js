@@ -174,7 +174,12 @@
       if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) {
         var cardEl = link.closest('.my-card, .hm-act, .hm-row') || link;
         cardEl.style.viewTransitionName = 'ev-card'; cardEl.setAttribute('data-vt-card', '1');
-        try { sessionStorage.setItem('seeva:vt-morph', String(Date.now())); } catch (err) { /* ignora */ }
+        try {
+          var rc = cardEl.getBoundingClientRect();
+          sessionStorage.setItem('seeva:vt-rect', JSON.stringify({ x: Math.round(rc.left), y: Math.round(rc.top), w: Math.round(rc.width), h: Math.round(rc.height) }));
+          sessionStorage.setItem('seeva:vt-morph', String(Date.now()));
+        } catch (err) { /* ignora */ }
+        return; // con la scheda che si allarga il titolo non deve volare a parte
       }
       var titleEl = link.querySelector('.hm-row-name, .hm-act-name, .my-card-title, .card-title')
         || (link.closest('.my-card') && link.closest('.my-card').querySelector('.my-card-title'));

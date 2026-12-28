@@ -9,6 +9,18 @@
       var vtm = parseInt(sessionStorage.getItem('seeva:vt-morph') || '0', 10);
       sessionStorage.removeItem('seeva:vt-morph');
       if (vtm && Date.now() - vtm < 4000) document.documentElement.classList.add('vt-morph');
+      // dopo l'apertura la pagina smette di essere "la scheda che si allarga": cosi' chiudendola scorre via normalmente
+      setTimeout(function () { document.documentElement.classList.remove('vt-morph'); }, 1000);
+      // Chiusura (2026-12-28): andando verso Home/Agenda la pagina intera si rimpicciolisce dentro la scheda da cui e' partita
+      window.addEventListener('pageswap', function (e) {
+        try {
+          var dest = e.activation && e.activation.entry && e.activation.entry.url ? new URL(e.activation.entry.url).pathname : '';
+          if (!e.viewTransition || !/\/(index\.html|eventi\.html)?$/.test(dest) || /evento\.html$/.test(dest)) return;
+          if (!sessionStorage.getItem('seeva:vt-rect')) return;
+          sessionStorage.setItem('seeva:vt-leaving', String(Date.now()));
+          document.documentElement.classList.add('vt-leave');
+        } catch (err) { /* ignora */ }
+      });
     } catch (e) { /* ignora */ }
   </script>
 <!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->

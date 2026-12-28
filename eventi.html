@@ -2,6 +2,22 @@
 <html lang="it" translate="no">
 <head>
 <meta charset="UTF-8">
+<script>
+  /* Chiusura dell'evento in stile Apple (2026-12-28): se si torna da una pagina evento, la pagina si rimpicciolisce
+     dentro la scheda toccata. Qui si preparano le misure (vedi style.css, html.vt-return). */
+  try {
+    var vtl = parseInt(sessionStorage.getItem('seeva:vt-leaving') || '0', 10);
+    sessionStorage.removeItem('seeva:vt-leaving');
+    var vtr = JSON.parse(sessionStorage.getItem('seeva:vt-rect') || 'null');
+    if (vtl && Date.now() - vtl < 4000 && vtr) {
+      var vtRoot = document.documentElement;
+      vtRoot.style.setProperty('--vt-x', vtr.x + 'px'); vtRoot.style.setProperty('--vt-y', vtr.y + 'px');
+      vtRoot.style.setProperty('--vt-w', vtr.w + 'px'); vtRoot.style.setProperty('--vt-h', vtr.h + 'px');
+      vtRoot.classList.add('vt-return');
+      setTimeout(function () { vtRoot.classList.remove('vt-return'); }, 1200);
+    }
+  } catch (e) { /* ignora */ }
+</script>
 <!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
 <meta name="google" content="notranslate">
 <script src="i18n.js"></script>
