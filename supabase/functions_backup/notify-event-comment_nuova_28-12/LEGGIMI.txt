@@ -1,0 +1,5 @@
+Questa e' la NUOVA versione (11) di notify-event-comment, messa online il 28/12/2026 (ok Fil).
+Differenze rispetto alla v10: il select include audio_path e image_path; il testo della push per vocali/foto
+diventa "🎤 Vocale" / "📷 Foto" (o "📷 didascalia") nella lingua del destinatario. Tutto il resto identico.
+Per tornare indietro: riportare nel select solo "id, event_id, account_id, author_name, message" e nel ciclo
+usare `short` calcolato da `msg` (come nella v10, visibile nella cronologia della funzione su Supabase).
