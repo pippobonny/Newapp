@@ -3041,6 +3041,16 @@
         var commentsCloseBtn = document.getElementById('commentsCloseBtn');
         if (commentsTile && commentsModal) {
           commentsTile.addEventListener('click', function () {
+            /* Chat vera (ramo "chat", 2026-12-28): al posto del vecchio popup. */
+            if (window.SeevaChat) {
+              SeevaChat.open({
+                event: event, guestName: guestName, isOrganizer: isOrganizer,
+                onClose: function () {
+                  SeevaData.getEventById(event.id).then(function (updated) { if (updated) { event = updated; render(); } }, function () { /* ignora */ });
+                }
+              });
+              return;
+            }
             commentsModal.style.display = '';
             // "N nuovi" segnato come letto appena apri, non a singolo
             // messaggio: la prossima volta che riapri la pagina il badge

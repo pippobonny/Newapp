@@ -3928,6 +3928,81 @@
     return getEventById(eventId);
   }
 
+  /* ---------- Chat dell'evento (ramo "chat", 2026-12-28) ----------
+     La bacheca commenti diventa una chat vera: risposte, reazioni, foto,
+     vocali, "sta scrivendo". Stesse regole di prima: tutto via RPC
+     SECURITY DEFINER (anche per gli ospiti senza account), aggiornamento
+     con un controllo ogni pochi secondi mentre la chat e' aperta. I
+     messaggi sono sempre le righe di event_comments. */
+  function chatMediaUrl(kind, name) {
+    if (!name) return '';
+    return SUPABASE_URL + '/storage/v1/object/public/' + (kind === 'audio' ? 'event-audio' : 'event-photos') + '/' + encodeURIComponent(name);
+  }
+  /* chi sono io, nello stesso formato che il server mette in "who" delle reazioni */
+  function chatWho(guestName) {
+    var acc = getAccount && getAccount();
+    if (acc && acc.id) return 'a:' + acc.id;
+    var n = String(guestName || '').trim().toLowerCase();
+    return n ? 'g:' + n : '';
+  }
+  async function getEventChat(eventId) {
+    var res = await supabase.rpc('get_event_chat', { p_event_id: eventId, p_since: null });
+    if (res.error) throwSupabaseError(res.error);
+    return res.data || { comments: [], typing: [] };
+  }
+  async function sendChatMessage(eventId, guestName, m) {
+    m = m || {};
+    var name = (guestName || '').trim();
+    if (!name && !hasAccount()) return null;
+    var res = await supabase.rpc('post_event_comment', {
+      p_event_id: eventId,
+      p_name: name || null,
+      p_message: m.text || '',
+      p_reply_to: m.replyTo || null,
+      p_image_path: m.imagePath || null,
+      p_audio_path: m.audioPath || null,
+      p_audio_seconds: m.audioSeconds || null
+    });
+    if (res.error) throwSupabaseError(res.error);
+    var newId = res.data && res.data.id;
+    if (newId) {
+      supabase.functions.invoke('notify-event-comment', { body: { commentId: newId } }).catch(function () { /* ignora */ });
+    }
+    return newId;
+  }
+  async function reactChatMessage(commentId, guestName, emoji) {
+    var res = await supabase.rpc('react_event_comment', { p_comment_id: commentId, p_name: (guestName || '').trim() || null, p_emoji: emoji });
+    if (res.error) throwSupabaseError(res.error);
+  }
+  function setChatTyping(eventId, guestName) {
+    return supabase.rpc('set_event_typing', { p_event_id: eventId, p_name: (guestName || '').trim() || null }).then(function () { /* ok */ }, function () { /* ignora */ });
+  }
+  async function deleteChatMessage(commentId, guestName) {
+    var res = await supabase.rpc('delete_event_comment', { p_comment_id: commentId, p_name: (guestName || '').trim() || null });
+    if (res.error) throwSupabaseError(res.error);
+    clearEventsCache();
+  }
+  /* Foto della chat: stessa compressione delle foto evento, nome 'event-chat-*'
+     (il server accetta solo questo formato). Restituisce il nome del file. */
+  async function uploadChatPhoto(file) {
+    if (!file) return null;
+    var small = await compressImageForUpload(file, 1280, 0.8);
+    var path = 'event-chat-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.jpg';
+    var up = await supabase.storage.from('event-photos').upload(path, small, { upsert: false, contentType: 'image/jpeg' });
+    if (up.error) throw new Error(up.error.message);
+    return path;
+  }
+  /* Vocale della chat: bucket event-audio, restituisce il nome del file. */
+  async function uploadChatAudio(blob) {
+    if (!blob) return null;
+    var mime = blob.type || 'audio/webm';
+    var ext = mime.indexOf('mp4') !== -1 ? 'm4a' : (mime.indexOf('ogg') !== -1 ? 'ogg' : 'webm');
+    var path = 'event-audio-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.' + ext;
+    var up = await supabase.storage.from('event-audio').upload(path, blob, { upsert: false, contentType: mime.split(';')[0] });
+    if (up.error) throw new Error(up.error.message);
+    return path;
+  }
+
   /* ---------- Sondaggi dentro l'evento (Fil, 2026-10-27) ----------
      Es. cena etnica: si vota dove andare o che cucina. Solo chi organizza
      lo crea (uno aperto alla volta) e lo chiude; tutti, anche gli ospiti
@@ -5377,6 +5452,9 @@
     getEventNotices: getEventNotices,
     upsertParticipant: upsertParticipant,
     postEventComment: postEventComment,
+    clearEventsCache: clearEventsCache, chatMediaUrl: chatMediaUrl, chatWho: chatWho, getEventChat: getEventChat, sendChatMessage: sendChatMessage,
+    reactChatMessage: reactChatMessage, setChatTyping: setChatTyping, deleteChatMessage: deleteChatMessage,
+    uploadChatPhoto: uploadChatPhoto, uploadChatAudio: uploadChatAudio,
     deleteEventComment: deleteEventComment,
     createEventPoll: createEventPoll,
     setPollVotes: setPollVotes,
