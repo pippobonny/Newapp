@@ -5744,3 +5744,5 @@ html.cr-first #wizardStep1 { margin-bottom: 8px; }
 .org-action.is-main .org-action-label { font-weight: 700; }
 .org-action:not(.is-main) { background: transparent; box-shadow: inset 0 0 0 1.5px var(--track-soft); }
 .org-action.is-main .org-action-icon { background: rgba(255, 255, 255, 0.25) !important; color: #fff !important; }
+/* Chiusura evento: freccia e ⋮ sono fuori dalla pagina che si rimpicciolisce e restavano come fantasmi sopra la Home */
+html.vt-leave .back-btn, html.vt-leave #eventMenuBtn { opacity: 0 !important; transition: none !important; }
