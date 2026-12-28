@@ -4184,7 +4184,7 @@
         if (rows.length < 2 || info.status === 'cancelled' || info.status === 'passato') return '';
         var c = { available: 0, maybe: 0, absent: 0, pending: 0 };
         rows.forEach(function (r) { if (c[r.statusKey] != null) c[r.statusKey]++; });
-        var segs = [['available', 's-yes', 'Ci sono'], ['maybe', 's-maybe', 'Forse'], ['absent', 's-no', 'No'], ['pending', 's-wait', 'In attesa']];
+        var segs = [['available', 's-yes', 'ci sono'], ['maybe', 's-maybe', 'Forse'], ['absent', 's-no', 'No'], ['pending', 's-wait', 'In attesa']];
         return '<div class="status-bar-wrap">'
           + '<div class="status-bar">' + segs.map(function (s) { return c[s[0]] ? '<i class="' + s[1] + '" style="flex:' + c[s[0]] + '"></i>' : ''; }).join('') + '</div>'
           + '<div class="status-legend">' + segs.map(function (s) { return c[s[0]] ? '<span><b class="' + s[1] + '"></b>' + c[s[0]] + ' ' + t(s[2]) + '</span>' : ''; }).join('') + '</div>'
