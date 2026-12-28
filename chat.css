@@ -260,3 +260,36 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 
 /* bersagli di tocco da almeno 44 px (studio usabilita): area allargata invisibile su indietro e menu */
 .header-menu-wrap .back-btn::after, a.back-btn::after { content: ''; position: absolute; inset: -4px; }
+
+
+/* Chat piu' vicina a WhatsApp (2026-12-28): sfondo con disegnini leggeri (sotto i messaggi), bolle con la "codina", angoli piu' stretti */
+.cm-screen { --cm-mine: #FDDDC4; }
+.cm-screen::before { opacity: 1;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='160'%20height='160'%20viewBox='0%200%20160%20160'%20fill='none'%20stroke='%236B4A7A'%20stroke-width='1.6'%20stroke-linecap='round'%20stroke-linejoin='round'%20opacity='0.55'%3E%3Cg%20transform='translate%2814%2016%29'%3E%3Cpath%20d='M6%202v9M3%202v5a3%203%200%200%200%206%200V2M17%202c-3%202-3%206-3%209h3v9'/%3E%3C/g%3E%3Cg%20transform='translate%2892%2012%29'%3E%3Crect%20x='2'%20y='4'%20width='18'%20height='16'%20rx='3'/%3E%3Cpath%20d='M2%209h18M7%202v4M15%202v4'/%3E%3C/g%3E%3Cg%20transform='translate%2854%2062%29'%3E%3Cpath%20d='M11%2020s-8-5-8-11a4.5%204.5%200%200%201%208-2.6A4.5%204.5%200%200%201%2019%209c0%206-8%2011-8%2011z'/%3E%3C/g%3E%3Cg%20transform='translate%28120%2070%29'%3E%3Cpath%20d='M11%202l2.8%205.8%206.2.9-4.5%204.4%201.1%206.2L11%2016.4%205.4%2019.3l1.1-6.2L2%208.7l6.2-.9z'/%3E%3C/g%3E%3Cg%20transform='translate%2810%20100%29'%3E%3Ccircle%20cx='9'%20cy='9'%20r='7'/%3E%3Cpath%20d='M9%2016v6M6%2022h6'/%3E%3C/g%3E%3Cg%20transform='translate%2884%20118%29'%3E%3Cpath%20d='M8%2018V5l10-2v13'/%3E%3Ccircle%20cx='5.5'%20cy='18'%20r='2.5'/%3E%3Ccircle%20cx='15.5'%20cy='16'%20r='2.5'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(circle at 15% 12%, var(--lavender-soft) 0, transparent 38%), radial-gradient(circle at 90% 70%, var(--peach-soft) 0, transparent 34%);
+  background-size: 160px 160px, auto, auto; background-repeat: repeat, no-repeat, no-repeat; }
+.cm-screen::before { filter: none; }
+.cm-bubble { border-radius: 12px; box-shadow: 0 1px 1.5px rgba(58, 50, 90, .16); }
+.cm-row.their.is-first .cm-bubble { border-top-left-radius: 0; }
+.cm-row.mine.is-first .cm-bubble { border-top-right-radius: 0; }
+.cm-row.their:not(.is-last) .cm-bubble { border-bottom-left-radius: 12px; }
+.cm-row.mine:not(.is-last) .cm-bubble { border-bottom-right-radius: 12px; }
+.cm-row.their.is-first .cm-bubble::before, .cm-row.mine.is-first .cm-bubble::before { content: ''; position: absolute; top: 0; width: 9px; height: 12px; pointer-events: none; }
+.cm-row.their.is-first .cm-bubble::before { left: -8px; background: var(--cm-their); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.cm-row.mine.is-first .cm-bubble::before { right: -8px; background: var(--cm-mine); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.cm-day span { background: rgba(255, 255, 255, .92); }
+/* Chat piu' vicina a WhatsApp (2026-12-28): sfondo con disegnini appena visibili (sotto i messaggi), bolle con la "codina", angoli piu' stretti */
+.cm-screen { --cm-mine: #FDDDC4; }
+.cm-screen::before { opacity: 1;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%20viewBox='0%200%20220%20220'%20fill='none'%20stroke='%236B4A7A'%20stroke-width='1.5'%20stroke-linecap='round'%20stroke-linejoin='round'%20opacity='0.075'%3E%3Cg%20transform='translate%2820%2022%29'%3E%3Crect%20x='2'%20y='4'%20width='18'%20height='16'%20rx='3'/%3E%3Cpath%20d='M2%209h18M7%202v4M15%202v4'/%3E%3C/g%3E%3Cg%20transform='translate%28128%2018%29'%3E%3Cpath%20d='M11%2020s-8-5-8-11a4.5%204.5%200%200%201%208-2.6A4.5%204.5%200%200%201%2019%209c0%206-8%2011-8%2011z'/%3E%3C/g%3E%3Cg%20transform='translate%2874%2092%29'%3E%3Cpath%20d='M11%202l2.8%205.8%206.2.9-4.5%204.4%201.1%206.2L11%2016.4%205.4%2019.3l1.1-6.2L2%208.7l6.2-.9z'/%3E%3C/g%3E%3Cg%20transform='translate%28166%20110%29'%3E%3Cpath%20d='M8%2018V5l10-2v13'/%3E%3Ccircle%20cx='5.5'%20cy='18'%20r='2.5'/%3E%3Ccircle%20cx='15.5'%20cy='16'%20r='2.5'/%3E%3C/g%3E%3Cg%20transform='translate%2818%20150%29'%3E%3Cpath%20d='M4%2010h14M7%2010V6a4%204%200%200%201%208%200v4M5%2010l1%2010h10l1-10'/%3E%3C/g%3E%3Cg%20transform='translate%28120%20168%29'%3E%3Ccircle%20cx='11'%20cy='11'%20r='8'/%3E%3Cpath%20d='M7.5%2012.5c1.2%201.6%205.8%201.6%207%200M8.5%208.5h.01M13.5%208.5h.01'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(circle at 15% 12%, var(--lavender-soft) 0, transparent 38%), radial-gradient(circle at 90% 70%, var(--peach-soft) 0, transparent 34%);
+  background-size: 220px 220px, auto, auto; background-repeat: repeat, no-repeat, no-repeat; }
+.cm-bubble { border-radius: 12px; box-shadow: 0 1px 1.5px rgba(58, 50, 90, .16); }
+.cm-row.their.is-first .cm-bubble { border-top-left-radius: 0; }
+.cm-row.mine.is-first .cm-bubble { border-top-right-radius: 0; }
+.cm-row.their:not(.is-last) .cm-bubble { border-bottom-left-radius: 12px; }
+.cm-row.mine:not(.is-last) .cm-bubble { border-bottom-right-radius: 12px; }
+.cm-row.mine { padding-right: 8px; }
+.cm-row.their.is-first .cm-bubble::before, .cm-row.mine.is-first .cm-bubble::before { content: ''; position: absolute; top: 0; width: 9px; height: 12px; pointer-events: none; }
+.cm-row.their.is-first .cm-bubble::before { left: -8px; background: var(--cm-their); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+.cm-row.mine.is-first .cm-bubble::before { right: -8px; background: var(--cm-mine); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.cm-day span { background: rgba(255, 255, 255, .92); }
+.org-action.is-main .org-action-icon { background: rgba(255, 255, 255, .25) !important; color: #fff !important; }
