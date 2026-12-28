@@ -2,6 +2,15 @@
 <html lang="it" translate="no">
 <head>
 <meta charset="UTF-8">
+  <script>
+    /* Scheda che si allarga (2026-12-28): se il tocco dalla Home/Agenda ha lasciato il segno, questa pagina
+       prende il nome di transizione "ev-card" prima del primo disegno (vedi style.css, html.vt-morph). */
+    try {
+      var vtm = parseInt(sessionStorage.getItem('seeva:vt-morph') || '0', 10);
+      sessionStorage.removeItem('seeva:vt-morph');
+      if (vtm && Date.now() - vtm < 4000) document.documentElement.classList.add('vt-morph');
+    } catch (e) { /* ignora */ }
+  </script>
 <!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
 <meta name="google" content="notranslate">
 <script src="i18n.js"></script>

@@ -5689,3 +5689,14 @@ html.cr-first .cr-section-title .cr-num { display: none; }
 .cr-seg > div { position: relative; z-index: 1; transition: color .25s ease; }
 .cr-seg > div.is-on { background: transparent; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .cr-seg::before { transition: none; } }
+
+/* La scheda dell'evento (Home/Agenda) si allarga fino alla pagina (2026-12-28).
+   Solo quando il tocco ha segnato la navigazione come "morph" (script.js, XDOC_VT). */
+html.vt-morph .screen { view-transition-name: ev-card; }
+html.vt-morph::view-transition-old(root),
+html.vt-morph::view-transition-new(root) { animation: none; }
+::view-transition-group(ev-card) { animation-duration: .52s; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); overflow: clip; border-radius: 22px; }
+::view-transition-old(ev-card) { animation: vt-card-out .22s ease-out both; }
+::view-transition-new(ev-card) { animation: vt-card-in .4s ease-out both; }
+@keyframes vt-card-out { to { opacity: 0; } }
+@keyframes vt-card-in { from { opacity: 0; } }

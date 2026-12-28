@@ -169,6 +169,13 @@
       var link = e.target && e.target.closest ? e.target.closest('a[href*="evento.html"]') : null;
       if (!link) return;
       document.querySelectorAll('[data-vt-title]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-title'); });
+      // la scheda intera diventa l'elemento che si allarga (solo tocco normale, non Ctrl/Cmd/tasto centrale)
+      document.querySelectorAll('[data-vt-card]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-card'); });
+      if (!(e.ctrlKey || e.metaKey || e.shiftKey || e.button)) {
+        var cardEl = link.closest('.my-card, .hm-act, .hm-row') || link;
+        cardEl.style.viewTransitionName = 'ev-card'; cardEl.setAttribute('data-vt-card', '1');
+        try { sessionStorage.setItem('seeva:vt-morph', String(Date.now())); } catch (err) { /* ignora */ }
+      }
       var titleEl = link.querySelector('.hm-row-name, .hm-act-name, .my-card-title, .card-title')
         || (link.closest('.my-card') && link.closest('.my-card').querySelector('.my-card-title'));
       if (titleEl) { titleEl.style.viewTransitionName = 'ev-title'; titleEl.setAttribute('data-vt-title', '1'); }
@@ -178,6 +185,7 @@
     window.addEventListener('pageshow', function () {
       window.setTimeout(function () {
         document.querySelectorAll('[data-vt-title]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-title'); });
+        document.querySelectorAll('[data-vt-card]').forEach(function (el) { el.style.viewTransitionName = ''; el.removeAttribute('data-vt-card'); });
       }, 600);
     });
   }
