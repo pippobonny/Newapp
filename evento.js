@@ -2105,17 +2105,26 @@
           return COMMENT_AVATAR_COLORS[code % COMMENT_AVATAR_COLORS.length];
         }
 
-        var commentsTileSubHTML = allComments.length
-          ? (allComments.length === 1 ? t('1 commento · tocca per leggere') : t('{n} commenti · tocca per leggere', { n: allComments.length }))
-          : 'Ancora nessuno · tocca per scrivere il primo';
+        /* Tessera della chat (ramo "chat", 2026-12-28): non un "tocca per leggere" che
+           sembra un popup, ma l'anteprima di una chat vera: ultimo messaggio + finto
+           campo "Scrivi un messaggio…". Un tocco apre la schermata della chat. */
+        var lastChatMsg = allComments.length ? allComments[allComments.length - 1] : null;
+        function chatCardLastHTML(msg, textOverride) {
+          if (!msg) return '<div class="chat-card-last is-empty">' + t('Nessun messaggio ancora: scrivi tu il primo') + '</div>';
+          var txt = textOverride != null ? textOverride : (msg.message || '');
+          return '<div class="chat-card-last"><b data-no-i18n>' + SeevaData.escapeHTML(msg.authorName || '?') + '</b><span data-no-i18n>' + SeevaData.escapeHTML(txt) + '</span></div>';
+        }
         var commentsTileHTML = ''
-          + '<div class="who-coming-tile" id="commentsTile">'
-          + '<div class="comments-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.6 3a8.4 8.4 0 0 1 8.4 8.4z"></path></svg></div>'
-          + '<div class="who-coming-body">'
-          + '<div class="who-coming-title">Commenti' + (commentsUnseenCount ? ' <span class="badge new">' + (commentsUnseenCount === 1 ? t('1 nuovo') : t('{n} nuovi', { n: commentsUnseenCount })) + '</span>' : '') + '</div>'
-          + '<div class="who-coming-sub">' + commentsTileSubHTML + '</div>'
+          + '<div class="chat-card" id="commentsTile" role="button" tabindex="0">'
+          + '<div class="chat-card-head">'
+          + '<div class="chat-card-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 8.3 8.3 0 0 1-3.8-.9L3 21l1.9-5.8a8.3 8.3 0 0 1-.9-3.8A8.4 8.4 0 0 1 12.6 3a8.4 8.4 0 0 1 8.4 8.4z"></path></svg></div>'
+          + '<div class="chat-card-title">Chat</div>'
+          + (commentsUnseenCount ? '<span class="chat-card-badge">' + (commentsUnseenCount === 1 ? t('1 nuovo') : t('{n} nuovi', { n: commentsUnseenCount })) + '</span>' : '')
+          + '<div class="chat-card-count">' + (allComments.length ? (allComments.length === 1 ? t('1 messaggio') : t('{n} messaggi', { n: allComments.length })) : '') + '</div>'
           + '</div>'
-          + '<div class="who-coming-chevron">›</div>'
+          + chatCardLastHTML(lastChatMsg, lastChatMsg && !lastChatMsg.message ? '…' : null)
+          + '<div class="chat-card-input"><span>' + t('Scrivi un messaggio…') + '</span>'
+          + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></i></div>'
           + '</div>';
 
         var commentRowsHTML = allComments.length
@@ -2370,11 +2379,11 @@
           + locationAndAvailabilityHTML
           + (isConfirmedSimple ? confirmedParts.answer + confirmedParts.people : '')
           + manualConfirmTopHTML
+          + commentsTileHTML
           + (isConfirmedSimple && confirmedParts.people ? '' : whoComingTileHTML)
           + orgAddonsHTML
           + '<div id="pollsWrap">' + buildPollsHTML(info) + '</div>'
           + detailsHTML
-          + commentsTileHTML
           + '<div id="featureCardsWrap">' + featureCardsHTML + '</div>'
           + manualConfirmBottomHTML;
 
@@ -3038,6 +3047,17 @@
         // ---------- bacheca commenti: apri/chiudi/segna come letti ----------
         var commentsTile = document.getElementById('commentsTile');
         var commentsModal = document.getElementById('commentsModal');
+        /* anteprima della chat: se l'ultimo messaggio e' solo un vocale/una foto il testo e' vuoto,
+           leggo la chat per scrivere "Vocale" / "Foto" invece di lasciare un buco */
+        if (lastChatMsg && !lastChatMsg.message && SeevaData.getEventChat) {
+          SeevaData.getEventChat(event.id).then(function (d) {
+            var cs = (d && d.comments) || [], l = cs[cs.length - 1], card = document.getElementById('commentsTile');
+            if (!l || !card) return;
+            var el = card.querySelector('.chat-card-last'); if (!el || !el.querySelector('span')) return;
+            el.querySelector('b').textContent = l.authorName || '?';
+            el.querySelector('span').textContent = l.message || (l.audioPath ? '🎤 ' + t('Vocale') : (l.imagePath ? '📷 ' + t('Foto') : '…'));
+          }).catch(function () { /* ignora */ });
+        }
         var commentsCloseBtn = document.getElementById('commentsCloseBtn');
         if (commentsTile && commentsModal) {
           commentsTile.addEventListener('click', function () {

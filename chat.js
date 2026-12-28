@@ -578,7 +578,7 @@
       var m2 = S.byId[cur.id]; if (!m2) return;
       if (m2.failed) { deliver(m2); return; }
       var now = Date.now();
-      if (lastTap.id === cur.id && now - lastTap.t < 320) { lastTap = { id: null, t: 0 }; if (!m2.pending) { toggleReaction(m2, '❤️'); heartBurst(cur.row); } }
+      if (lastTap.id === cur.id && now - lastTap.t < 320) { lastTap = { id: null, t: 0 }; if (!m2.pending) { var hasHeart = m2.reactions.some(function (r) { return r.emoji === '❤️' && r.who === myWho(); }); if (!hasHeart) toggleReaction(m2, '❤️'); heartBurst(cur.id); } }
       else lastTap = { id: cur.id, t: now };
     }
     list.addEventListener('pointerup', function (e) { end(e, false); });
@@ -604,8 +604,8 @@
       if (e.target.closest('.cm-retry')) { refresh(true); }
     });
   }
-  function heartBurst(row) {
-    var b = row.querySelector('.cm-bubble'); if (!b) return;
+  function heartBurst(id) {
+    var row = S.list.querySelector('.cm-row[data-id="' + id + '"]'); var b = row && row.querySelector('.cm-bubble'); if (!b) return;
     var h = document.createElement('span'); h.className = 'cm-heart'; h.textContent = '❤️'; b.appendChild(h);
     global.setTimeout(function () { h.remove(); }, 800);
   }
