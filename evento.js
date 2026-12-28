@@ -566,6 +566,8 @@
         // altri giorni risulta "non c'è".
         var rosterInfo = SeevaData.computeEventStatus(event);
         var confirmedOptionId = (rosterInfo.status === 'done' && rosterInfo.bestOption) ? rosterInfo.bestOption.id : null;
+        var inviteeByName = {};
+        (event.invitees || []).forEach(function (f) { inviteeByName[(f.name || '').trim().toLowerCase()] = f; });
         var rows = names.map(function (name) {
           var participant = participantByName[name.trim().toLowerCase()];
           var ids = participant ? (participant.availableDateOptionIds || []) : [];
@@ -579,7 +581,8 @@
               : statusKey === 'maybe'
                 ? '<span style="margin-right:3px;">🤔</span>'
                 : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px; margin-right:3px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>';
-          return { name: name, statusKey: statusKey, statusIconSVG: statusIconSVG, note: participant ? participant.note : null, isOrganizerRow: name.trim().toLowerCase() === organizerLower };
+          var invRec = inviteeByName[name.trim().toLowerCase()];
+          return { name: name, statusKey: statusKey, statusIconSVG: statusIconSVG, note: participant ? participant.note : null, isOrganizerRow: name.trim().toLowerCase() === organizerLower, inviteeId: invRec ? invRec.id : null, linked: !!(invRec && invRec.accountId) };
         }).sort(function (a, b) { return STATUS_ORDER[a.statusKey] - STATUS_ORDER[b.statusKey]; });
 
         // Righe piene una per persona -> bolle affiancate, colore = stato
@@ -591,7 +594,7 @@
           var statusClass = row.statusKey === 'available' ? 'is-available' : row.statusKey === 'absent' ? 'is-absent' : '';
           // La tua bolla si tocca per cambiare risposta (Big Fra, 2026-10-03).
           var isMe = !row.isOrganizerRow && guestName && row.name.trim().toLowerCase() === guestName.trim().toLowerCase();
-          return '<span class="invitee-chip ' + statusClass + (isMe ? ' is-me' : '') + '"' + (isMe ? ' data-me-chip="1" title="Tocca per cambiare la tua risposta"' : '') + '>' + row.statusIconSVG + SeevaData.escapeHTML(row.name) + (row.isOrganizerRow ? ' <span class="invitee-chip-edit">organizza</span>' : '') + (isMe ? ' <span class="invitee-chip-edit">cambia</span>' : '') + '</span>';
+          return '<span class="invitee-chip ' + statusClass + (isMe ? ' is-me' : '') + '"' + (isMe ? ' data-me-chip="1" title="Tocca per cambiare la tua risposta"' : '') + '>' + row.statusIconSVG + SeevaData.escapeHTML(row.name) + (row.isOrganizerRow ? ' <span class="invitee-chip-edit">organizza</span>' : '') + (isMe ? ' <span class="invitee-chip-edit">cambia</span>' : '') + (isOrganizer && !row.isOrganizerRow && row.inviteeId && !row.linked ? ' <span class="invitee-chip-edit invitee-chip-link" data-link-invitee="' + SeevaData.escapeHTML(row.inviteeId) + '" data-link-name="' + SeevaData.escapeHTML(row.name) + '" role="button">' + t('collega') + '</span>' : '') + '</span>';
         }).join('');
 
         // Restituisce anche "rows" grezzo (Fil, 2026-08-23), non solo
@@ -2998,6 +3001,34 @@
 
         // Tocchi la TUA bolla tra gli invitati / chi ci sarà -> ti porto a
         // "La tua risposta" (o apro il form se l'evento ha più date).
+        /* Organizzatore: "Miki" e' in realta' un profilo (es. Michela Molino) -> si collega con la ricerca. */
+        document.querySelectorAll('[data-link-invitee]').forEach(function (b) {
+          b.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var inviteeId = b.getAttribute('data-link-invitee'), nm = b.getAttribute('data-link-name') || '';
+            var modal = document.getElementById('whoComingModal');
+            if (!window.SeevaUI || !SeevaUI.openPeoplePicker) return;
+            SeevaUI.openPeoplePicker({
+              title: t('Chi è «{n}»?', { n: nm }),
+              known: [], selected: [], allowFreeName: false, doneLabel: t('Collega'),
+              onDone: function (sel) {
+                var pick = (sel || []).filter(function (p) { return p.accountId; })[0];
+                if (!pick) return;
+                SeevaUI.ask(t('Collegare «{n}» al profilo «{p}»? Da ora riceverà le notifiche di questo evento.', { n: nm, p: pick.name })).then(function (ok) {
+                  if (!ok) return;
+                  SeevaData.organizerLinkInvitee(inviteeId, pick.accountId).then(function () {
+                    return SeevaData.getEventById(event.id);
+                  }).then(function (updated) {
+                    if (updated) { event = updated; if (modal) modal.style.display = 'none'; render(); }
+                    if (SeevaUI.toast) SeevaUI.toast(t('Collegato ✓'));
+                  }).catch(function (err) {
+                    SeevaUI.alert(t('Non sono riuscito a collegarlo') + ' (' + SeevaData.friendlyErrorMessage(err) + ').');
+                  });
+                });
+              }
+            });
+          });
+        });
         document.querySelectorAll('[data-me-chip]').forEach(function (chip) {
           chip.addEventListener('click', function (e) {
             e.stopPropagation();

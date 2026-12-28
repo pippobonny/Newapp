@@ -3778,6 +3778,31 @@
     return res.data;
   }
 
+  /* Doppioni (ramo "doppioni", 2026-12-28): inviti ancora "solo nome" che portano il nome di chi e' loggato
+     (username, nome, nome+cognome). La persona li conferma con "Si', sono io" (claimMyInvitee).
+     Se le funzioni non sono ancora sul server, si ignora tutto: lista vuota. */
+  async function suggestPendingInvites() {
+    if (!hasAccount()) return [];
+    try {
+      var res = await supabase.rpc('suggest_pending_invites');
+      if (res.error) return [];
+      return (res.data || []).map(function (r) { return { inviteeId: r.invitee_id, inviteeName: r.invitee_name, eventId: r.event_id, eventName: r.event_name, organizerName: r.organizer_name }; });
+    } catch (err) { return []; }
+  }
+  async function claimMyInvitee(inviteeId) {
+    var res = await supabase.rpc('claim_my_invitee', { p_invitee_id: inviteeId });
+    if (res.error) throwSupabaseError(res.error);
+    clearEventsCache();
+    return res.data;
+  }
+  /* Chi organizza collega un invitato "solo nome" (es. "Miki") al profilo vero (es. Michela). */
+  async function organizerLinkInvitee(inviteeId, accountId) {
+    var res = await supabase.rpc('organizer_link_invitee', { p_invitee_id: inviteeId, p_account_id: accountId });
+    if (res.error) throwSupabaseError(res.error);
+    clearEventsCache();
+    return res.data;
+  }
+
   /* Tra i nomi passati, quali corrispondono già a uno username registrato
      (case-insensitive): usato per il pallino rosso "già registrato" accanto
      a chi non ha ancora risposto a un evento, così l'organizzatore sa a chi
@@ -5554,6 +5579,9 @@
     getEventInviteInfo: getEventInviteInfo,
     claimEventInvitee: claimEventInvitee,
     addSelfAsInvitee: addSelfAsInvitee,
+    suggestPendingInvites: suggestPendingInvites,
+    claimMyInvitee: claimMyInvitee,
+    organizerLinkInvitee: organizerLinkInvitee,
     getRegisteredNames: getRegisteredNames,
     getAvatarsForNames: getAvatarsForNames,
     getAvatarsForAccountIds: getAvatarsForAccountIds,

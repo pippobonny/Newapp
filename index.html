@@ -184,6 +184,31 @@
           + (moreHref ? '<a class="hm-more" href="' + moreHref + '">' + SeevaData.escapeHTML(moreLabel) + '</a>' : '') + '</div>';
       }
 
+      /* "Sei gia' stato invitato?" (28/12, doppioni): inviti solo-nome con il tuo nome, da confermare con un tocco. */
+      var pendingInvites = [];
+      var lastFeedArgs = null;
+      function piDismissed() { try { return JSON.parse(localStorage.getItem('seeva:piDismissed') || '[]'); } catch (err) { return []; } }
+      function pendingInvitesHTML() {
+        if (!pendingInvites.length) return '';
+        var esc = SeevaData.escapeHTML;
+        return pendingInvites.slice(0, 2).map(function (p) {
+          return '<div class="pi-card" data-pi-id="' + esc(p.inviteeId) + '">'
+            + '<div class="pi-title">' + esc(t('C\'è un invito a nome «{n}»', { n: p.inviteeName })) + '</div>'
+            + '<div class="pi-text" data-no-i18n>' + esc(p.organizerName || '') + ' · «' + esc(p.eventName) + '»</div>'
+            + '<div class="pi-q">' + esc(t('Sei tu?')) + '</div>'
+            + '<div class="pi-btns"><button type="button" class="pi-yes" data-pi-yes>' + esc(t('Sì, sono io')) + '</button><button type="button" class="pi-no" data-pi-no>' + esc(t('No')) + '</button></div>'
+            + '</div>';
+        }).join('');
+      }
+      function loadPendingInvites() {
+        if (!SeevaData.suggestPendingInvites || !SeevaData.hasAccount()) return;
+        SeevaData.suggestPendingInvites().then(function (list) {
+          var dis = piDismissed();
+          pendingInvites = (list || []).filter(function (p) { return dis.indexOf(p.inviteeId) < 0; });
+          if (pendingInvites.length && lastFeedArgs) renderFeed(lastFeedArgs[0], lastFeedArgs[1]);
+        });
+      }
+
       function renderFeed(mine, cancelledCount) {
         /* Home "solo cose da fare" (Fil, 2026-10-25, scelta tra 3 bozze):
            - in cima "Hai N cose da fare": schede grandi e pulite, una alla
@@ -191,8 +216,9 @@
            - poi "In programma questa settimana" a righe di una sola linea
              (se questa settimana non c'è niente: "Il prossimo");
            - in fondo "Apri l'agenda". Niente più "Hai risposto a tutti". */
+        lastFeedArgs = [mine, cancelledCount];
         var esc = SeevaData.escapeHTML;
-        var html = '';
+        var html = pendingInvitesHTML();
         var todo = mine.toAnswer;
         if (todo.length) {
           html += '<div class="hm-todo-title">' + esc(todo.length === 1 ? t('Hai 1 cosa da fare') : t('Hai {n} cose da fare', { n: todo.length })) + '</div>'
@@ -338,6 +364,26 @@
       // Risposta rapida dalle card "Da rispondere" (stessa logica di eventi.html).
       var homeBusyMap = null;
       homeFeed.addEventListener('click', async function (e) {
+        var piCard = e.target.closest && e.target.closest('.pi-card');
+        if (piCard) {
+          var piId = piCard.getAttribute('data-pi-id');
+          if (e.target.closest('[data-pi-no]')) {
+            var dis = piDismissed(); dis.push(piId);
+            try { localStorage.setItem('seeva:piDismissed', JSON.stringify(dis)); } catch (err) { /* ignora */ }
+            pendingInvites = pendingInvites.filter(function (p) { return p.inviteeId !== piId; });
+            if (lastFeedArgs) renderFeed(lastFeedArgs[0], lastFeedArgs[1]);
+          } else if (e.target.closest('[data-pi-yes]')) {
+            var yesBtn = e.target.closest('[data-pi-yes]'); yesBtn.disabled = true;
+            try {
+              var r = await SeevaData.claimMyInvitee(piId);
+              window.location.href = 'evento.html?id=' + encodeURIComponent(r.eventId);
+            } catch (err) {
+              yesBtn.disabled = false;
+              SeevaUI.alert(t('Non sono riuscito a collegarti') + ' (' + SeevaData.friendlyErrorMessage(err) + ').');
+            }
+          }
+          return;
+        }
         var btn = e.target.closest && e.target.closest('[data-quick]');
         if (!btn || homeSaving) return;
         e.preventDefault();
@@ -421,6 +467,7 @@
         // Gli annullati a mano non si scaricano con la lista (2026-10-05):
         // qui se ne chiede solo il numero, in sottofondo.
         renderFeed(mine, mine.notGoing.length + cancelledExtra);
+        if (!preloaded) loadPendingInvites();
         // Sincronizza calendario (solo app, solo se acceso in Profilo): allinea il calendario del telefono.
         if (!preloaded && SeevaData.calSyncRun) { try { SeevaData.calSyncRun(events).then(function () {}, function () {}); } catch (err) { /* ignora */ } }
         if (!preloaded && SeevaData.getCancelledCount) {

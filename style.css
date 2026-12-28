@@ -5629,3 +5629,12 @@ html.seeva-ios .auth-alt-row #appleSignInBtn { width: 58px; height: 58px; min-wi
 .pp-book-btn { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; cursor: pointer; background: var(--peach-soft); color: var(--ink); border-radius: 14px; padding: 12px 14px; font: 600 15px 'Inter', sans-serif; text-align: left; -webkit-tap-highlight-color: transparent; }
 .pp-book-btn:active { transform: scale(.98); }
 .pp-book-note { font-size: 13px; line-height: 1.45; color: var(--ink-soft); margin: 6px 4px 8px; }
+
+/* Home: "C'e' un invito a nome..." (28/12, doppioni) */
+.pi-card { background: var(--card); border-radius: 20px; padding: 16px; margin: 4px 0 14px; box-shadow: 0 4px 16px rgba(58,50,90,.08); border: 2px solid var(--peach); }
+.pi-title { font: 600 16px 'Fraunces', serif; color: var(--ink); }
+.pi-text { font-size: 14px; color: var(--ink-soft); margin-top: 3px; }
+.pi-q { font-size: 15px; font-weight: 600; margin: 10px 0 8px; color: var(--ink); }
+.pi-btns { display: flex; gap: 8px; }
+.pi-btns button { flex: 1; min-height: 46px; border-radius: 14px; font: 600 15px 'Inter', sans-serif; cursor: pointer; border: 1.5px solid var(--track-soft); background: var(--bg); color: var(--ink); }
+.pi-btns .pi-yes { background: var(--peach); border-color: var(--peach); color: #fff; }
