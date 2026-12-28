@@ -199,6 +199,7 @@
  "Evento senza nome": "Untitled event",
  "Fatto": "Done",
  "Forse": "Maybe",
+ "Organizzi": "You're organising",
  "Forse 🤔": "Maybe 🤔",
  "Forse 🤔 — lo trovi nella tua agenda": "Maybe 🤔 — it's in your schedule",
  "Foto dell'evento (opzionale)": "Event photo (optional)",

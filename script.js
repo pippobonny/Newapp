@@ -1113,6 +1113,13 @@
     var attended = recentForStats
       .map(function (e) { return { event: e, info: SeevaData.computeEventStatus(e) }; })
       .filter(function (x) { return x.info.status === 'done' || x.info.status === 'passato'; })
+      // un evento confermato ma ancora da vivere non conta come "presente" (2026-12-28: a un account nuovo
+      // compariva "Presente all'ultimo evento" per l'evento appena creato)
+      .filter(function (x) {
+        if (x.info.status === 'passato') return true;
+        var d = new Date(), todayISO = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        return !!(x.info.bestOption && x.info.bestOption.dateISO && x.info.bestOption.dateISO < todayISO);
+      })
       .filter(function (x) {
         return (x.event.participants || []).some(function (p) { return p.name.toLowerCase() === lower; });
       });
@@ -4032,4 +4039,17 @@
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+/* Avatar con foto che non si carica (2026-12-28): niente icona dell'immagine rotta, resta il cerchio con l'iniziale. */
+(function () {
+  document.addEventListener('error', function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== 'IMG') return;
+    var p = im.parentElement;
+    if (!p || !/(^|[\s-])(av|avatar|circle)|avatar|-av\b|-circle/i.test(p.className || '')) return;
+    var n = ((p.nextElementSibling && p.nextElementSibling.textContent) || p.getAttribute('title') || '').trim();
+    im.remove();
+    if (n && !p.textContent.trim()) p.textContent = n.charAt(0).toUpperCase();
+  }, true);
 })();

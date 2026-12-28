@@ -636,7 +636,7 @@
           + '</div>'
           + '<div class="cm-recwrap"><div class="cm-recdot"></div><span class="cm-rectime">0:00</span><div class="cm-recbars"></div><div class="cm-rechint"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>' + esc(tr('Scorri per annullare', 'Slide to cancel')) + '</div><button type="button" class="cm-reccancel">' + esc(tr('Annulla', 'Cancel')) + '</button></div>'
           + '<div class="cm-reclock"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><svg class="cm-lockarrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>'
-          + '<input type="file" accept="image/*" class="cm-file-gal" hidden><input type="file" accept="image/*" capture="environment" class="cm-file-cam" hidden>'
+          + '<input type="file" accept="image/*" class="cm-file-gal" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;"><input type="file" accept="image/*" capture="environment" class="cm-file-cam" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">'
           + '<div class="cm-attach-menu"><button type="button" data-att="cam"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>' + esc(tr('Fotocamera', 'Camera')) + '</button><button type="button" data-att="gal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>' + esc(tr('Galleria', 'Gallery')) + '</button></div>'
           + '</div>'
         : '<div class="cm-composer cm-noname">' + esc(tr('Imposta prima un nome dal tuo profilo per poter scrivere.', 'Set a name in your profile first to be able to write.')) + '</div>');
@@ -668,7 +668,7 @@
     var menu = root.querySelector('.cm-attach-menu'), gal = root.querySelector('.cm-file-gal'), cam = root.querySelector('.cm-file-cam');
     root.querySelector('.cm-attach').addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('is-on'); });
     root.addEventListener('click', function (e) { if (!e.target.closest('.cm-attach-menu') && !e.target.closest('.cm-attach')) menu.classList.remove('is-on'); });
-    menu.addEventListener('click', function (e) { var b = e.target.closest('[data-att]'); if (!b) return; menu.classList.remove('is-on'); (b.getAttribute('data-att') === 'cam' ? cam : gal).click(); });
+    menu.addEventListener('click', function (e) { var b = e.target.closest('[data-att]'); if (!b) return; (b.getAttribute('data-att') === 'cam' ? cam : gal).click(); menu.classList.remove('is-on'); });
     [gal, cam].forEach(function (inp) { inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; inp.value = ''; if (f) openPhotoPreview(f); }); });
   }
 

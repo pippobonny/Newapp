@@ -50,6 +50,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Vocali nella chat (2026-12-28): senza questi due il WebView rifiuta il microfono in silenzio, senza nemmeno chiedere il permesso. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Sincronizza calendario (ramo "calendario", 2026-12-27): chiesti solo quando la persona accende l'opzione in Profilo -->
     <!-- Rubrica (2026-12-28): ricerca dei nomi nella barra "Chi inviti"; il permesso si chiede solo quando la persona tocca "Cerca anche nella rubrica". -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
