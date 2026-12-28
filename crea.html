@@ -1874,6 +1874,7 @@
         }
         function markSeg() {
           seg.querySelectorAll('[data-decide]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-decide') === decide); });
+          seg.setAttribute('data-pos', decide === 'vote' ? '1' : '0'); // la "pastiglia" scivola (vedi .cr-seg::before)
         }
         function applyDecide() {
           var addBtn = document.getElementById('addDateBtn');

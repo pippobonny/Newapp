@@ -3493,6 +3493,23 @@
     pill.style.top = T + 'px'; pill.style.height = H + 'px';
     if (!animate) { reflow(pill); pill.style.transition = ''; }
   }
+  /* Piccola festa quando rispondi "Ci sono": una dozzina di pallini colorati partono dal pulsante (2026-12-28). */
+  function burst(el) {
+    if (reduce || !el || !el.animate) return;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var cols = ['#4F8A5B', '#F5B642', '#E8793A', '#B79CE0', '#F2A0B5'];
+    for (var i = 0; i < 12; i++) {
+      var d = document.createElement('i');
+      d.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:9999;background:' + cols[i % cols.length];
+      document.body.appendChild(d);
+      var ang = (Math.PI * 2 / 12) * i + Math.random() * 0.45, dist = 46 + Math.random() * 34;
+      var an = d.animate([
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist - 10) + 'px) scale(.3)', opacity: 0 }
+      ], { duration: 620 + Math.random() * 200, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+      an.onfinish = (function (n) { return function () { n.remove(); }; })(d);
+    }
+  }
   function segButtons(seg) { return [].slice.call(seg.querySelectorAll('.rsvp-seg-btn')); }
   function segState(btn) { return btn.classList.contains('is-yes') ? 'yes' : btn.classList.contains('is-maybe') ? 'maybe' : 'no'; }
   function segSetup(seg) {
@@ -3518,6 +3535,7 @@
     var from = old ? btns.indexOf(old) : -1, to = btns.indexOf(btn);
     btns.forEach(function (x) { x.classList.toggle('is-active', x === btn); });
     segShow(seg, btn, true, to > from ? 1 : -1);
+    if (btn.classList.contains('is-yes') && to !== from) burst(btn);
     seg._moIdx = to;
     mem['seg:' + pageKey + ':' + (seg.getAttribute('data-ctx') || '')] = to;
   }
@@ -3758,7 +3776,7 @@
     });
   }
 
-  window.SeevaMotion = { success: success, tab: tab, bell: bell, busy: busy, unbusy: unbusy, scan: schedule };
+  window.SeevaMotion = { success: success, tab: tab, bell: bell, busy: busy, unbusy: unbusy, scan: schedule, burst: burst };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
@@ -3919,6 +3937,24 @@
   }
   document.addEventListener('pointerup', function () { up(false); }, { passive: true });
   document.addEventListener('pointercancel', function () { up(true); }, { passive: true });
+  /* Uscita animata delle finestre al centro (.signup-overlay): chi le chiude chiama remove(),
+     qui la ritardiamo di ~0.22s e facciamo scendere/sfumare la finestra. */
+  var rmOrig = Element.prototype.remove;
+  Element.prototype.remove = function () {
+    var self = this;
+    if (!reduce && this.classList && this.classList.contains('signup-overlay') && !this.__leaving && this.isConnected && this.animate) {
+      this.__leaving = true;
+      this.style.pointerEvents = 'none';
+      var m = this.querySelector('.signup-modal');
+      try {
+        if (m) m.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(16px) scale(0.96)', opacity: 0 }], { duration: 210, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+        var an = this.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, easing: 'ease-out', fill: 'forwards' });
+        an.onfinish = function () { rmOrig.call(self); };
+        return;
+      } catch (err) { /* ripiega sulla rimozione normale */ }
+    }
+    return rmOrig.apply(this, arguments);
+  };
   window.SeevaPress = { selector: SEL };
 })();
 

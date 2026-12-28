@@ -5681,3 +5681,11 @@ html.cr-first .cr-section-title .cr-num { display: none; }
   .is-press { scale: 1; }
   .signup-modal { animation: none; }
 }
+
+/* Barra "Ho deciso il giorno / Facciamo votare": la pastiglia bianca scivola da una voce all'altra */
+.cr-seg { position: relative; }
+.cr-seg::before { content: ''; position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 12px) / 2); border-radius: 12px; background: var(--card); box-shadow: 0 2px 6px rgba(58, 50, 90, 0.1); transition: transform .45s var(--spring-soft); }
+.cr-seg[data-pos="1"]::before { transform: translateX(calc(100% + 4px)); }
+.cr-seg > div { position: relative; z-index: 1; transition: color .25s ease; }
+.cr-seg > div.is-on { background: transparent; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .cr-seg::before { transition: none; } }
