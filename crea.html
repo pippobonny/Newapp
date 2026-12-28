@@ -75,14 +75,6 @@
 
       <div class="wizard-step cr-section" id="wizardStep1">
         <div class="cr-section-title"><span class="cr-num">1</span>Cosa</div>
-        <div class="cr-tpl-row" id="crTemplates">
-          <button type="button" class="cr-tpl" data-tpl="Cena" data-time="20:30">🍕 Cena</button>
-          <button type="button" class="cr-tpl" data-tpl="Aperitivo" data-time="19:00">🍹 Aperitivo</button>
-          <button type="button" class="cr-tpl" data-tpl="Pranzo" data-time="13:00">🍝 Pranzo</button>
-          <button type="button" class="cr-tpl" data-tpl="Calcetto" data-time="21:00">⚽ Calcetto</button>
-          <button type="button" class="cr-tpl" data-tpl="Weekend" data-time="">🏕️ Weekend</button>
-          <button type="button" class="cr-tpl" data-tpl="Compleanno" data-time="">🎂 Compleanno</button>
-        </div>
         <div class="field">
           <label>Nome <svg id="eventNamePencil" class="field-pencil-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></label>
           <input type="text" id="eventName" placeholder="Es. Pizza da Mario" autocomplete="off" maxlength="80">
@@ -1811,12 +1803,10 @@
       (function crQuickStart() {
         var seg = document.getElementById('crDecideSeg');
         var quick = document.getElementById('crQuickDates');
-        var tplRow = document.getElementById('crTemplates');
-        if (!seg || !quick || !tplRow) return;
+        if (!seg || !quick) return;
         if (isEditMode) {
           seg.style.display = 'none';
           quick.style.display = 'none';
-          tplRow.style.display = 'none';
           return;
         }
         var decide = 'fixed';
@@ -1895,22 +1885,6 @@
           fire(target);
         });
 
-        // modelli: compilano il nome (se vuoto o gia' un modello) e l'orario (se vuoto)
-        var nameEl = document.getElementById('eventName');
-        var timeEl = document.getElementById('eventTimeInput');
-        var tplNames = [].map.call(tplRow.querySelectorAll('[data-tpl]'), function (b) { return b.getAttribute('data-tpl'); });
-        tplRow.addEventListener('click', function (e) {
-          var b = e.target.closest('[data-tpl]');
-          if (!b) return;
-          var cur = nameEl.value.trim();
-          if (!cur || tplNames.indexOf(cur) !== -1) { nameEl.value = b.getAttribute('data-tpl'); fire(nameEl); }
-          var tm = b.getAttribute('data-time');
-          if (tm && timeEl && !timeEl.value) { timeEl.value = tm; fire(timeEl); }
-          if (b.getAttribute('data-tpl') === 'Weekend' && decide === 'fixed') { decide = 'vote'; applyDecide(); }
-          tplRow.querySelectorAll('.cr-tpl').forEach(function (x) { x.classList.toggle('is-on', x === b); });
-          nameEl.focus();
-          try { nameEl.setSelectionRange(nameEl.value.length, nameEl.value.length); } catch (err) { /* ignora */ }
-        });
         applyDecide();
       })();
 
