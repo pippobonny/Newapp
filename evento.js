@@ -2123,8 +2123,7 @@
           + '<div class="chat-card-count">' + (allComments.length ? (allComments.length === 1 ? t('1 messaggio') : t('{n} messaggi', { n: allComments.length })) : '') + '</div>'
           + '</div>'
           + chatCardLastHTML(lastChatMsg, lastChatMsg && !lastChatMsg.message ? '…' : null)
-          + '<div class="chat-card-input"><span>' + t('Scrivi un messaggio…') + '</span>'
-          + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></i></div>'
+          + '<div class="chat-card-open"><span>' + t('Apri la chat') + '</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></i></div>'
           + '</div>';
 
         var commentRowsHTML = allComments.length
@@ -3049,7 +3048,8 @@
         var commentsModal = document.getElementById('commentsModal');
         /* anteprima della chat: se l'ultimo messaggio e' solo un vocale/una foto il testo e' vuoto,
            leggo la chat per scrivere "Vocale" / "Foto" invece di lasciare un buco */
-        if (lastChatMsg && !lastChatMsg.message && SeevaData.getEventChat) {
+        var lastChatRaw = (event.comments || []).length ? event.comments[event.comments.length - 1] : null;
+        if (lastChatRaw && !lastChatRaw.message && SeevaData.getEventChat) {
           SeevaData.getEventChat(event.id).then(function (d) {
             var cs = (d && d.comments) || [], l = cs[cs.length - 1], card = document.getElementById('commentsTile');
             if (!l || !card) return;

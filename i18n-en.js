@@ -932,6 +932,7 @@
  "{n} commenti · tocca per leggere": "{n} comments · tap to read",
  "1 messaggio": "1 message",
  "{n} messaggi": "{n} messages",
+ "Apri la chat": "Open the chat",
  "Scrivi un messaggio…": "Write a message…",
  "Nessun messaggio ancora: scrivi tu il primo": "No messages yet: be the first to write",
  "Vocale": "Voice message",
