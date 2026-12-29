@@ -5830,3 +5830,24 @@ html:active-view-transition-type(toplevel)::view-transition-new(root) { animatio
 .ev-tab { flex: none; font: 600 14.5px 'Inter', sans-serif; color: var(--ink-soft); background: none; border: 0; padding: 8px 0 10px; cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
 .ev-tab.on { color: var(--ink); border-bottom-color: var(--ink); }
 .ev-tab i { font-style: normal; font: 700 11.5px 'Inter', sans-serif; background: var(--accent-ink); color: var(--hero-yes-ink, #fff); border-radius: 9px; padding: 1px 7px; margin-left: 6px; }
+
+/* ---- Tasto "Indietro": pillola in alto a sinistra, con il nome scritto ---- */
+a.back-btn { width: auto; min-width: 40px; padding: 0 14px 0 9px; gap: 2px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--bar-line); box-shadow: none; font: 600 13.5px 'Inter', sans-serif; white-space: nowrap; }
+a.back-btn::after { content: 'Indietro'; }
+html[lang="en"] a.back-btn::after { content: 'Back'; }
+.phone:not(.has-tabbar) .screen:has(> a.back-btn) > .header.simple:not(.home-header),
+.phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }
+
+/* ---- Pagina Evento: titolo grande, pulsanti a pillola, righe a puntini ---- */
+.event-hero-banner { height: 96px; border-radius: 24px; background: var(--mint-soft); }
+.event-hero-banner span { font-size: 46px; }
+.event-hero-title { font-size: 30px; letter-spacing: -0.02em; }
+.org-actions { gap: 8px; }
+.org-action { flex-direction: row; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 999px; background: transparent; border: 1.5px solid var(--bar-line); box-shadow: none; font-weight: 650; }
+.org-action-icon { width: 24px; height: 24px; background: transparent; color: inherit; }
+.org-action.is-main { background: var(--hero-yes-bg); color: var(--hero-yes-ink); border-color: var(--hero-yes-bg); box-shadow: none; }
+.org-action-label { white-space: nowrap; font-size: 13.5px; }
+.event-info-card { background: transparent; box-shadow: none; border-radius: 0; padding: 0; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); margin-bottom: 14px; }
+.event-info-card > * + * { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.event-info-card .confirmed-date-card, .event-info-row { padding: 12px 2px; }
+a.back-btn::after { font-size: 13.5px; line-height: 1; color: var(--ink); }

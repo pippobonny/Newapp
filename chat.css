@@ -293,3 +293,9 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .cm-row.mine.is-first .cm-bubble::before { right: -8px; background: var(--cm-mine); clip-path: polygon(0 0, 100% 0, 0 100%); }
 .cm-day span { background: rgba(255, 255, 255, .92); }
 .org-action.is-main .org-action-icon { background: rgba(255, 255, 255, .25) !important; color: #fff !important; }
+
+/* Nuovo stile (2026-12-29): la card della chat e' una riga semplice con bordo, non un riquadro colorato */
+.chat-card { background: transparent; box-shadow: none; border: 1.5px solid var(--bar-line); border-radius: 24px; }
+.chat-card-ico { background: var(--mint-soft); box-shadow: none; }
+.chat-card-badge { background: var(--accent-ink); color: var(--hero-yes-ink, #fff); animation: none; }
+.chat-card-open { background: var(--hero-yes-bg); color: var(--hero-yes-ink); box-shadow: none; }
