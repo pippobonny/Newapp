@@ -313,6 +313,17 @@
       n.classList.toggle('active', n.getAttribute('href') === tabFile);
     });
     if (window.SeevaMotion) SeevaMotion.tab(nav); // macchia che si allunga (2026-11-02)
+    // nuovo stile: i puntini dell'icona attiva si ricompongono (solo al cambio voce, non al primo caricamento)
+    if (window.__seevaTabLast && window.__seevaTabLast !== tabFile && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var actIcon = nav.querySelector('.nav-item.active .icon');
+      if (actIcon && actIcon.animate) {
+        [].slice.call(actIcon.querySelectorAll('circle')).forEach(function (c, i) {
+          c.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.5)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }],
+            { duration: 280, delay: i * 14, easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'backwards' });
+        });
+      }
+    }
+    window.__seevaTabLast = tabFile;
   }
 
   function initNavIndicator() {
@@ -3540,10 +3551,10 @@
   function burst(el) {
     if (reduce || !el || !el.animate) return;
     var r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    var cols = ['#4F8A5B', '#F5B642', '#E8793A', '#B79CE0', '#F2A0B5'];
+    var cols = ['#3F7D5C', '#6DB88E', '#FFC700', '#2E6A4A', '#BFE3CE']; // nuovo stile: pixel quadrati verdi e gialli
     for (var i = 0; i < 12; i++) {
       var d = document.createElement('i');
-      d.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;pointer-events:none;z-index:9999;background:' + cols[i % cols.length];
+      d.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:1px;pointer-events:none;z-index:9999;background:' + cols[i % cols.length];
       document.body.appendChild(d);
       var ang = (Math.PI * 2 / 12) * i + Math.random() * 0.45, dist = 46 + Math.random() * 34;
       var an = d.animate([
