@@ -5934,3 +5934,13 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 /* Crea evento in 3 passi: riga "Passo n di 3" */
 .cr-stepline { font: 700 13px 'Inter', sans-serif; color: var(--ink-soft); margin: 4px 2px 10px; letter-spacing: 0.01em; }
 #crNextBtn { margin-top: 6px; }
+
+/* Pagina Evento: "Altro" chiuso, con dentro le aggiunte (spese, chi porta cosa) per chi organizza */
+.ev-more { margin: 4px 0 16px; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.ev-more > summary { list-style: none; cursor: pointer; padding: 13px 2px; font: 650 15px 'Inter', sans-serif; display: flex; align-items: center; justify-content: space-between; }
+.ev-more > summary::-webkit-details-marker { display: none; }
+.ev-more > summary::after { content: '▾'; color: var(--ink-soft); transition: transform .3s cubic-bezier(0.34, 1.45, 0.64, 1); }
+.ev-more[open] > summary::after { transform: rotate(180deg); }
+.ev-more .org-addons { margin: 0 0 12px; }
+.ev-more .org-addons-title { display: none; }
+.ev-more .org-addons { background: transparent; box-shadow: none; padding: 0 0 4px; }

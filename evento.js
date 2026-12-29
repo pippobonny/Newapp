@@ -1465,7 +1465,7 @@
           + '<button type="button" class="poll-opt' + (o.mine ? ' is-mine' : '') + (o.lead ? ' is-lead' : '') + (o.chosen ? ' is-chosen' : '') + (interactive ? '' : ' is-static') + '"'
           + ' data-poll-opt="' + SeevaData.escapeHTML(o.id) + '"' + (interactive ? '' : ' tabindex="-1"') + '>'
           + '<span class="poll-opt-fill" style="width:' + o.pct + '%"></span>'
-          + (closed ? '' : '<span class="poll-opt-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><polyline points="5 12.5 10 17 19 7.5"></polyline></svg></span>')
+          + (closed ? '' : '<span class="poll-opt-check" aria-hidden="true">' + (window.SeevaPixel ? SeevaPixel.checkSVG(13) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="12" height="12"><polyline points="5 12.5 10 17 19 7.5"></polyline></svg>') + '</span>')
           + '<span class="poll-opt-body">'
           + '<span class="poll-opt-text" data-no-i18n>' + (o.chosen ? '✓ ' : '') + SeevaData.escapeHTML(o.text) + '</span>'
           + '<span class="poll-opt-names" data-no-i18n>' + SeevaData.escapeHTML(o.names.join(', ')) + '</span>'
@@ -2387,7 +2387,7 @@
           + manualConfirmTopHTML
           + commentsTileHTML
           + (isConfirmedSimple && confirmedParts.people ? '' : whoComingTileHTML)
-          + orgAddonsHTML
+          + (orgAddonsHTML ? '<details class="ev-more" id="evMore"' + (window.__evMoreOpen ? ' open' : '') + '><summary>' + t('Aggiungi all\'evento') + '</summary>' + orgAddonsHTML + '</details>' : '')
           + '<div id="pollsWrap">' + buildPollsHTML(info) + '</div>'
           + detailsHTML
           + '<div id="featureCardsWrap">' + featureCardsHTML + '</div>'
@@ -2406,6 +2406,8 @@
         if (window.SeevaUI) window.SeevaUI.refresh();
 
         bindEvents();
+        var evMoreEl = document.getElementById('evMore');
+        if (evMoreEl) evMoreEl.addEventListener('toggle', function () { window.__evMoreOpen = evMoreEl.open; });
         bindPolls();
         bindOrgSheets();
         updateAnswerBar(info);
