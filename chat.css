@@ -307,3 +307,17 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .chat-card-title { font-size: 16px; font-weight: 650; }
 .chat-card-head::after { content: '\203A'; margin-left: 10px; font-size: 24px; line-height: 1; color: var(--ink-soft); }
 .chat-card-count { margin-left: auto; font-size: 13.5px; }
+
+/* ===== CHAT nuovo stile (come nell'artefatto): niente sfondo a disegnini, fumetti con bordo, il mio in verde ===== */
+.cm-screen { --cm-mine: var(--bar-on-bg); --cm-their: var(--card); }
+.cm-screen::before { background-image: none !important; background: none !important; }
+.cm-head { box-shadow: none; border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); background: var(--bg); }
+.cm-head-av { background: transparent !important; border: 1.5px solid var(--bar-line); color: var(--ink); }
+.cm-bubble { border-radius: 18px !important; box-shadow: none; border: 1.5px solid var(--bar-line); background: var(--card); }
+.cm-row.their.is-first .cm-bubble { border-top-left-radius: 18px !important; }
+.cm-row.mine.is-first .cm-bubble { border-top-right-radius: 18px !important; }
+.cm-row.their.is-first .cm-bubble::before, .cm-row.mine.is-first .cm-bubble::before { display: none; }
+.cm-row.mine .cm-bubble { background: var(--bar-on-bg); border-color: var(--bar-on-bg); color: var(--bar-on-ink); }
+.cm-row.mine .cm-bubble .cm-meta, .cm-row.mine .cm-bubble .cm-text { color: var(--bar-on-ink); }
+.cm-day span { background: transparent; border: 1.5px dotted rgba(128, 128, 128, 0.5); color: var(--ink-soft); box-shadow: none; }
+.cm-name { font-size: 12.5px; }
