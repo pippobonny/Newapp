@@ -5896,3 +5896,9 @@ a.hm-act-btn { text-decoration: none; }
 /* Data ancora da decidere: riga spenta (grigio chiaro), si accende quando la data e' sicura */
 .hm-row.is-undecided { opacity: 0.55; }
 .hm-row.is-undecided .hm-row-name { font-weight: 600; }
+
+/* Font a puntini piu' grande e piu' pieno (come nella presentazione) */
+.home-header .greeting .name { font-size: 28px; -webkit-text-stroke: 0.15px currentColor; max-width: 100%; }
+.hm-row-date { flex: 0 0 56px; }
+.hm-row-date .dn { font-size: 36px; -webkit-text-stroke: 0.15px currentColor; line-height: 0.9; }
+.hm-row-date .wd { font-size: 11px; }
