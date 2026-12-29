@@ -67,6 +67,7 @@
            "Altre opzioni", chiuso finché non lo apri. Gli id restano quelli di
            prima (wizardStep1/2/3, step1Error...) così la logica sotto
            (bozza, modifica, date impegnate) non cambia. -->
+      <div class="cr-stepline" id="crStepLine" style="display:none;"></div>
       <div class="wizard-dots" id="wizardDots" style="display:none;">
         <span class="wizard-dot active" data-step="1"></span>
         <span class="wizard-dot" data-step="2"></span>
@@ -374,6 +375,7 @@
       </div>
 
       <div class="form-error" id="formError"></div>
+      <button type="button" class="primary-btn" id="crNextBtn" style="display:none;">Continua</button>
       <button type="button" class="primary-btn cr-create-btn" id="createEventBtn">Crea l'evento</button>
       <a class="cr-skip-home" id="crSkipHome" href="index.html" style="display:none;">Vai alla home</a>
     </div>
@@ -1544,17 +1546,29 @@
       var wizardDotEls = document.querySelectorAll('.wizard-dot');
       var currentStep = 1;
 
+      /* NUOVO STILE (2026-12-29, come negli artefatti): creare un evento torna in 3 passi
+         (Cosa, Quando, Chi inviti), una cosa per schermata. Solo per eventi nuovi: in modifica
+         e nel "primo evento" semplificato resta la schermata unica. Ordine delle sezioni nel
+         codice: wizardStep1 = Cosa, wizardStep3 = Quando, wizardStep2 = Chi inviti. */
+      var crWizardOn = !isEditMode && !document.documentElement.classList.contains('cr-first');
+      var crSections = [document.getElementById('wizardStep1'), document.getElementById('wizardStep3'), document.getElementById('wizardStep2')];
+      var crExtrasEl = document.querySelector('.cr-extras');
+      var crNextBtn = document.getElementById('crNextBtn');
+      var crStepLine = document.getElementById('crStepLine');
+
       function showStep(n) {
         currentStep = n;
-        // Schermata unica (2026-10-25): tutte le sezioni restano visibili.
-        Object.keys(wizardStepEls).forEach(function (key) {
-          wizardStepEls[key].style.display = '';
-        });
-        // Fil, 2026-08-24: niente doppio bottone indietro a video — sugli
-        // step 2/3 la pillola inline "← Indietro" basta da sola, coerente
-        // con lo stile del wizard; la bolla viola (pensata per uscire DEL
-        // TUTTO dalla creazione) resta visibile solo al primo step, che è
-        // l'unico dove serve davvero.
+        var all = !crWizardOn;
+        crSections.forEach(function (el, i) { if (el) el.style.display = (all || i === n - 1) ? '' : 'none'; });
+        if (crExtrasEl) crExtrasEl.style.display = (all || n === 3) ? '' : 'none';
+        var cb = document.getElementById('createEventBtn');
+        if (cb) cb.style.display = (all || n === 3) ? '' : 'none';
+        if (crNextBtn) crNextBtn.style.display = (!all && n < 3) ? '' : 'none';
+        if (crStepLine) {
+          crStepLine.style.display = all ? 'none' : '';
+          crStepLine.textContent = t('Passo {n} di 3', { n: n });
+        }
+        if (!all) { try { var ct = document.querySelector('.content'); if (ct) ct.scrollTop = 0; window.scrollTo(0, 0); } catch (err) { /* ignora */ } }
         crBackBtn.style.display = '';
         wizardDotEls.forEach(function (dot) {
           var dotStep = parseInt(dot.getAttribute('data-step'), 10);
@@ -1602,7 +1616,21 @@
       // home si cancella la bozza, se fai refresh resta salvata") prima di
       // seguirlo, vedi draftStillPending più sotto.
       var crBackBtn = document.getElementById('crBackBtn');
+      // in cattura e con stopImmediatePropagation: il collegamento di script.js (che porta alla Home) non deve partire
+      crBackBtn.addEventListener('click', function (e) {
+        if (crWizardOn && currentStep > 1) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); } // passo prima, non fuori dalla creazione
+      }, true);
       crBackBtn.addEventListener('click', function () { draftStillPending = false; });
+      if (crNextBtn) crNextBtn.addEventListener('click', function () {
+        if (currentStep === 1) {
+          step1Error.textContent = '';
+          if (!document.getElementById('eventName').value.trim()) { step1Error.textContent = 'Serve almeno un nome per l\'evento.'; return; }
+          showStep(2); pushWizardHistoryStep(2);
+        } else if (currentStep === 2) {
+          showStep(3); pushWizardHistoryStep(3);
+        }
+      });
+      if (crWizardOn) showStep(1);
 
       document.getElementById('step1NextBtn').addEventListener('click', function () {
         step1Error.textContent = '';
@@ -2078,12 +2106,14 @@
 
         if (!name) {
           formError.textContent = 'Serve almeno un nome per l\'evento.';
+          if (crWizardOn) showStep(1);
           return;
         }
 
         var dateResult = collectDates();
         if (dateResult.error) {
           formError.textContent = dateResult.error;
+          if (crWizardOn) showStep(2);
           return;
         }
 
