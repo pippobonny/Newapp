@@ -327,7 +327,7 @@
         if (only === 'rispondere') {
           newHTML = mine.toAnswer.length
             ? '<div class="list-hint">I più urgenti prima.</div>' + cardsHTML(mine.toAnswer, { actions: true })
-            : '<div class="empty-hint">Hai risposto a tutto 🎉<br><a href="eventi.html?only=agenda">Vai alla tua agenda →</a></div>';
+            : '<div class="empty-hint"><span style="display:block;margin:0 auto 10px;width:46px;color:var(--accent-ink)">' + (window.SeevaPixel ? SeevaPixel.checkAnimSVG(46) : '') + '</span>Hai risposto a tutto<br><a href="eventi.html?only=agenda">Vai alla tua agenda →</a></div>';
         } else if (only === 'annullati') {
           newHTML = mine.notGoing.length
             ? cardsHTML(mine.notGoing)

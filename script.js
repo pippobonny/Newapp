@@ -300,6 +300,20 @@
           { duration: 280, delay: i * (step || 30), easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'backwards' });
       });
     },
+    /* il simbolo di seeva (calendario a puntini con due teste), per schermate vuote e messaggi: i puntini compaiono uno dopo l'altro */
+    gridSVG: function (size) {
+      var c = '', n = 0;
+      for (var y = 0; y < 5; y++) for (var x = 0; x < 5; x++) {
+        var head1 = (x === 1 && y === 1), head2 = (x === 3 && y === 2);
+        var fill = head1 ? '#FFC700' : head2 ? '#6DB88E' : 'var(--accent-ink)';
+        c += '<circle style="--i:' + (n++) + '" cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r="' + ((head1 || head2) ? 0.47 : 0.3) + '" fill="' + fill + '"></circle>';
+      }
+      return '<svg class="px-grid px-anim" viewBox="0 0 5 5" width="' + size + '" height="' + size + '" aria-hidden="true" style="overflow:visible">' + c + '</svg>';
+    },
+    checkAnimSVG: function (size) {
+      var h = window.SeevaPixel.checkSVG(size);
+      return h.replace('<svg ', '<svg class="px-anim" ').replace(/<circle /g, function () { window.__pxi = (window.__pxi || 0) + 1; return '<circle style="--i:' + (window.__pxi % 16) + '" '; });
+    },
     /* bottone "Ci sono": diventa spunta a puntini + "Ci sei", con i coriandoli quadrati */
     markDone: function (btn, label) {
       btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;">' + this.checkSVG(20) + '<span>' + label + '</span></span>';
@@ -3913,7 +3927,7 @@
      la Home porta dritti a creare il primo evento. */
   var SLIDES = [
     { title: 'Smetti di rincorrere le risposte', text: 'Crei l\'evento, mandi il link nel gruppo e gli amici rispondono con un tocco. Niente chat infinite.',
-      art: '<div class="onb-ok"><span class="onb-ok-check"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+      art: '<div class="onb-ok"><span class="onb-ok-check">' + (window.SeevaPixel ? SeevaPixel.checkAnimSVG(34) : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>') + '</span>'
         + '<span class="onb-ok-txt"><b>Sabato sera</b><em>6 ci sono · 2 forse</em></span></div>'
         + '<div class="onb-chips"><span>💬 Un link nel gruppo</span><span>👆 Un tocco per rispondere</span><span>🔔 Promemoria</span></div>' }
   ];

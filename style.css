@@ -6162,3 +6162,28 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .status-bar-wrap { display: none !important; }
 .event-info-sub { display: none; }
 .section-title:has(+ .people-row) { display: none; }
+
+
+/* ===== PIU' PUNTINI (richiesta di Fil): caricamenti, schermate vuote, comparsa dei titoli, titoli grandi ===== */
+/* Caricamento: una piccola griglia di puntini 5x3 che pulsano in diagonale */
+.px-wave { display: grid; grid-template-columns: repeat(5, 9px); gap: 6px; justify-content: center; padding: 22px 0; }
+.px-wave i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-ink); animation: wave 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * 90ms); }
+/* Simbolo e spunta che si compongono: ogni puntino arriva col suo ritardo */
+.px-anim circle { transform-box: fill-box; transform-origin: center; animation: pxPop 0.45s cubic-bezier(0.34, 1.45, 0.64, 1) both; animation-delay: calc(var(--i, 0) * 22ms); }
+@keyframes pxPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+/* Comparsa "a puntini": un titolo o una scheda si scopre come una matrice di puntini che si ingrandiscono */
+@property --pxp { syntax: '<percentage>'; inherits: false; initial-value: 150%; }
+@keyframes pxReveal { from { --pxp: 0%; } to { --pxp: 150%; } }
+.header-title, .hm-act, .event-hero-title, .cr-section-title {
+  -webkit-mask-image: radial-gradient(circle farthest-corner at 50% 50%, #000 var(--pxp), transparent calc(var(--pxp) + 1px));
+  mask-image: radial-gradient(circle farthest-corner at 50% 50%, #000 var(--pxp), transparent calc(var(--pxp) + 1px));
+  -webkit-mask-size: 7px 7px; mask-size: 7px 7px;
+  animation: pxReveal 0.7s steps(9, end) both;
+}
+/* Titoli grandi delle pagine principali e domande di Crea: in carattere a puntini */
+.phone.has-tabbar:not(.tabbar-off) .header-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 30px; letter-spacing: 0; }
+.cr-section-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 27px; letter-spacing: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .header-title, .hm-act, .event-hero-title, .cr-section-title { animation: none; -webkit-mask-image: none; mask-image: none; }
+  .px-wave i, .px-anim circle { animation: none; }
+}

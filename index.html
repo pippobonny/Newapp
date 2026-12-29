@@ -272,7 +272,7 @@
           try { SeevaData.trackStep('home_first_shown', true); } catch (err) { /* contatore anonimo */ }
           html += '<div class="hm-section">'
             + '<a href="crea.html?primo=1" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="display:block; text-decoration:none; color:var(--ink); background:var(--card); border-radius:22px; padding:22px 20px; margin-top:12px; box-shadow:0 2px 12px rgba(16, 20, 17,0.07); text-align:center;">'
-            + '<span style="font-size:34px; display:block; margin-bottom:6px;">🍕</span>'
+            + '<span style="display:block; margin:0 auto 10px; width:46px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</span>'
             + '<b style="font-size:18px; display:block;">Organizza il tuo primo evento</b>'
             + '<span style="display:block; font-size:14px; color:var(--ink-soft); margin:6px 0 14px; line-height:1.5;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span>'
             + '<span class="primary-btn" style="display:block; margin:0;">Crea un evento</span>'
@@ -281,7 +281,7 @@
             + '</div>';
         } else if (!todo.length && !upcoming.length && !mine.undecided.length) {
           html += '<div class="hm-section"><div class="hm-empty">'
-            + '<div class="hm-empty-emoji">🗓️</div>'
+            + '<div class="hm-empty-emoji" style="width:46px;margin:0 auto 10px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</div>'
             + '<div class="hm-empty-title">Niente in programma</div>'
             + '<div class="hm-empty-text">Proponi una serata, una cena o un weekend: scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</div>'
             + '<a class="primary-btn" href="crea.html" style="display:block; text-decoration:none; margin-bottom:0;">Crea un evento</a>'

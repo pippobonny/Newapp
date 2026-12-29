@@ -59,7 +59,7 @@
     </div>
 
     <div class="content" id="inviteContent">
-      <div class="empty-hint">Caricamento...</div>
+      <div class="empty-hint"><div class="px-wave" role="status" aria-label="Caricamento"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></div></div>
     </div>
    </div>
 
@@ -85,7 +85,7 @@
           ? 'Controlla la connessione e riprova tra poco.'
           : (kind === 'missing' ? 'Il link sembra incompleto: forse è stato copiato a metà.' : 'L\'evento potrebbe essere stato cancellato, oppure il link non è più valido.');
         contentEl.innerHTML = '<div style="text-align:center; padding:36px 4px 0;">'
-          + '<div style="font-size:48px; margin-bottom:6px;">' + (kind === 'net' ? '📡' : '🔍') + '</div>'
+          + '<div style="width:56px; margin:0 auto 10px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(56) : '') + '</div>'
           + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + title + '</div>'
           + '<div class="card-date" style="margin:0 8px 18px;">' + text + '</div>'
           + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">Cosa puoi fare</div>'
@@ -926,7 +926,7 @@
 
         contentEl.innerHTML = ''
           + '<div style="text-align:center; padding:18px 6px 6px;">'
-          + '<div style="font-size:40px; margin-bottom:6px;">🎉</div>'
+          + '<div style="width:56px; margin:0 auto 10px; color:var(--accent-ink);">' + (window.SeevaPixel ? SeevaPixel.checkAnimSVG(56) : '') + '</div>'
           + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:24px; margin-bottom:8px;">Fatto!</div>'
           + '<div style="font-size:15px; margin-bottom:4px;">' + SeevaData.escapeHTML(answerLine) + '</div>'
           + '<div class="card-date" style="margin:0 0 18px;">' + SeevaData.escapeHTML(tr('{owner} lo vede subito. Puoi cambiare idea quando vuoi.', { owner: ownerLabel })) + '</div>'
