@@ -304,7 +304,8 @@
     var nav = document.querySelector('.navbar.seeva-tabbar');
     if (!phone || !nav) return;
     var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
-    var off = file === 'crea.html' || file === 'profilo.html' || file === 'notifiche.html' || !hasAcc;
+    var off = file === 'profilo.html' || file === 'notifiche.html' || !hasAcc;
+    phone.classList.toggle('tabbar-compact', file === 'crea.html'); // in Crea la barra e' piu' piccola ma c'e' sempre
     var tabFile = file === 'eventi.html' ? 'index.html' : file; // l'Agenda sta sotto Home
     phone.classList.add('has-tabbar');
     phone.classList.toggle('tabbar-off', off);

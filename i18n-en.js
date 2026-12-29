@@ -12,6 +12,7 @@
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
  "Crea evento": "Create event",
+ "Alle {t}": "At {t}",
  "Il tuo prossimo evento": "Your next event",
  "Apri l'evento": "Open event",
  "Smetti di rincorrere le risposte": "Stop chasing replies",

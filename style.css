@@ -5860,3 +5860,28 @@ a.back-btn::after { font-size: 13.5px; line-height: 1; color: var(--ink); }
 .home-header .avatar { order: 2; width: 44px; height: 44px; font-size: 18px; }
 .hm-act-going { font-size: 13.5px; color: var(--hero-soft); margin-top: 4px; }
 a.hm-act-btn { text-decoration: none; }
+
+/* ---- Campanella a puntini, pallino giallo al posto del numero ---- */
+.bell { width: 44px; height: 44px; border-radius: 50%; background: transparent; border: 1.5px solid var(--bar-line); box-shadow: none; color: var(--ink); }
+.bell-badge { top: 6px; right: 6px; min-width: 0; width: 11px; height: 11px; padding: 0; border-radius: 50%; background: #FFD60A; border: 2px solid var(--bg); font-size: 0; color: transparent; }
+
+/* ---- Nessuna scritta che cambia in cima alla Home (installa l'app, presente a tutti...) ---- */
+.top-badge-wrap { display: none !important; }
+
+/* ---- Righe della Home: titolo + ora sotto ---- */
+.hm-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hm-row-main .hm-row-name { flex: none; }
+.hm-row-sub { font-size: 12.5px; color: var(--ink-soft); font-weight: 500; }
+
+/* ---- Barra in basso piccola, sempre disponibile in Crea evento ---- */
+.phone.tabbar-compact .navbar.seeva-tabbar { padding: 4px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+.phone.tabbar-compact .seeva-tabbar .nav-item { width: 52px; height: 42px; gap: 0; }
+.phone.tabbar-compact .seeva-tabbar .nav-label { display: none; }
+.phone.tabbar-compact .seeva-tabbar .nav-item.active { width: auto; padding: 0 16px; flex-direction: row; gap: 8px; }
+.phone.tabbar-compact .seeva-tabbar .nav-item.active .nav-label { display: inline; font-size: 12px; }
+.phone.tabbar-compact .seeva-tabbar .nav-item .icon { width: 22px; height: 20px; }
+.phone.has-tabbar.tabbar-compact:not(.tabbar-off) .screen > a.back-btn { display: flex !important; }
+.phone.has-tabbar.tabbar-compact:not(.tabbar-off) .content { padding-bottom: 96px; }
+
+/* Crea evento con la barra piccola: il titolo lascia posto alla pillola "Indietro" */
+.phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }

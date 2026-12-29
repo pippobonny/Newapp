@@ -96,10 +96,7 @@
         </div>
       </div>
       <a class="bell" href="notifiche.html" id="homeBell">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="19" height="19">
-          <path d="M12 3a6 6 0 0 0-6 6v3.2c0 .87-.35 1.7-.97 2.32L4 15.5h16l-1.03-1.98A3.28 3.28 0 0 1 18 11.2V9a6 6 0 0 0-6-6z"></path>
-          <path d="M9.5 18.5a2.5 2.5 0 0 0 5 0"></path>
-        </svg>
+        <svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="0.5" r="0.44"></circle><circle cx="3.5" cy="1.5" r="0.44"></circle><circle cx="4.5" cy="1.5" r="0.44"></circle><circle cx="5.5" cy="1.5" r="0.44"></circle><circle cx="2.5" cy="2.5" r="0.44"></circle><circle cx="6.5" cy="2.5" r="0.44"></circle><circle cx="2.5" cy="3.5" r="0.44"></circle><circle cx="6.5" cy="3.5" r="0.44"></circle><circle cx="2.5" cy="4.5" r="0.44"></circle><circle cx="6.5" cy="4.5" r="0.44"></circle><circle cx="1.5" cy="5.5" r="0.44"></circle><circle cx="7.5" cy="5.5" r="0.44"></circle><circle cx="0.5" cy="6.5" r="0.44"></circle><circle cx="1.5" cy="6.5" r="0.44"></circle><circle cx="2.5" cy="6.5" r="0.44"></circle><circle cx="3.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="6.5" r="0.44"></circle><circle cx="5.5" cy="6.5" r="0.44"></circle><circle cx="6.5" cy="6.5" r="0.44"></circle><circle cx="7.5" cy="6.5" r="0.44"></circle><circle cx="8.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="8.5" r="0.44"></circle></svg>
         <span class="bell-badge" id="bellBadge" style="display:none;"></span>
       </a>
     </div>
@@ -378,23 +375,28 @@
         var dateCell = rel
           ? '<span class="hm-row-date is-soon is-rel">' + esc(rel) + '</span>'
           : '<span class="hm-row-date"><i class="wd">' + esc(dp.dow) + '</i><b class="dn">' + esc(dp.day) + '</b><i class="wd">' + esc(dp.mon) + '</i></span>';
+        var timeTxt = '';
+        try { timeTxt = SeevaData.formatTimeLabel(ev.eventTime) || ''; } catch (err) { timeTxt = ''; }
         return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
           + dateCell
-          + '<span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + (timeTxt ? '<span class="hm-row-sub">' + esc(t('Alle {t}', { t: timeTxt })) + '</span>' : '') + '</span>'
           + status + '</a>';
       }
 
       function undecidedRowHTML(item) {
         var esc = SeevaData.escapeHTML;
         var ev = item.event;
-        var label = '';
+        // nuovo stile: mese in alto e giorno a pixel, come le altre righe (niente "dal 3 gen")
+        var dateCell = '<span class="hm-row-date"></span>';
         if (item.dateISO) {
           var dp = SeevaData.dayParts(item.dateISO);
-          label = t('dal') + ' ' + dp.day + ' ' + dp.mon;
+          dateCell = '<span class="hm-row-date"><i class="wd">' + esc(dp.mon) + '</i><b class="dn">' + esc(dp.day) + '</b></span>';
         }
         return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
-          + '<span class="hm-row-date">' + esc(label) + '</span>'
-          + '<span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + dateCell
+          + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + '<span class="hm-row-sub">' + esc(t('Data da decidere')) + '</span></span>'
           + '</a>'; // niente badge "Da decidere": e' gia il titolo della sezione e mangiava lo spazio al nome (Fil, 2026-12-07)
       }
 
