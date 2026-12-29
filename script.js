@@ -138,7 +138,7 @@
   // back-btn si riscrive leggendo document.referrer, che riflette la
   // pagina precedente solo su un caricamento vero (mai su uno scambio
   // SPA) — includerle qui romperebbe proprio quel meccanismo.
-  var TAB_ORDER = ['index.html', 'eventi.html', 'crea.html', 'amici.html', 'profilo.html', 'notifiche.html'];
+  var TAB_ORDER = ['index.html', 'eventi.html', 'crea.html', 'amici.html', 'profilo.html', 'notifiche.html', 'passati.html'];
   var STORAGE_KEY = 'cs-nav-direction';
 
   /* Transizioni "native" tra le pagine (Fil, 2026-10-26: "super veloce,
@@ -357,7 +357,7 @@
     var nav = document.querySelector('.navbar.seeva-tabbar');
     if (!phone || !nav) return;
     var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
-    var off = file === 'profilo.html' || file === 'notifiche.html' || !hasAcc;
+    var off = file === 'profilo.html' || file === 'notifiche.html' || file === 'passati.html' || !hasAcc;
     phone.classList.toggle('tabbar-compact', file === 'crea.html'); // in Crea la barra e' piu' piccola ma c'e' sempre
     var tabFile = file === 'eventi.html' ? 'index.html' : file; // l'Agenda sta sotto Home
     phone.classList.add('has-tabbar');

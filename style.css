@@ -6302,3 +6302,27 @@ html.vt-morph::view-transition-new(root), html.vt-return::view-transition-new(ro
 
 /* Home: il riquadro del prossimo evento non aspetta piu' che il saluto sia scritto (restava vuoto ~0,8s a ogni rientro e poi "saltava") */
 .greeting-typing .hm-swipe, .greeting-typing .hm-cal, .greeting-typing .hm-rows, .greeting-typing .hm-week-title { animation-delay: 0s !important; }
+
+
+/* Calendario Home: giorno scelto + eventi di quel giorno sotto */
+.hm-cal { display: block; }
+button.hm-cal-d { appearance: none; -webkit-appearance: none; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hm-cal-d.is-today:not(.is-sel) { background: transparent; }
+.hm-cal-d.is-today:not(.is-sel) i, .hm-cal-d.is-today:not(.is-sel) b { color: var(--accent-text); }
+.hm-cal-d.is-sel { background: var(--bar-on-bg); }
+.hm-cal-d.is-sel i, .hm-cal-d.is-sel b { color: var(--bar-on-ink); }
+.hm-cal-d.is-sel.has-yes em { background: var(--bar-on-ink); }
+.hm-cal-d { transition: background-color .18s ease, transform .12s ease; }
+.hm-cal-d:active { transform: scale(0.94); }
+.hm-cal-panel { margin: 12px 4px 0; padding-top: 12px; border-top: 1.5px dotted rgba(128,128,128,.45); }
+.hm-cal-panel.pop { animation: calPanel .22s ease-out both; }
+@keyframes calPanel { from { opacity: 0; transform: translateY(5px); } }
+.hm-cal-day { font: 700 14px 'Inter', sans-serif; color: var(--ink-soft); margin-bottom: 6px; }
+.hm-cal-ev { display: flex; align-items: center; gap: 12px; padding: 10px 0; color: var(--ink); text-decoration: none; }
+.hm-cal-ev + .hm-cal-ev { border-top: 1px dotted rgba(128,128,128,.35); }
+.hm-cal-ev-t { flex: 0 0 46px; font: 900 17px 'Doto', 'Inter', monospace; }
+.hm-cal-ev-n { flex: 1; min-width: 0; font: 650 16px 'Inter', sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-cal-ev-ask { font: 700 12.5px 'Inter', sans-serif; padding: 3px 9px; border-radius: 999px; background: #FFC700; color: #111; }
+.hm-cal-ev-go { color: var(--ink-soft); font-size: 20px; }
+.hm-cal-none { font: 500 15px 'Inter', sans-serif; color: var(--ink-soft); padding: 6px 0 4px; }
+@media (prefers-reduced-motion: reduce) { .hm-cal-panel.pop, .hm-cal-d { animation: none; transition: none; } }

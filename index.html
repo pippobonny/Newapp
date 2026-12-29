@@ -313,25 +313,59 @@
       /* Senza inviti da rispondere, il riquadro grande e' il prossimo evento (disegno concordato con Fil). */
       /* Calendario della settimana in Home (Fil: il calendario era troppo nascosto): 7 giorni da oggi, un puntino sui giorni con eventi;
          tocchi e si apre il calendario del mese. */
+      var calSel = null;      // giorno scelto nel calendario della settimana (null = oggi)
+      var calDayData = {};    // iso -> [{name,time,href,ask}]
+      function isoOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+      function calPanelHTML(iso) {
+        var esc = SeevaData.escapeHTML;
+        var lang = (document.documentElement.lang || 'it').slice(0, 2) === 'en' ? 'en-GB' : 'it-IT';
+        var list = calDayData[iso] || [];
+        var d = new Date(iso + 'T00:00:00');
+        var label = isoOf(new Date()) === iso ? t('Oggi') : (function () { var x = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); return x.charAt(0).toUpperCase() + x.slice(1); })();
+        var body = list.length ? list.map(function (it) {
+          return '<a class="hm-cal-ev" href="' + it.href + '">' + (it.time ? '<span class="hm-cal-ev-t">' + esc(it.time) + '</span>' : '') + '<span class="hm-cal-ev-n" data-no-i18n>' + esc(it.name) + '</span>'
+            + (it.ask ? '<span class="hm-cal-ev-ask">' + esc(t('Da rispondere')) + '</span>' : '') + '<span class="hm-cal-ev-go">›</span></a>';
+        }).join('') : '<div class="hm-cal-none">' + esc(t('Niente in programma')) + '</div>';
+        return '<div class="hm-cal-day">' + esc(label) + '</div>' + body;
+      }
+      /* Calendario della settimana in Home: 7 giorni da oggi, un puntino sui giorni con eventi. Tocchi un giorno e sotto compaiono
+         gli eventi di quel giorno (all'inizio: oggi). Il mese intero si apre da "Dicembre ›". */
       function weekStripHTML(upcoming, todo) {
         var esc = SeevaData.escapeHTML;
         var lang = (document.documentElement.lang || 'it').slice(0, 2) === 'en' ? 'en-GB' : 'it-IT';
-        var byDay = {};
-        upcoming.forEach(function (i) { if (i.dateISO) (byDay[i.dateISO] = byDay[i.dateISO] || {}).yes = true; });
-        todo.forEach(function (i) { if (i.dateISO) (byDay[i.dateISO] = byDay[i.dateISO] || {}).ask = true; });
-        var cells = '', now = new Date(), month = now.toLocaleDateString(lang, { month: 'long' });
-        for (var k = 0; k < 7; k++) {
-          var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k);
-          var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
-          var st = byDay[iso] || {};
-          cells += '<span class="hm-cal-d' + (k === 0 ? ' is-today' : '') + (st.yes ? ' has-yes' : '') + (st.ask ? ' has-ask' : '') + '">'
-            + '<i>' + esc(d.toLocaleDateString(lang, { weekday: 'short' }).replace('.', '').slice(0, 3)) + '</i>'
-            + '<b>' + d.getDate() + '</b><em></em></span>';
+        calDayData = {};
+        function add(i, ask) {
+          if (!i.dateISO) return;
+          var ev = i.event || {};
+          (calDayData[i.dateISO] = calDayData[i.dateISO] || []).push({ name: ev.name || '', time: ev.eventTime ? String(ev.eventTime).slice(0, 5) : '', href: 'evento.html?id=' + encodeURIComponent(ev.id), ask: ask });
         }
-        return '<a class="hm-cal" href="eventi.html?only=agenda">'
-          + '<div class="hm-cal-head"><span class="hm-cal-title">' + esc(t('Il tuo calendario')) + '</span><span class="hm-cal-more">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + ' ›</span></div>'
-          + '<div class="hm-cal-days">' + cells + '</div></a>';
+        upcoming.forEach(function (i) { add(i, false); });
+        todo.forEach(function (i) { add(i, true); });
+        var now = new Date(), todayISO = isoOf(now), month = now.toLocaleDateString(lang, { month: 'long' });
+        var valid = false, cells = '';
+        for (var k = 0; k < 7; k++) { if (isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + k)) === calSel) valid = true; }
+        if (!valid) calSel = todayISO;
+        for (var n = 0; n < 7; n++) {
+          var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), iso = isoOf(d);
+          var list = calDayData[iso] || [], hasAsk = list.some(function (x) { return x.ask; }), hasYes = list.some(function (x) { return !x.ask; });
+          cells += '<button type="button" class="hm-cal-d' + (iso === todayISO ? ' is-today' : '') + (iso === calSel ? ' is-sel' : '') + (hasYes ? ' has-yes' : '') + (hasAsk ? ' has-ask' : '') + '" data-iso="' + iso + '">'
+            + '<i>' + esc(d.toLocaleDateString(lang, { weekday: 'short' }).replace('.', '').slice(0, 3)) + '</i>'
+            + '<b>' + d.getDate() + '</b><em></em></button>';
+        }
+        return '<div class="hm-cal" id="hmCal">'
+          + '<div class="hm-cal-head"><span class="hm-cal-title">' + esc(t('Il tuo calendario')) + '</span><a class="hm-cal-more" href="eventi.html?only=agenda">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + ' ›</a></div>'
+          + '<div class="hm-cal-days">' + cells + '</div>'
+          + '<div class="hm-cal-panel" id="hmCalPanel">' + calPanelHTML(calSel) + '</div></div>';
       }
+      homeFeed.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.hm-cal-d') : null;
+        if (!b) return;
+        calSel = b.getAttribute('data-iso');
+        document.querySelectorAll('#hmCal .hm-cal-d').forEach(function (x) { x.classList.toggle('is-sel', x === b); });
+        var panel = document.getElementById('hmCalPanel');
+        if (panel) { panel.innerHTML = calPanelHTML(calSel); panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop'); }
+        if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) { /* ignora */ } }
+      });
 
       function nextHeroHTML(item) {
         var esc = SeevaData.escapeHTML, ev = item.event;
