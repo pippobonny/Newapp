@@ -6284,3 +6284,21 @@ html.vt-morph::view-transition-new(root), html.vt-return::view-transition-new(ro
 
 /* Modifica profilo: campi con la sola linea come in Crea */
 .phone:has(#createProfileBtn) .field input[type="text"], .phone:has(#createProfileBtn) .field input[type="email"], .phone:has(#createProfileBtn) .field input[type="password"], .phone:has(#createProfileBtn) .field input[type="date"] { background: transparent; box-shadow: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding-left: 2px; }
+
+
+/* ===== Partecipanti: lista di giorni al posto delle barre ===== */
+.vote-list { border-top: 1.5px dotted rgba(128,128,128,.45); margin-top: 6px; }
+.vote-row { display: flex; gap: 14px; align-items: center; padding: 12px 2px; border-bottom: 1.5px dotted rgba(128,128,128,.45); }
+.vote-date { flex: 0 0 52px; display: flex; flex-direction: column; align-items: center; line-height: 1.05; }
+.vote-date i { font: 700 12px 'Inter', sans-serif; font-style: normal; text-transform: uppercase; color: var(--ink-soft); }
+.vote-date b { font: 900 30px/1 'Doto', 'Inter', monospace; }
+.vote-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.vote-count { font: 700 16px 'Inter', sans-serif; }
+.vote-count em { font-style: normal; font: 700 12.5px 'Inter', sans-serif; padding: 2px 9px; border-radius: 999px; margin-left: 6px; background: var(--bar-on-bg); color: var(--bar-on-ink); }
+.vote-names { font: 500 14.5px/1.35 'Inter', sans-serif; color: var(--ink-soft); }
+.vote-row.is-leader .vote-date b { color: var(--accent-text); }
+#whoComingModal .signup-modal { border-radius: 24px; padding: 20px 18px; }
+#whoComingModal .section-title { font-size: 17px; margin: 18px 0 4px; }
+
+/* Home: il riquadro del prossimo evento non aspetta piu' che il saluto sia scritto (restava vuoto ~0,8s a ogni rientro e poi "saltava") */
+.greeting-typing .hm-swipe, .greeting-typing .hm-cal, .greeting-typing .hm-rows, .greeting-typing .hm-week-title { animation-delay: 0s !important; }

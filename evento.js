@@ -272,41 +272,30 @@
         });
         var maxCount = Math.max.apply(null, counts.concat([0]));
 
-        var barsHTML = event.dateOptions.map(function (opt, idx) {
+        /* Lista di giorni (non piu' barre): giorno a puntini, "N ci sono" e i nomi sotto; la piu' votata e' segnata (Fil 29/12). */
+        var loc = window.SeevaI18n ? SeevaI18n.locale() : 'it-IT';
+        var rowsHTML = event.dateOptions.map(function (opt, idx) {
           var names = (event.participants || [])
             .filter(function (p) { return (p.availableDateOptionIds || []).indexOf(opt.id) !== -1; })
             .map(function (p) { return p.name; });
           var count = names.length;
-          var namesLabel = names.length ? names.map(SeevaData.escapeHTML).join(', ') : 'Nessuno ancora';
-
-          // ha senso solo se c'è più di una data proposta (altrimenti "spicca"
-          // rispetto a cosa?) e se qualcuno ha già risposto almeno una volta
           var isLeader = event.dateOptions.length > 1 && maxCount > 0 && counts[idx] === maxCount;
-          var fillH = count ? Math.max(10, Math.round((count / maxCount) * TRACK_H)) : 0;
-
-          var d = new Date(opt.dateISO + 'T00:00:00');
-          var weekday, dayMonth;
+          var d = new Date(opt.dateISO + 'T00:00:00'), weekday = '', mon = '', day = '';
           try {
-            weekday = d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { weekday: 'short' }).replace('.', '');
-            weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-            dayMonth = d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { day: 'numeric', month: 'short' }).replace('.', '');
-          } catch (err) {
-            weekday = '';
-            dayMonth = opt.dateISO;
-          }
-
+            weekday = d.toLocaleDateString(loc, { weekday: 'short' }).replace('.', '');
+            mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
+            day = String(d.getDate());
+          } catch (err) { day = opt.dateISO; }
+          var esc = SeevaData.escapeHTML;
           return ''
-            + '<div class="day-bar-col" data-day-idx="' + idx + '">'
-            + '<div class="day-bar-bubble" style="display:none;">' + namesLabel + '</div>'
-            + '<div class="day-bar-badge' + (isLeader ? ' leader' : '') + '"><span aria-hidden="true" style="display:inline-flex;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="10" height="10"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></span>' + count + '</div>'
-            + '<div class="day-bar-track' + (isLeader ? ' leader' : '') + '"><div class="day-bar-fill" style="height:' + fillH + 'px;"></div></div>'
-            + '<div class="day-bar-label">' + SeevaData.escapeHTML(weekday) + '<br><span class="sub">' + SeevaData.escapeHTML(dayMonth) + '</span></div>'
+            + '<div class="vote-row' + (isLeader ? ' is-leader' : '') + '">'
+            + '<span class="vote-date"><i>' + esc(weekday) + '</i><b>' + esc(day) + '</b><i>' + esc(mon) + '</i></span>'
+            + '<span class="vote-main"><span class="vote-count">' + (count ? t('{n} ci sono', { n: count }) : t('Nessuno ancora')) + (isLeader ? ' <em>' + esc(t('Più votata')) + '</em>' : '') + '</span>'
+            + (count ? '<span class="vote-names" data-no-i18n>' + names.map(esc).join(', ') + '</span>' : '') + '</span>'
             + '</div>';
         }).join('');
 
-        return ''
-          + '<div class="day-bars-hint">Più alta la barra, più persone ci sono — scorri per gli altri giorni, tocca per i nomi</div>'
-          + '<div class="day-bars-scroll" id="dayBarsScroll"><div class="day-bars-row">' + barsHTML + '</div></div>';
+        return '<div class="vote-list">' + rowsHTML + '</div>';
       }
 
       /* ---------- organizzatore: conferma una data a mano ----------
