@@ -5902,3 +5902,16 @@ a.hm-act-btn { text-decoration: none; }
 .hm-row-date { flex: 0 0 56px; }
 .hm-row-date .dn { font-size: 36px; -webkit-text-stroke: 0.15px currentColor; line-height: 0.9; }
 .hm-row-date .wd { font-size: 11px; }
+
+/* ---- Amici e Notifiche nel nuovo stile: righe piatte con linea a puntini ---- */
+.am-list { background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+.am-row { padding: 12px 2px; gap: 12px; }
+.am-row + .am-row { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.am-share { background: transparent; border: 1.5px solid var(--bar-line); color: var(--ink); }
+.am-invite { border-radius: 999px; }
+.am-invite.is-soft { background: transparent; border: 1.5px solid var(--bar-line); color: var(--ink); }
+.friend-list-card { box-shadow: none; border: 1.5px solid var(--bar-line); background: transparent; }
+
+.notif-item { background: transparent; box-shadow: none; border-radius: 0; padding: 12px 2px; margin-bottom: 0; border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.notif-icon { width: 40px; height: 40px; border-radius: 50%; }
+a.notif-item:active { background: transparent; opacity: 0.7; }

@@ -85,7 +85,6 @@
       <div id="amFriends"><div class="sk-wrap" aria-hidden="true"><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div></div></div>
 
       <div class="section-title" style="margin-top:28px;">Le tue liste</div>
-      <div class="card-date" style="margin: 0 2px 12px;">Gruppi di amici (es. "Calcetto", "Famiglia") da invitare con un tocco quando crei un evento.</div>
 
       <div class="field">
         <label>Nuova lista</label>
@@ -220,10 +219,10 @@
         var amChanged = SeevaData.swapHTML(amFriendsEl, '<div class="am-list">' + amPeople.slice(0, 60).map(function (p, i) {
           var url = p.accountId ? amAvatars[p.accountId] : null;
           var av = url ? '<img src="' + SeevaData.escapeHTML(url) + '" alt="" loading="lazy">' : SeevaData.escapeHTML((p.name.charAt(0) || '?').toUpperCase());
-          var sub = p.events ? (p.events === 1 ? t('1 evento insieme') : t('{n} eventi insieme', { n: p.events })) : (p.accountId ? 'Su seeva' : 'Non è ancora su seeva');
+          var sub = p.accountId ? '' : 'Non è ancora su seeva'; // nuovo stile: niente '4 eventi insieme', solo chi non ha ancora seeva
           return '<div class="am-row">'
             + '<div class="pp-av">' + av + '</div>'
-            + '<div class="pp-txt"><div class="pp-name" data-no-i18n>' + SeevaData.escapeHTML(p.name) + '</div><div class="pp-sub">' + SeevaData.escapeHTML(sub) + '</div></div>'
+            + '<div class="pp-txt"><div class="pp-name" data-no-i18n>' + SeevaData.escapeHTML(p.name) + '</div>' + (sub ? '<div class="pp-sub">' + SeevaData.escapeHTML(sub) + '</div>' : '') + '</div>'
             // Fil, 2026-10-25: "Invita" su chi ha già seeva confondeva. Ora
             // chi ce l'ha -> "+ Evento" (apre Crea con lui già scelto); chi
             // non ce l'ha -> "Invita su seeva" (manda il link dell'app).
