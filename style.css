@@ -6269,3 +6269,18 @@ body:has(input:focus, textarea:focus, select:focus) #createEventBtn { position: 
 
 /* Crea: i tasti non galleggiano piu' (coprivano righe e chip, Fil 29/12): stanno in fondo ai contenuti, con spazio sopra la barra */
 #crNextBtn, #createEventBtn { position: static !important; box-shadow: none !important; margin-top: 22px; margin-bottom: 120px; }
+
+
+/* ===== Apertura/chiusura evento semplice (dal video di Fil: schede sovrapposte, scatti) =====
+   Niente "scheda che si allarga" ne' titolo che vola: la schermata vecchia sparisce subito, la nuova compare con una dissolvenza veloce. */
+html.vt-morph .screen, html.vt-leave .screen, .event-hero-title { view-transition-name: none !important; }
+html.vt-morph::view-transition-old(root), html.vt-return::view-transition-old(root) { animation: none !important; opacity: 0; }
+html.vt-morph::view-transition-new(root), html.vt-return::view-transition-new(root) { animation: vtQuickIn .16s ease-out both !important; }
+@keyframes vtQuickIn { from { opacity: 0; transform: translateY(6px); } }
+/* la comparsa a puntini resta solo sui titoli delle pagine principali: sul riquadro della Home e sul titolo dell'evento faceva "lampeggiare" a ogni visita */
+.hm-act, .event-hero-title, .cr-section-title { -webkit-mask-image: none !important; mask-image: none !important; animation: none; }
+.cr-section-title, .hm-act { animation: none !important; }
+.header-title { animation-duration: 0.45s; }
+
+/* Modifica profilo: campi con la sola linea come in Crea */
+.phone:has(#createProfileBtn) .field input[type="text"], .phone:has(#createProfileBtn) .field input[type="email"], .phone:has(#createProfileBtn) .field input[type="password"], .phone:has(#createProfileBtn) .field input[type="date"] { background: transparent; box-shadow: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding-left: 2px; }
