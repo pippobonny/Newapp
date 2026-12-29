@@ -1630,7 +1630,7 @@
         } else if (currentStep === 2) {
           SeevaUI.clearAllFieldErrors();
           var dr = collectDates();
-          if (dr && dr.error) { SeevaUI.fieldError('dateModeTabs', dr.error); return; }
+          if (dr && dr.error) { SeevaUI.fieldError(document.querySelector('#dateRowList .date-typed-text') || document.querySelector('#dateRowList input'), dr.error); return; }
           showStep(3); pushWizardHistoryStep(3);
         }
       });
@@ -2118,7 +2118,7 @@
         var dateResult = collectDates();
         if (dateResult.error) {
           if (crWizardOn) showStep(2);
-          if (crWizardOn) SeevaUI.fieldError('dateModeTabs', dateResult.error); else formError.textContent = dateResult.error;
+          if (crWizardOn) SeevaUI.fieldError(document.querySelector('#dateRowList .date-typed-text') || document.querySelector('#dateRowList input'), dateResult.error); else formError.textContent = dateResult.error;
           return;
         }
 
@@ -2634,6 +2634,9 @@
         // torna alla scheda dove eri rimasto (di solito la 2, da cui si crea
         // la lista amici), non si riparte sempre dalla prima
         showStep(draft.currentStep || 1);
+        // bozza riaperta al passo 2 o 3: servono le "pagine" di history dei passi prima, altrimenti Indietro esce dalla creazione
+        // (Fil 29/12: dal passo 3 ripristinato "Indietro" tornava in Home)
+        if (crWizardOn && (draft.currentStep || 1) > 1) { for (var hs = 2; hs <= draft.currentStep; hs++) pushWizardHistoryStep(hs); }
       }
 
       restoreDraftIfAny();

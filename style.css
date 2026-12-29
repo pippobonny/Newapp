@@ -6248,3 +6248,19 @@ input.shake, textarea.shake, select.shake, .pill-row.shake { animation: fieldSha
 .hm-cal-d.is-today i, .hm-cal-d.is-today b { color: var(--bar-on-ink); }
 .hm-cal-d.is-today.has-yes em { background: var(--bar-on-ink); }
 .hm-agenda-btn { font-weight: 700; }
+
+
+/* ===== Crea: campi data con la sola linea, "Fai votare" = solo lista di giorni, Continua che non copre i campi ===== */
+.cr-section .date-typed input.date-typed-text { background-color: transparent !important; border: 0 !important; border-bottom: 1.5px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; padding-left: 2px !important; }
+.cr-section #dateModeTabs { display: none !important; }
+.cr-section .remove-date { background: transparent !important; color: var(--ink-soft) !important; box-shadow: none !important; }
+.cr-section .date-row { gap: 10px; }
+#crNextBtn, #createEventBtn { box-shadow: 0 0 0 8px var(--bg), 0 -14px 14px 8px var(--bg); }
+/* con la tastiera aperta il tasto sticky finiva in mezzo allo schermo sopra i campi: lo lascio nel flusso */
+body:has(input:focus, textarea:focus, select:focus) #crNextBtn,
+body:has(input:focus, textarea:focus, select:focus) #createEventBtn { position: static; box-shadow: none; }
+@media (prefers-color-scheme: dark) { #crNextBtn, #createEventBtn { box-shadow: 0 0 0 8px var(--bg), 0 -14px 14px 8px var(--bg); } }
+
+/* Eventi passati: la riga e' trasparente e faceva vedere il rosso del cestino che sta dietro (swipe): le do lo sfondo della pagina */
+.card-swipe-wrap.past-wrap > .card.past-row, .card-swipe-wrap > .hm-row { background: var(--bg); position: relative; z-index: 1; }
+.card-swipe-wrap.past-wrap { background: var(--bg); }
