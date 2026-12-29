@@ -6326,3 +6326,23 @@ button.hm-cal-d { appearance: none; -webkit-appearance: none; border: 0; backgro
 .hm-cal-ev-go { color: var(--ink-soft); font-size: 20px; }
 .hm-cal-none { font: 500 15px 'Inter', sans-serif; color: var(--ink-soft); padding: 6px 0 4px; }
 @media (prefers-reduced-motion: reduce) { .hm-cal-panel.pop, .hm-cal-d { animation: none; transition: none; } }
+
+
+/* ===== HOME ridisegnata (Fil 29/12): saluto grande, poi prossimo evento e calendario; niente elenchi sotto ===== */
+.home-header { flex-wrap: wrap; row-gap: 6px; padding-top: 6px; }
+.home-header .bell { margin-left: auto; order: 1; }
+.home-header .avatar { order: 2; }
+.home-header .greeting { order: 3; flex: 0 0 100%; margin-top: 6px; }
+.home-header .greeting .name { font-size: min(38px, 9.6vw) !important; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; line-height: 1.1; letter-spacing: -0.01em; -webkit-text-stroke: 0.2px currentColor !important; }
+.home-header .greeting .date { display: block; font: 600 16px 'Inter', sans-serif; color: var(--ink-soft); margin-top: 6px; text-transform: capitalize; }
+.hm-act.is-next .hm-act-name { font-size: 26px; line-height: 1.15; }
+.hm-act-who { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+.hm-cal { margin-top: 12px; }
+.hm-undec { display: flex; align-items: center; gap: 12px; margin: 10px 2px 0; padding: 14px 4px; color: var(--ink); text-decoration: none; border-top: 1.5px dotted rgba(128,128,128,.45); border-bottom: 1.5px dotted rgba(128,128,128,.45); font: 600 15.5px 'Inter', sans-serif; }
+.hm-undec-n { font: 900 24px/1 'Doto', 'Inter', monospace; color: var(--accent-text); }
+.hm-undec-go { margin-left: auto; color: var(--ink-soft); font-size: 20px; }
+
+/* Crea: prima che lo script prepari i passi, si vede solo il primo (prima per un attimo compariva "Quando?" in grande) */
+.cr-pending { display: none !important; }
+.hm-cal-d i { font-size: 12.5px; }
+.hm-cal-more { padding: 10px 0 10px 12px; margin: -10px 0; }

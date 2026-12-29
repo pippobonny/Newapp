@@ -676,6 +676,7 @@
   function fitViewport() {
     if (!S) return;
     var vv = global.visualViewport;
+    if (document.documentElement.classList.contains('kb-native')) { S.root.style.removeProperty('--cm-h'); S.root.style.removeProperty('--cm-top'); if (S.stick) scrollToBottom(false); return; }
     if (vv) { S.root.style.setProperty('--cm-h', Math.round(vv.height) + 'px'); S.root.style.setProperty('--cm-top', Math.round(vv.offsetTop) + 'px'); }
     if (S.stick) scrollToBottom(false);
   }

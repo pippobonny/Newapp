@@ -21,7 +21,7 @@
 <!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
 <meta name="google" content="notranslate">
 <script src="i18n.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>seeva — Home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -251,20 +251,11 @@
         var later = rest.filter(function (i) { return thisWeek.indexOf(i) === -1; });
         // 2026-11-27: widget iPhone "Il prossimo evento" (lo ascolta ios-nativo.js, solo nell'app)
         try { window.dispatchEvent(new CustomEvent('seeva:next-event', { detail: upcoming[0] || null })); } catch (err) { /* ignora */ }
-        if (thisWeek.length) {
-          html += '<div class="hm-week-title">' + esc('I tuoi prossimi eventi') + '</div>'
-            + '<div class="hm-rows">' + thisWeek.map(rowHTML).join('') + '</div>';
-        }
-        // 2026-11-07 (segnalazione bonni): oltre la settimana si vedono i
-        // prossimi 5, e gli eventi con date ancora da decidere hanno la loro
-        // sezione (prima non comparivano mai in Home).
-        if (later.length) {
-          html += '<div class="hm-week-title">' + esc('Prossimi eventi') + '</div>'
-            + '<div class="hm-rows">' + later.slice(0, Math.max(HOME_TARGET - thisWeek.length, 2)).map(rowHTML).join('') + '</div>';
-        }
+        /* Home semplificata (Fil 29/12): sotto restano solo il prossimo evento e il calendario; gli elenchi "prossimi eventi" e
+           "da decidere" sono sostituiti dal calendario. Gli eventi senza data ancora decisa non spariscono: una riga sola. */
         if (mine.undecided.length) {
-          html += '<div class="hm-week-title">' + esc('Da decidere') + '</div>'
-            + '<div class="hm-rows">' + mine.undecided.slice(0, AGENDA_MAX).map(undecidedRowHTML).join('') + '</div>';
+          html += '<a class="hm-undec" href="eventi.html?only=agenda"><span class="hm-undec-n" data-no-i18n>' + mine.undecided.length + '</span><span>'
+            + esc(mine.undecided.length === 1 ? t('evento con la data da decidere') : t('eventi con la data da decidere')) + '</span><span class="hm-undec-go">›</span></a>';
         }
 
         // Primo minuto (2026-12-28, ramo "primo-minuto"): chi non ha ancora nessun evento

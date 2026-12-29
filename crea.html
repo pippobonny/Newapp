@@ -5,7 +5,7 @@
 <!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
 <meta name="google" content="notranslate">
 <script src="i18n.js"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>seeva — Crea evento</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,7 +98,7 @@
         <button type="button" class="primary-btn" id="step1NextBtn" style="display:none;">Continua →</button>
       </div>
 
-      <div class="wizard-step cr-section" id="wizardStep3">
+      <div class="wizard-step cr-section cr-pending" id="wizardStep3">
         <div class="cr-section-title"><span class="cr-num">2</span>Quando?</div>
         <div class="field">
           
@@ -180,7 +180,7 @@
       <!-- Primo evento (2026-12-28, ramo "primo-minuto"): solo nome e giorno; il resto dietro "Piu opzioni". -->
       <div class="cr-more" id="crMoreBtn" style="display:none;">Più opzioni</div>
 
-      <div class="wizard-step cr-section" id="wizardStep2">
+      <div class="wizard-step cr-section cr-pending" id="wizardStep2">
         <div class="cr-section-title"><span class="cr-num">3</span>Chi inviti?</div>
         <div class="cr-intro" id="crIntro">Quando crei l'evento ti diamo il link da mandare su WhatsApp: chi lo apre risponde con un tocco, anche senza app.</div>
         <div class="cr-group-card" id="crGroupCard">
@@ -232,7 +232,7 @@
            loro campo qui sotto, Spese / Chi porta cosa / Link aperto /
            Salva come lista si accendono e spengono (sono le stesse caselle
            di prima, nascoste: vedi crSyncExtras). -->
-      <div class="cr-extras">
+      <div class="cr-extras cr-pending">
         <div class="cr-sub">Aggiungi se vuoi</div>
         <div class="cr-chips" id="crExtraChips">
           <!-- Spese e Chi porta cosa per primi (Fil, 2026-11-01: "nessuno sa che esistono"). -->
@@ -376,7 +376,7 @@
 
       <div class="form-error" id="formError"></div>
       <button type="button" class="primary-btn" id="crNextBtn" style="display:none;">Continua</button>
-      <button type="button" class="primary-btn cr-create-btn" id="createEventBtn">Crea l'evento</button>
+      <button type="button" class="primary-btn cr-create-btn cr-pending" id="createEventBtn">Crea l'evento</button>
       <a class="cr-skip-home" id="crSkipHome" href="index.html" style="display:none;">Vai alla home</a>
     </div>
    </div>
@@ -491,7 +491,9 @@
       // mano" nel select). In entrambi i casi i nomi vengono solo COPIATI
       // sull'evento alla creazione (vedi createEventBtn più sotto): la lista
       // resta un elenco tuo, scollegato dall'evento da quel momento in poi.
+      window.setTimeout(function () { document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); }); }, 2500);
       var friendLists = await SeevaData.getFriendLists();
+      if (!document.getElementById('wizardStep1') || !document.getElementById('eventPhotoFile')) return; // pagina gia' lasciata durante l'attesa: non continuare (evitava un errore che ricaricava la pagina)
 
       var dateRowList = document.getElementById('dateRowList');
       var addDateBtn = document.getElementById('addDateBtn');
@@ -1636,6 +1638,7 @@
         }
       });
       if (crWizardOn) showStep(1);
+      document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); });
 
       document.getElementById('step1NextBtn').addEventListener('click', function () {
         step1Error.textContent = '';

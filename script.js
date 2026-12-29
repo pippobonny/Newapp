@@ -1955,6 +1955,10 @@
     var root = document.documentElement;
     var isAndroid = /Android/i.test(navigator.userAgent || '');
     if (!isAndroid || root.classList.contains('seeva-ios')) return;
+    /* Chrome/WebView 108+: con interactive-widget=resizes-content (meta viewport) e' il browser stesso a rimpicciolire la pagina insieme
+       alla tastiera, in modo fluido. Il vecchio calcolo a mano (qui sotto) arrivava a scatti e faceva "vibrare" la schermata (video di Fil). */
+    var chromeV = parseInt(((navigator.userAgent || '').match(/Chrome\/(\d+)/) || [])[1] || '0', 10);
+    if (chromeV >= 108) { root.classList.add('kb-native'); return; }
     var FIELDS = ['INPUT', 'TEXTAREA', 'SELECT'];
     var scrollTimer = null;
 
