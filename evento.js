@@ -2448,6 +2448,8 @@
       var heroObserver = null;
       function bindHeroTitleObserver() {
         var big = document.getElementById('eventHeroTitle');
+        // titoli lunghi (descrizioni scritte nel nome): il carattere si adatta alla lunghezza, mai piu' di 2-3 righe
+        if (big) { var nLen = (big.textContent || '').length; big.style.fontSize = nLen > 70 ? '21px' : nLen > 45 ? '24px' : nLen > 28 ? '28px' : ''; big.style.lineHeight = nLen > 28 ? '1.18' : ''; }
         var small = document.getElementById('eventTitle');
         if (!big || !small || !('IntersectionObserver' in window)) return;
         if (heroObserver) heroObserver.disconnect();
