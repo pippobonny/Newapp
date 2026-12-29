@@ -6212,7 +6212,7 @@ input.shake, textarea.shake, select.shake, .pill-row.shake { animation: fieldSha
 
 
 /* ===== Leggibilita' per chi ha 50 anni: niente testo sotto i 12-13px, tasti alti almeno 44px ===== */
-.seeva-tabbar .nav-label { font-size: 12.5px; }
+.seeva-tabbar .nav-label { font-size: 11px; }
 .hm-row-date .wd { font-size: 12px; }
 .hm-row-st { font-size: 13px; }
 .hm-act-who, .hm-act.is-next .hm-act-sub, .hm-act-meta { font-size: 13.5px; }
@@ -6223,3 +6223,10 @@ input.shake, textarea.shake, select.shake, .pill-row.shake { animation: fieldSha
 .notif-time, .notif-when { font-size: 13px; }
 .hm-act-who, .hm-act-going { font-size: 13.5px !important; }
 [class*="cal-leg"] , [class*="cal-leg"] * { font-size: 13px; }
+
+/* barra in basso piu' piccola (Fil: gia' troppo grossa): meno larga, meno alta, icone piu' piccole */
+.navbar.seeva-tabbar { padding: 4px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+.seeva-tabbar .nav-item { width: 74px; height: 42px; gap: 2px; }
+.seeva-tabbar .nav-item .icon { width: 22px; height: 17px; }
+.seeva-tabbar .nav-item .icon svg { width: 20px; height: 17px; }
+.seeva-tabbar .nav-label { font-size: 10.5px; }
