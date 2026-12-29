@@ -19,9 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Doto:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<meta name="theme-color" content="#FF7A29">
+<meta name="theme-color" content="#3F7D5C">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -68,48 +68,48 @@
   .land-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 14px max(20px, calc((100% - 1000px) / 2)); }
   .land-nav::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s ease;
     background: var(--bg); background: color-mix(in srgb, var(--bg) 82%, transparent);
-    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: 0 1px 0 rgba(58,50,90,.08); }
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: 0 1px 0 rgba(16, 20, 17,.08); }
   .land-nav.scrolled::before { opacity: 1; }
-  .land-logo { display: flex; align-items: center; gap: 10px; font-family: 'Fraunces', serif; font-weight: 700; font-size: 19px; color: var(--ink); }
-  .land-logo-mark { width: 34px; height: 34px; border-radius: 11px; display: block; object-fit: cover; flex-shrink: 0; background: #fff; box-shadow: 0 4px 12px rgba(58,50,90,.15); }
-  .land-nav-login { font-weight: 600; font-size: 14px; color: var(--ink); padding: 9px 16px; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgba(58,50,90,.08); }
+  .land-logo { display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 19px; color: var(--ink); }
+  .land-logo-mark { width: 34px; height: 34px; border-radius: 11px; display: block; object-fit: cover; flex-shrink: 0; background: #fff; box-shadow: 0 4px 12px rgba(16, 20, 17,.15); }
+  .land-nav-login { font-weight: 600; font-size: 14px; color: var(--ink); padding: 9px 16px; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgba(16, 20, 17,.08); }
 
   /* Hero */
   .land-hero { display: grid; grid-template-columns: 1fr; gap: 28px; padding: 18px 20px 36px; max-width: 1040px; margin: 0 auto; text-align: center; }
-  .land-hero h1 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 36px; line-height: 1.1; letter-spacing: -.5px; margin: 0 0 14px; }
+  .land-hero h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; letter-spacing: -.5px; margin: 0 0 14px; }
   .land-hero h1 em { font-style: normal; color: var(--peach); }
   .land-sub { font-size: 16.5px; line-height: 1.55; color: var(--ink-soft); max-width: 420px; margin: 0 auto 24px; }
   .land-stores { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 0 auto; }
-  .land-store { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 18px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(58,50,90,.08); text-align: left; min-height: 56px; }
+  .land-store { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 18px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(16, 20, 17,.08); text-align: left; min-height: 56px; }
   .land-store svg { width: 24px; height: 24px; flex-shrink: 0; }
   .land-store small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-soft); line-height: 1.2; }
   .land-store b { display: block; font-size: 16px; font-weight: 700; line-height: 1.2; }
   .land-store.is-soon { opacity: .75; cursor: default; }
-  .land-store.is-soon small { color: var(--accent-ink); font-weight: 700; }
+  .land-store.is-soon small { color: var(--accent-text); font-weight: 700; }
   /* Su iPhone evidenzia App Store, su Android Google Play */
-  .land-store.is-main { background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(255,122,41,.32); opacity: 1; }
+  .land-store.is-main { background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(63, 125, 92,.32); opacity: 1; }
   .land-store.is-main small { color: rgba(255,255,255,.9); }
   .land-store.is-main.is-soon { opacity: .92; }
   body.is-ios #storeApple, body.is-android #storePlay { order: -1; }
   .land-browser { margin-top: 16px; font-size: 13.5px; color: var(--ink-soft); }
-  .land-browser a { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .land-browser a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Telefono */
-  .land-phone { width: 230px; margin: 0 auto; border-radius: 34px; border: 7px solid var(--surface-dark); background: var(--bg); overflow: hidden; box-shadow: 0 24px 50px rgba(58,50,90,.22); position: relative; }
+  .land-phone { width: 230px; margin: 0 auto; border-radius: 34px; border: 7px solid var(--surface-dark); background: var(--bg); overflow: hidden; box-shadow: 0 24px 50px rgba(16, 20, 17,.22); position: relative; }
   .land-phone img { display: block; width: 100%; height: auto; aspect-ratio: 420 / 747; }
   .land-hero .land-phone { width: 248px; }
 
   /* Titoli sezione */
   .land-head { text-align: center; max-width: 520px; margin: 0 auto 28px; }
-  .land-head h2 { font-family: 'Fraunces', serif; font-weight: 700; font-size: 27px; line-height: 1.15; margin: 0 0 8px; }
+  .land-head h2 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 27px; line-height: 1.15; margin: 0 0 8px; }
   .land-head p { font-size: 15px; color: var(--ink-soft); line-height: 1.5; margin: 0; }
 
   /* 3 passaggi: scorrimento orizzontale su mobile */
   .land-steps { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 20px 18px; margin: 0 -20px; scrollbar-width: none; }
   .land-steps::-webkit-scrollbar { display: none; }
-  .land-step { flex: 0 0 74%; max-width: 300px; scroll-snap-align: center; background: var(--card); border-radius: 24px; padding: 22px 18px 0; box-shadow: 0 2px 10px rgba(58,50,90,.06); text-align: center; overflow: hidden; }
-  .land-step-num { width: 32px; height: 32px; border-radius: 11px; background: var(--peach); color: #fff; font-family: 'Fraunces', serif; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
-  .land-step h3 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; margin: 0 0 6px; }
+  .land-step { flex: 0 0 74%; max-width: 300px; scroll-snap-align: center; background: var(--card); border-radius: 24px; padding: 22px 18px 0; box-shadow: 0 2px 10px rgba(16, 20, 17,.06); text-align: center; overflow: hidden; }
+  .land-step-num { width: 32px; height: 32px; border-radius: 11px; background: var(--peach); color: #fff; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .land-step h3 { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 18px; margin: 0 0 6px; }
   .land-step p { font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 18px; }
   .land-step { display: flex; flex-direction: column; }
   .land-step .land-phone { margin-top: auto; width: 82%; border-bottom: none; border-radius: 26px 26px 0 0; box-shadow: none; height: 230px; }
@@ -117,7 +117,7 @@
 
   /* Funzioni */
   .land-features { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 640px; margin: 0 auto; }
-  .land-feature { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(58,50,90,.06); }
+  .land-feature { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(16, 20, 17,.06); }
   .land-feature-icon { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .land-feature-icon svg { width: 20px; height: 20px; }
   .land-feature h3 { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
@@ -126,22 +126,22 @@
   /* WhatsApp */
   .land-vs { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 640px; margin: 0 auto; }
   .land-vs-col { border-radius: 22px; padding: 20px 20px; }
-  .land-vs-col h3 { font-family: 'Fraunces', serif; font-size: 17px; margin: 0 0 10px; }
+  .land-vs-col h3 { font-family: 'Inter', sans-serif; font-size: 17px; margin: 0 0 10px; }
   .land-vs-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; line-height: 1.4; }
   .land-vs-col li { padding-left: 22px; position: relative; }
   .land-vs-col li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
   .land-vs-no { background: var(--past-soft); color: var(--ink); }
   .land-vs-no li::before { content: "\2715"; color: var(--cancel-ink); }
-  .land-vs-yes { background: var(--peach-soft); color: #3D2244; }
+  .land-vs-yes { background: var(--peach-soft); color: #101411; }
   .land-vs-yes li::before { content: "\2713"; color: var(--confirmed); }
 
   /* Scrivici */
   .land-contact { text-align: center; background: var(--lavender-soft); border-radius: 26px; padding: 34px 20px; max-width: 640px; margin: 0 auto; }
-  .land-contact h2 { font-family: 'Fraunces', serif; font-size: 24px; margin: 0 0 8px; color: #3D2244; }
+  .land-contact h2 { font-family: 'Inter', sans-serif; font-size: 24px; margin: 0 0 8px; color: #101411; }
   .land-contact p { font-size: 14.5px; color: #5A4760; margin: 0 0 18px; line-height: 1.5; }
-  .land-btn { display: inline-block; font-weight: 600; font-size: 15px; padding: 14px 24px; border-radius: 16px; background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(255,122,41,.28); word-break: break-all; }
+  .land-btn { display: inline-block; font-weight: 600; font-size: 15px; padding: 14px 24px; border-radius: 16px; background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(63, 125, 92,.28); word-break: break-all; }
   .land-contact-sub { margin: 16px 0 0; font-size: 13.5px; }
-  .land-contact-sub a { color: #6B3F73; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .land-contact-sub a { color: #2B5E44; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Footer */
   .land-footer { padding: 26px 20px 40px; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }

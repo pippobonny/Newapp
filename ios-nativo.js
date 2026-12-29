@@ -269,8 +269,8 @@
       lockEl.className = 'seeva-lock';
       lockEl.setAttribute('data-no-i18n', '');
       lockEl.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;font-family:Inter,system-ui,sans-serif;';
-      lockEl.innerHTML = '<div style="font:700 34px Fraunces,Georgia,serif;color:#2b2233;">seeva</div>'
-        + '<button type="button" class="seeva-lock-btn" style="visibility:hidden;border:0;border-radius:999px;padding:12px 26px;font:600 15px Inter,system-ui,sans-serif;background:#6B3F73;color:#fff;">' + tr('Sblocca') + '</button>';
+      lockEl.innerHTML = '<div style="font:700 34px Inter, sans-serif;color:#2b2233;">seeva</div>'
+        + '<button type="button" class="seeva-lock-btn" style="visibility:hidden;border:0;border-radius:999px;padding:12px 26px;font:600 15px Inter,system-ui,sans-serif;background:#2B5E44;color:#fff;">' + tr('Sblocca') + '</button>';
       lockEl.querySelector('.seeva-lock-btn').addEventListener('click', unlock);
       (document.body || document.documentElement).appendChild(lockEl);
       unlock();

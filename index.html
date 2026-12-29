@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Doto:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <!-- Pagine vicine precaricate in background (Fil, 2026-07-22): quando tocchi la barra in basso il browser le ha gia' scaricate, il salto si sente piu' veloce. Solo un suggerimento (il browser decide lui se/quando farlo, in base a rete e batteria) -- niente da rompere se lo ignora, es. Safari iOS lo supporta poco. -->
@@ -35,7 +35,7 @@
 <link rel="prefetch" href="crea.html">
 <link rel="prefetch" href="amici.html">
 <link rel="prefetch" href="profilo.html">
-<meta name="theme-color" content="#FF7A29">
+<meta name="theme-color" content="#3F7D5C">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -270,7 +270,7 @@
         if (!todo.length && !upcoming.length && !mine.undecided.length && !homeEvents.length && !cancelledCount) {
           try { SeevaData.trackStep('home_first_shown', true); } catch (err) { /* contatore anonimo */ }
           html += '<div class="hm-section">'
-            + '<a href="crea.html?primo=1" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="display:block; text-decoration:none; color:var(--ink); background:var(--card); border-radius:22px; padding:22px 20px; margin-top:12px; box-shadow:0 2px 12px rgba(58,50,90,0.07); text-align:center;">'
+            + '<a href="crea.html?primo=1" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="display:block; text-decoration:none; color:var(--ink); background:var(--card); border-radius:22px; padding:22px 20px; margin-top:12px; box-shadow:0 2px 12px rgba(16, 20, 17,0.07); text-align:center;">'
             + '<span style="font-size:34px; display:block; margin-bottom:6px;">🍕</span>'
             + '<b style="font-size:18px; display:block;">Organizza il tuo primo evento</b>'
             + '<span style="display:block; font-size:14px; color:var(--ink-soft); margin:6px 0 14px; line-height:1.5;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span>'

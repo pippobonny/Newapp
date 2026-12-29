@@ -73,7 +73,7 @@
       function eventMissingHTML() {
         return '<div style="text-align:center; padding:36px 4px 0;">'
           + '<div style="font-size:48px; margin-bottom:6px;">🔍</div>'
-          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + t('Questo evento non c\'è più') + '</div>'
+          + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + t('Questo evento non c\'è più') + '</div>'
           + '<div class="card-date" style="margin:0 8px 18px;">' + t('Potrebbe essere stato cancellato, oppure il link non è più valido.') + '</div>'
           + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">' + t('Cosa puoi fare') + '</div>'
           + '<div class="card-date" style="margin:0; line-height:1.6;">' + t('• Chiedi a chi ti ha invitato di rimandarti il link') + '<br>' + t('• Se hai già un profilo, cerca l\'evento nella tua Home') + '</div></div>'
@@ -1074,7 +1074,7 @@
         // Riga di foto sovrapposte + conteggi (Fil, 2026-10-26), al posto
         // delle bolle grandi e delle righe "Forse: …" / "Non hanno ancora
         // risposto: …". Il dettaglio (con le note) è nel popup.
-        var FACE_COLORS = ['#FF7A29', '#6B3F73', '#9C6BA3', '#4F8B5C'];
+        var FACE_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#4F8B5C'];
         var facesHTML = attendeeNames.slice(0, 5).map(function (name, i) {
           var url = attendeeAvatars[name.toLowerCase()];
           var ini = (name.trim().charAt(0) || '?').toUpperCase();
@@ -1929,7 +1929,7 @@
         // Tap per vederla a schermo intero (Fil, 2026-07-10): cursor:zoom-in
         // per far capire che è cliccabile, vedi openPhotoLightbox più sotto.
         var photoHTML = event.photoUrl
-          ? '<img id="eventPhotoImg" src="' + SeevaData.escapeHTML(event.photoUrl) + '" alt="" decoding="async" fetchpriority="high" style="width:100%; height:160px; object-fit:cover; border-radius:18px; margin-bottom:16px; box-shadow:0 6px 18px rgba(58,50,90,0.14); cursor:zoom-in;">'
+          ? '<img id="eventPhotoImg" src="' + SeevaData.escapeHTML(event.photoUrl) + '" alt="" decoding="async" fetchpriority="high" style="width:100%; height:160px; object-fit:cover; border-radius:18px; margin-bottom:16px; box-shadow:0 6px 18px rgba(16, 20, 17,0.14); cursor:zoom-in;">'
           : '';
 
         // Con più location proposte, quella "vera" da mostrare qui non è più
@@ -2044,7 +2044,7 @@
         if (roster.rows.length) {
           var availableRows = roster.rows.filter(function (r) { return r.statusKey === 'available'; });
           var avatarSource = availableRows.length ? availableRows : roster.rows;
-          var AVATAR_TILE_COLORS = ['#FF7A29', '#6B3F73', '#9C6BA3', '#4F8B5C'];
+          var AVATAR_TILE_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#4F8B5C'];
           var avatarsHTML = avatarSource.slice(0, 3).map(function (r, i) {
             var initial = (r.name || '?').trim().charAt(0).toUpperCase() || '?';
             // Foto vera se c'è (2026-10-14), altrimenti l'iniziale colorata.
@@ -2101,7 +2101,7 @@
         var commentsSeenCount = 0;
         try { commentsSeenCount = parseInt(localStorage.getItem(commentsSeenKey), 10) || 0; } catch (err) { /* ignora */ }
         var commentsUnseenCount = Math.max(0, allComments.length - commentsSeenCount);
-        var COMMENT_AVATAR_COLORS = ['#FF7A29', '#6B3F73', '#9C6BA3', '#4F8B5C'];
+        var COMMENT_AVATAR_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#4F8B5C'];
 
         function commentAvatarColor(name) {
           var code = (name || '?').trim().toLowerCase().charCodeAt(0) || 0;
@@ -2281,7 +2281,7 @@
         var orgPhoto = attendeeAvatars[orgName.trim().toLowerCase()];
         var orgFaceHTML = orgPhoto
           ? '<span class="face"><img src="' + SeevaData.escapeHTML(orgPhoto) + '" alt=""></span>'
-          : '<span class="face" style="background:#6B3F73;">' + SeevaData.escapeHTML((orgName.trim().charAt(0) || '?').toUpperCase()) + '</span>';
+          : '<span class="face" style="background:#2B5E44;">' + SeevaData.escapeHTML((orgName.trim().charAt(0) || '?').toUpperCase()) + '</span>';
         var heroBannerHTML = event.photoUrl ? photoHTML
           : '<div class="event-hero-banner"><span>' + eventEmojiFor(event.name) + '</span></div>';
         var invitedByHTML = ''

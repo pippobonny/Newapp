@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Doto:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
 <!-- Pagine vicine precaricate in background (Fil, 2026-07-22): quando tocchi la barra in basso il browser le ha gia' scaricate, il salto si sente piu' veloce. Solo un suggerimento (il browser decide lui se/quando farlo, in base a rete e batteria) -- niente da rompere se lo ignora, es. Safari iOS lo supporta poco. -->
@@ -19,7 +19,7 @@
 <link rel="prefetch" href="eventi.html">
 <link rel="prefetch" href="crea.html">
 <link rel="prefetch" href="amici.html">
-<meta name="theme-color" content="#FF7A29">
+<meta name="theme-color" content="#3F7D5C">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -252,7 +252,7 @@
           <div class="name profile-name" id="profileNameText" data-no-i18n style="display:none;"></div>
           <div id="profileNameEdit">
             <div class="field">
-              <input type="text" id="profileNameInput" placeholder="Come ti chiami?" style="text-align:center; font-family:'Fraunces',serif; font-size:18px; font-weight:600;">
+              <input type="text" id="profileNameInput" placeholder="Come ti chiami?" style="text-align:center; font-family:'Inter', sans-serif; font-size:18px; font-weight:600;">
             </div>
             <div class="email">Il nome utente è pubblico: lo vedono tutti negli eventi</div>
           </div>
@@ -628,7 +628,7 @@
          posizione/rotazione/durata randomizzate, tolti da soli dal DOM a
          animazione finita. */
       function launchConfetti() {
-        var colors = ['#FF7A29', '#6B3F73', '#9C6BA3', '#FFB35C', '#FFE3C7'];
+        var colors = ['#3F7D5C', '#2B5E44', '#6DB88E', '#E3A82B', '#E1EFE6'];
         var overlay = document.createElement('div');
         overlay.className = 'confetti-overlay';
         document.body.appendChild(overlay);

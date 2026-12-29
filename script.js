@@ -942,7 +942,7 @@
     phone.appendChild(canvas);
 
     var ctx = canvas.getContext('2d');
-    var colors = ['#FF7A29', '#6B3F73', '#FFB35C', '#9C6BA3', '#3D2244'];
+    var colors = ['#3F7D5C', '#2B5E44', '#E3A82B', '#6DB88E', '#101411'];
 
     var originRect = originEl ? originEl.getBoundingClientRect() : rect;
     var originX = originRect.left - rect.left + originRect.width / 2;
@@ -3186,18 +3186,18 @@
     var css = document.createElement('style');
     css.textContent =
       '#bdayOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;' +
-      'background:radial-gradient(circle at 30% 20%,#FF9A4D 0%,#FF7A29 35%,#6B3F73 100%);overflow:hidden;opacity:0;transition:opacity .4s ease}' +
+      'background:radial-gradient(circle at 30% 20%,#FF9A4D 0%,#3F7D5C 35%,#2B5E44 100%);overflow:hidden;opacity:0;transition:opacity .4s ease}' +
       '#bdayOverlay.show{opacity:1}' +
       '#bdayOverlay .bday-card{position:relative;z-index:1;max-width:360px;width:100%;text-align:center;color:#fff;' +
-      'padding:30px 22px;border-radius:28px;background:rgba(61,34,68,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.18);' +
+      'padding:30px 22px;border-radius:28px;background:rgba(16, 20, 17,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.18);' +
       'transform:scale(.85);transition:transform .6s cubic-bezier(.2,1.4,.4,1)}' +
       '#bdayOverlay.show .bday-card{transform:scale(1)}' +
       '#bdayOverlay .bday-cake{font-size:84px;line-height:1;margin-bottom:12px;animation:bdayBounce 1.6s ease-in-out infinite}' +
-      '#bdayOverlay h1{font-family:Fraunces,serif;font-size:36px;line-height:1.1;margin:0 0 14px;color:#fff}' +
+      '#bdayOverlay h1{font-family:Inter, sans-serif;font-size:36px;line-height:1.1;margin:0 0 14px;color:#fff}' +
       '#bdayOverlay p{font-family:Inter,sans-serif;font-size:17px;line-height:1.5;margin:0 0 10px;color:#fff;opacity:.95}' +
       '#bdayOverlay .bday-sign{font-style:italic;opacity:.85;margin-top:18px}' +
       '#bdayOverlay button{margin-top:20px;border:0;border-radius:999px;padding:14px 34px;font:600 17px Inter,sans-serif;' +
-      'background:#fff;color:#6B3F73;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}' +
+      'background:#fff;color:#2B5E44;box-shadow:0 8px 24px rgba(0,0,0,.2);cursor:pointer}' +
       '#bdayOverlay .bday-rain{position:absolute;inset:0;z-index:0;pointer-events:none}' +
       '#bdayOverlay .bday-c{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:bdayFall linear infinite}' +
       '@keyframes bdayFall{to{transform:translateY(110vh) rotate(720deg)}}' +
@@ -3220,7 +3220,7 @@
     var rain = document.createElement('div');
     rain.className = 'bday-rain';
     ov.insertBefore(rain, ov.firstChild);
-    var colors = ['#FFFFFF', '#FFE3C7', '#FFB35C', '#EFE3F0', '#9C6BA3', '#FFD23F'];
+    var colors = ['#FFFFFF', '#E1EFE6', '#E3A82B', '#E4EEE8', '#6DB88E', '#FFD23F'];
     for (var i = 0; i < 60; i++) {
       var c = document.createElement('span');
       c.className = 'bday-c';

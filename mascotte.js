@@ -15,7 +15,7 @@
     + '<linearGradient id="mFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B3A0CE"/><stop offset="1" stop-color="#9984BA"/></linearGradient>'
     + '<linearGradient id="mBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A794C4"/><stop offset="1" stop-color="#8670A6"/></linearGradient>'
     + '<linearGradient id="mMask" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2D57"/><stop offset="1" stop-color="#2E1A38"/></linearGradient>'
-    + '<radialGradient id="mShadow"><stop offset="0" stop-color="#3D2244" stop-opacity=".22"/><stop offset="1" stop-color="#3D2244" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="mShadow"><stop offset="0" stop-color="#101411" stop-opacity=".22"/><stop offset="1" stop-color="#101411" stop-opacity="0"/></radialGradient>'
     + '</defs>'
     + '<g class="m-all">'
     // coda
@@ -50,7 +50,7 @@
     + '<path class="m-mouth m-mouth-open" d="M106 148 Q120 148 134 148 Q132 168 120 168 Q108 168 106 148Z" fill="#E56F7B" stroke="#2E1A38" stroke-width="3" stroke-linejoin="round"/>'
     + '<path class="m-tongue" d="M113 160 Q120 154 127 160 Q125 167 120 167 Q115 167 113 160Z" fill="#FFB3B8"/>'
     + '<path d="M120 142 V149" stroke="#2E1A38" stroke-width="3.2" stroke-linecap="round"/>'
-    + '<ellipse class="m-cheek" cx="70" cy="136" rx="8" ry="5.5" fill="#FF7A29" opacity=".3"/><ellipse class="m-cheek" cx="170" cy="136" rx="8" ry="5.5" fill="#FF7A29" opacity=".3"/>'
+    + '<ellipse class="m-cheek" cx="70" cy="136" rx="8" ry="5.5" fill="#3F7D5C" opacity=".3"/><ellipse class="m-cheek" cx="170" cy="136" rx="8" ry="5.5" fill="#3F7D5C" opacity=".3"/>'
     + '<g fill="#8670A6"><circle cx="103" cy="140" r="1.5"/><circle cx="98" cy="146" r="1.5"/><circle cx="137" cy="140" r="1.5"/><circle cx="142" cy="146" r="1.5"/></g>'
     + '<path class="m-tear" d="M168 124 Q173 133 168 138 Q163 133 168 124Z" fill="#9FD2F2"/>'
     + '</g>'

@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Doto:wght@900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#FF7A29">
+<meta name="theme-color" content="#3F7D5C">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -46,7 +46,7 @@
   /* Giorni da votare nell'invito (Fil, 2026-10-25): riquadri bianchi ben
      visibili, verdi quando scelti (in evento.html stanno dentro una card,
      qui sono sullo sfondo della pagina). */
-  #inviteDayGrid .day-card { background: var(--card); box-shadow: 0 2px 8px rgba(58,50,90,0.08); padding: 12px 4px 10px; }
+  #inviteDayGrid .day-card { background: var(--card); box-shadow: 0 2px 8px rgba(16, 20, 17,0.08); padding: 12px 4px 10px; }
   #inviteDayGrid .day-card.selected { background: var(--mint-soft); border-color: var(--mint); }
 </style>
 </head>
@@ -86,7 +86,7 @@
           : (kind === 'missing' ? 'Il link sembra incompleto: forse è stato copiato a metà.' : 'L\'evento potrebbe essere stato cancellato, oppure il link non è più valido.');
         contentEl.innerHTML = '<div style="text-align:center; padding:36px 4px 0;">'
           + '<div style="font-size:48px; margin-bottom:6px;">' + (kind === 'net' ? '📡' : '🔍') + '</div>'
-          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + title + '</div>'
+          + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + title + '</div>'
           + '<div class="card-date" style="margin:0 8px 18px;">' + text + '</div>'
           + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">Cosa puoi fare</div>'
           + '<div class="card-date" style="margin:0; line-height:1.6;">• Chiedi a chi ti ha invitato di rimandarti il link<br>• Se hai già un profilo, cerca l\'evento nella tua Home</div></div>'
@@ -158,8 +158,8 @@
         contentEl.innerHTML = ''
           + '<div style="text-align:center; padding:14px 6px 4px;">'
           + '<div style="margin-bottom:14px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="38" height="38"><path d="M12 3.5l2.1 4.6 5 .5-3.8 3.4 1.1 5-4.4-2.6-4.4 2.6 1.1-5-3.8-3.4 5-.5z"></path></svg></div>'
-          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:12.5px; letter-spacing:0.06em; color:var(--peach); text-transform:uppercase; margin-bottom:14px;">seeva</div>'
-          + '<div style="font-family:\'Fraunces\',serif; font-weight:600; font-size:19px; line-height:1.35; margin-bottom:14px;">'
+          + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:12.5px; letter-spacing:0.06em; color:var(--peach); text-transform:uppercase; margin-bottom:14px;">seeva</div>'
+          + '<div style="font-family:\'Inter\', sans-serif; font-weight:600; font-size:19px; line-height:1.35; margin-bottom:14px;">'
           + SeevaData.escapeHTML(ownerLabel) + ' ti ha invitato a<br>"' + SeevaData.escapeHTML(event.name) + '"'
           + '</div>'
           + '<div style="font-size:13.5px; line-height:1.55; color:var(--lavender-ink); margin-bottom:22px; padding:0 6px;">seeva è una nuova app per organizzare eventi con gli amici senza i mille messaggi nel gruppo: rispondi con due tap quando puoi, gratis, senza pubblicità.</div>'
@@ -355,7 +355,7 @@
           + '<div class="card-date" style="margin:0 2px 16px;">Hai scelto <b>' + SeevaData.escapeHTML(friend.name) + '</b>. Vuoi accedere con un account già esistente o registrarne uno nuovo?</div>'
           + '<div style="display:flex; gap:10px; margin-bottom:8px;">'
           + '<button type="button" class="primary-btn" id="goLoginBtn" style="flex:1; margin-bottom:0;">Accedi</button>'
-          + '<button type="button" class="primary-btn" id="goRegisterBtn" style="flex:1; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(58,50,90,0.06);">Registrati</button>'
+          + '<button type="button" class="primary-btn" id="goRegisterBtn" style="flex:1; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(16, 20, 17,0.06);">Registrati</button>'
           + '</div>'
           + '<div style="text-align:center; margin-bottom:8px;"><span class="signup-skip-link" id="guestModeLink">Senza login</span></div>'
           + '<div class="field-hint" style="text-align:center; margin:0 8px 16px;">Con un profilo ritrovi tutti i tuoi eventi in un posto solo. Senza, resti visibile solo per questo evento.</div>'
@@ -635,7 +635,7 @@
         return ''
           + '<div style="font-size:13.5px; color:var(--ink-soft); margin:0 2px 10px;">' + SeevaData.escapeHTML(tr('{name} ti ha invitato', { name: ownerLabel })) + '</div>'
           + photoHTML
-          + '<div data-no-i18n style="font-family:\'Fraunces\',serif; font-weight:700; font-size:24px; line-height:1.25; margin:0 2px 12px;">' + SeevaData.escapeHTML(event.name) + '</div>'
+          + '<div data-no-i18n style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:24px; line-height:1.25; margin:0 2px 12px;">' + SeevaData.escapeHTML(event.name) + '</div>'
           + '<div class="settings-row" style="cursor:default; margin-bottom:8px;"><div class="left">📅 ' + SeevaData.escapeHTML(whenLabel) + '</div></div>'
           + (place ? '<div class="settings-row" style="cursor:default; margin-bottom:8px;"><div class="left" data-no-i18n>📍 ' + SeevaData.escapeHTML(place) + '</div></div>' : '')
           + descHTML
@@ -927,7 +927,7 @@
         contentEl.innerHTML = ''
           + '<div style="text-align:center; padding:18px 6px 6px;">'
           + '<div style="font-size:40px; margin-bottom:6px;">🎉</div>'
-          + '<div style="font-family:\'Fraunces\',serif; font-weight:700; font-size:24px; margin-bottom:8px;">Fatto!</div>'
+          + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:24px; margin-bottom:8px;">Fatto!</div>'
           + '<div style="font-size:15px; margin-bottom:4px;">' + SeevaData.escapeHTML(answerLine) + '</div>'
           + '<div class="card-date" style="margin:0 0 18px;">' + SeevaData.escapeHTML(tr('{owner} lo vede subito. Puoi cambiare idea quando vuoi.', { owner: ownerLabel })) + '</div>'
           + '</div>'
@@ -936,7 +936,7 @@
           + '<div class="share-box" style="text-align:center; margin-top:18px;">'
           + '<div class="share-label" style="margin-bottom:8px;">Quando organizzi tu, seeva ti torna comodo</div>'
           + '<div class="card-date" style="margin:0 0 12px;">' + (storeUrl ? 'Scaricala adesso, ci vuole un minuto. Se non la usi, resta lì. Ma al prossimo invito rispondi subito, senza altri messaggi.' : 'Crealo adesso, ci vuole un minuto. Se non lo usi, resta lì. Ma al prossimo invito rispondi subito, senza altri messaggi.') + '</div>'
-          + '<a class="primary-btn" href="' + (storeUrl || 'profilo.html') + '" onclick="SeevaData.trackStep(\'invite_profile_tapped\')" style="display:block; text-decoration:none; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(58,50,90,0.08);">' + (storeUrl ? 'Scarica l\'app' : 'Crea il profilo') + '</a>'
+          + '<a class="primary-btn" href="' + (storeUrl || 'profilo.html') + '" onclick="SeevaData.trackStep(\'invite_profile_tapped\')" style="display:block; text-decoration:none; margin-bottom:0; background:var(--card); color:var(--ink); box-shadow:0 2px 8px rgba(16, 20, 17,0.08);">' + (storeUrl ? 'Scarica l\'app' : 'Crea il profilo') + '</a>'
           + '</div>';
 
         if (window.SeevaUI) window.SeevaUI.refresh();

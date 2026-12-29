@@ -14,7 +14,7 @@
   function esc(s) { return D().escapeHTML(String(s == null ? '' : s)); }
   function locale() { return (global.SeevaI18n && global.SeevaI18n.locale) ? global.SeevaI18n.locale() : 'it-IT'; }
 
-  var NAME_COLORS = ['#C85A0A', '#6B3F73', '#2F7D52', '#2D6CA2', '#A23B72', '#8A6D00', '#B3402F', '#4F5BA6'];
+  var NAME_COLORS = ['#2E6A4A', '#2B5E44', '#2F7D52', '#2D6CA2', '#A23B72', '#8A6D00', '#B3402F', '#4F5BA6'];
   var QUICK_EMOJI = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
   var POLL_MS = 3000;
   var MAX_REC_MS = 5 * 60 * 1000;
