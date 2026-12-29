@@ -1,0 +1,100 @@
+# APK di prova del NUOVO STILE (ramo nuovo-stile), 2026-12-29.
+# NON tocca "apk-test" ne' "play-store": pubblica solo il file seeva-nuovo-stile.apk
+# nella release "apk-nuovo-stile". Parte SOLO se il messaggio del salvataggio contiene
+# [apk] (oppure a mano da Actions). Non parte mai da main.
+name: APK Android nuovo stile
+
+on:
+  push:
+    branches: [nuovo-stile]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-nuovo-stile
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[apk]')
+    runs-on: ubuntu-latest
+    env:
+      HAS_STORE_KEY: ${{ secrets.SEEVA_UPLOAD_KEYSTORE != '' }}
+      # "Continua con Google" nativo (2026-11-29): Client ID Web di Google,
+      # variabile (non segreto) in Settings > Secrets and variables > Actions >
+      # Variables. Se manca, l'app si costruisce lo stesso, col tasto Google nascosto.
+      GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # File riservati (2026-12-02): il repo e' pubblico, quindi google-services.json
+      # e la chiave di firma di prova NON stanno piu' in git. Si ricreano dai segreti
+      # GOOGLE_SERVICES_JSON_B64 e SEEVA_TEST_KEYSTORE_B64 (base64). Se un segreto
+      # manca e il file e' ancora nel repo, si usa quello del repo.
+      - name: Ricrea i file riservati
+        env:
+          GS_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          KS_B64: ${{ secrets.SEEVA_TEST_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$GS_B64" ]; then echo "$GS_B64" | base64 -d > _app_android/android/app/google-services.json; fi
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > _app_android/android/app/seeva-test.keystore; fi
+          test -s _app_android/android/app/google-services.json || { echo "ERRORE: manca google-services.json (segreto GOOGLE_SERVICES_JSON_B64)"; exit 1; }
+          test -s _app_android/android/app/seeva-test.keystore || { echo "ERRORE: manca seeva-test.keystore (segreto SEEVA_TEST_KEYSTORE_B64)"; exit 1; }
+
+      # Versione unica (file VERSION nella radice, usato anche da iPhone)
+      - name: Leggi la versione
+        run: echo "SEEVA_VERSION=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          # 2026-10-26: Gradle resta salvato tra una costruzione e l'altra
+          # (il 26/10 era fallita proprio scaricandolo da GitHub)
+          cache: gradle
+
+      - name: Build del sito (dist/)
+        run: |
+          npm install --no-audit --no-fund
+          node build.mjs
+
+      - name: Copia i file nell'app Android
+        working-directory: _app_android
+        run: |
+          npm install --no-audit --no-fund
+          node prepara-web.mjs
+          npx cap sync android
+
+      # Se lo scaricamento di Gradle fallisce (succede, è un intoppo di
+      # GitHub), riprova fino a 3 volte prima di arrendersi.
+      - name: Prepara Gradle (con nuovi tentativi)
+        working-directory: _app_android/android
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew --version --no-daemon && exit 0; echo "Tentativo $i fallito, riprovo tra 20 secondi"; sleep 20; done
+          exit 1
+
+      - name: Compila l'APK
+        working-directory: _app_android/android
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/seeva-nuovo-stile.apk"
+
+      - name: "Pubblica su Releases (release a parte, apk-nuovo-stile)"
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-nuovo-stile
+          name: "seeva APK di prova, NUOVO STILE"
+          prerelease: true
+          make_latest: false
+          target_commitish: ${{ github.sha }}
+          body: |
+            APK di prova del nuovo stile, n. ${{ github.run_number }} (ramo nuovo-stile, commit ${{ github.sha }}).
+            Da installare sul telefono Android (consenti "origini sconosciute"). Non sostituisce "seeva APK di prova".
+          files: seeva-nuovo-stile.apk
