@@ -6361,3 +6361,32 @@ button.hm-cal-d { appearance: none; -webkit-appearance: none; border: 0; backgro
 @keyframes crFade { from { opacity: 0; } }
 .cr-section, .cr-extras { animation: crFade .2s ease-out both !important; }
 .cr-section:nth-of-type(2), .cr-section:nth-of-type(3), .cr-extras { animation-delay: 0s !important; }
+
+
+/* ===== Profilo, Notifiche, Eventi passati: piu' aria ai bordi e righe piu' alte (Fil: "spiaccicate verso il bordo") ===== */
+html[data-page="profilo.html"] .content, html[data-page="notifiche.html"] .content, html[data-page="passati.html"] .content { padding-left: 26px; padding-right: 26px; padding-top: 12px; }
+html[data-page="profilo.html"] .header, html[data-page="notifiche.html"] .header, html[data-page="passati.html"] .header { padding-left: 24px; padding-right: 24px; padding-top: 6px; gap: 14px; }
+html[data-page="profilo.html"] a.back-btn, html[data-page="notifiche.html"] a.back-btn, html[data-page="passati.html"] a.back-btn { left: 20px; top: 18px; }
+html[data-page="profilo.html"] .header-title, html[data-page="notifiche.html"] .header-title, html[data-page="passati.html"] .header-title { padding-left: 0; font-size: 28px; }
+html[data-page="profilo.html"] .settings-row { padding-top: 18px; padding-bottom: 18px; font-size: 17px; }
+html[data-page="profilo.html"] .settings-group { margin-top: 18px; }
+html[data-page="notifiche.html"] .notif-item { padding: 18px 2px; gap: 14px; }
+html[data-page="notifiche.html"] .notif-text { font-size: 16px; line-height: 1.4; }
+html[data-page="notifiche.html"] .section-title { margin: 14px 2px 6px; }
+html[data-page="passati.html"] .card.past-row { padding: 16px 2px; }
+html[data-page="profilo.html"] .profile-hero, html[data-page="profilo.html"] .avatar-big { margin-top: 10px; margin-bottom: 14px; }
+
+
+/* Crea: la riga "Passo 1 di 3" occupa il suo posto fin dall'inizio, cosi' quando compare il testo non spinge giu' il resto */
+.cr-stepline { min-height: 1.45em; }
+
+/* Comparsa a puntini rimessa (piu' veloce) su titoli di Crea e dell'evento; il riquadro della Home resta senza */
+@keyframes pxReveal2 { from { --pxp: 0%; } to { --pxp: 150%; } }
+.cr-section-title, .event-hero-title {
+  -webkit-mask-image: radial-gradient(circle farthest-corner at 50% 50%, #000 var(--pxp), transparent calc(var(--pxp) + 1px)) !important;
+  mask-image: radial-gradient(circle farthest-corner at 50% 50%, #000 var(--pxp), transparent calc(var(--pxp) + 1px)) !important;
+  -webkit-mask-size: 7px 7px; mask-size: 7px 7px;
+  animation: pxReveal2 0.38s steps(7, end) both !important;
+}
+.header-title { animation-duration: 0.38s; }
+@media (prefers-reduced-motion: reduce) { .cr-section-title, .event-hero-title { -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; } }

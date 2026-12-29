@@ -605,6 +605,7 @@
   // fatto nulla. Questa variabile riflette invece la tab REALMENTE montata
   // in questo momento, aggiornata solo a swap avvenuto.
   var spaTrackedFile = currentFile();
+  try { document.documentElement.setAttribute('data-page', spaTrackedFile); } catch (err) { /* ignora */ }
 
   async function spaRenderView(targetFile, historyUrl, direction, updateHistory) {
     if (spaBusy) return;
@@ -635,6 +636,7 @@
       screen.innerHTML = view.screenHTML;
       document.title = view.title;
       spaTrackedFile = targetFile;
+      try { document.documentElement.setAttribute('data-page', targetFile); } catch (err) { /* ignora */ }
 
       // Il .content nuovo appena inserito è un elemento DIVERSO da quello
       // di prima (rimpiazzato con l'innerHTML qui sopra): il pan-y messo
