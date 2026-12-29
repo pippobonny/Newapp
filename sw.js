@@ -53,7 +53,7 @@ self.addEventListener('activate', function (event) {
    rete. Le pagine, data.js, script.js e style.css NON passano da qui: si
    scaricano sempre aggiornati, così dopo un push nessuno resta con un mix di
    file vecchi e nuovi. */
-var STATIC_CACHE = 'seeva-static-v2';
+var STATIC_CACHE = 'seeva-static-v3'; // v3 (2026-12-29, nuovo stile): icone, logo e immagini del sito sono cambiati con lo stesso nome file; cambiando il nome le vecchie copie vengono buttate
 var MAX_CACHED = 250;
 
 function isCacheable(url) {
