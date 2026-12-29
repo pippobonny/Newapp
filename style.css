@@ -6266,3 +6266,6 @@ body:has(input:focus, textarea:focus, select:focus) #createEventBtn { position: 
 .card-swipe-wrap.past-wrap { background: var(--bg); }
 
 .cr-section .date-typed input.date-typed-text.has-error { border-bottom-color: var(--err) !important; color: var(--err); }
+
+/* Crea: i tasti non galleggiano piu' (coprivano righe e chip, Fil 29/12): stanno in fondo ai contenuti, con spazio sopra la barra */
+#crNextBtn, #createEventBtn { position: static !important; box-shadow: none !important; margin-top: 22px; margin-bottom: 120px; }
