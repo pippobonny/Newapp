@@ -1165,7 +1165,7 @@
           labelText = rel === 'oggi' ? 'Oggi' : rel === 'domani' ? 'Domani' : 'Quando';
           subText = votesForBest ? (votesForBest === 1 ? t('1 ci sarà') : t('{n} ci saranno', { n: votesForBest })) : '';
         } else {
-          labelText = 'La data più votata';
+          labelText = 'Più votata';
           subText = votesForBest === 1 ? t('1 c\'è · non ancora confermata') : t('{n} ci sono · non ancora confermata', { n: votesForBest });
           // Scadenza del voto (Fil, 2026-10-03), vedi computeEventStatus.
           if (info.voteDeadlineLabel) {

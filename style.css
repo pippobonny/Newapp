@@ -6154,3 +6154,4 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .info-tile-value { font-size: 17px; font-weight: 650; text-align: right; }
 .info-tile-chevron { color: var(--ink-soft); font-size: 22px; }
 .status-legend { padding: 0 2px; }
+.event-info-card .confirmed-date-card.is-leading .confirmed-date-value { font-size: 16px; }
