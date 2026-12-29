@@ -5851,3 +5851,12 @@ html[lang="en"] a.back-btn::after { content: 'Back'; }
 .event-info-card > * + * { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
 .event-info-card .confirmed-date-card, .event-info-row { padding: 12px 2px; }
 a.back-btn::after { font-size: 13.5px; line-height: 1; color: var(--ink); }
+
+/* Home: saluto a sinistra, campanella e iniziale a destra (come nel disegno) */
+.home-header { display: flex; align-items: center; gap: 10px; }
+.home-header .profile { display: contents; }
+.home-header .greeting { order: 0; flex: 1; min-width: 0; }
+.home-header .bell { order: 1; }
+.home-header .avatar { order: 2; width: 44px; height: 44px; font-size: 18px; }
+.hm-act-going { font-size: 13.5px; color: var(--hero-soft); margin-top: 4px; }
+a.hm-act-btn { text-decoration: none; }

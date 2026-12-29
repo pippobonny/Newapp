@@ -243,10 +243,13 @@
         }
 
         var upcoming = mine.agenda.slice().sort(function (a, b) { return a.dateISO < b.dateISO ? -1 : 1; });
+        var heroNext = (!todo.length && upcoming.length) ? upcoming[0] : null;
+        var rest = heroNext ? upcoming.slice(1) : upcoming;
+        if (heroNext) html += nextHeroHTML(heroNext);
         var weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate() + 7);
         var weekEndISO = weekEnd.getFullYear() + '-' + ('0' + (weekEnd.getMonth() + 1)).slice(-2) + '-' + ('0' + weekEnd.getDate()).slice(-2);
-        var thisWeek = upcoming.filter(function (i) { return i.dateISO && i.dateISO <= weekEndISO; });
-        var later = upcoming.filter(function (i) { return thisWeek.indexOf(i) === -1; });
+        var thisWeek = rest.filter(function (i) { return i.dateISO && i.dateISO <= weekEndISO; });
+        var later = rest.filter(function (i) { return thisWeek.indexOf(i) === -1; });
         // 2026-11-27: widget iPhone "Il prossimo evento" (lo ascolta ios-nativo.js, solo nell'app)
         try { window.dispatchEvent(new CustomEvent('seeva:next-event', { detail: upcoming[0] || null })); } catch (err) { /* ignora */ }
         if (thisWeek.length) {
@@ -300,6 +303,33 @@
         if (window.SeevaUI) window.SeevaUI.refresh();
       }
 
+      /* Nuovo stile: quante persone hanno detto che ci sono per la data decisa. */
+      function goingCount(ev, optId) {
+        if (!optId) return 0;
+        return (ev.participants || []).filter(function (p) { return (p.availableDateOptionIds || []).indexOf(optId) !== -1; }).length;
+      }
+      function goingLine(n) {
+        return n ? '<div class="hm-act-going">' + SeevaData.escapeHTML(n === 1 ? t('1 ci sarà') : t('{n} ci saranno', { n: n })) + '</div>' : '';
+      }
+      /* Senza inviti da rispondere, il riquadro grande e' il prossimo evento (disegno concordato con Fil). */
+      function nextHeroHTML(item) {
+        var esc = SeevaData.escapeHTML, ev = item.event;
+        var href = 'evento.html?id=' + encodeURIComponent(ev.id);
+        var when = item.dateISO ? SeevaData.formatDateTimeLabel(item.dateISO, ev.eventTime) : '';
+        var place = '';
+        try { place = SeevaData.resolveEventLocation(ev).address || ''; } catch (err) { place = ''; }
+        var optId = (item.info && item.info.bestOption && item.info.bestOption.id) || ((ev.dateOptions || [])[0] || {}).id;
+        return '<div class="hm-swipe" data-keep-scroll="1"><div class="hm-act my-card">'
+          + '<a class="hm-act-top" href="' + href + '">'
+          + '<div class="hm-act-who">' + esc(t('Il tuo prossimo evento')) + '</div>'
+          + '<div class="hm-act-name" data-no-i18n>' + esc(ev.name) + '</div>'
+          + '<div class="hm-act-when">' + esc(when) + (place ? '<span class="hm-act-place" data-no-i18n> · ' + esc(place) + '</span>' : '') + '</div>'
+          + goingLine(goingCount(ev, optId))
+          + '</a>'
+          + '<div class="hm-act-row"><a class="hm-act-btn is-yes" href="' + href + '">' + esc(t('Apri l\'evento')) + '</a></div>'
+          + '</div></div>';
+      }
+
       function actionCardHTML(item) {
         var esc = SeevaData.escapeHTML;
         var ev = item.event;
@@ -330,6 +360,7 @@
           + '<div class="hm-act-who" data-no-i18n>' + esc(who) + '</div>'
           + '<div class="hm-act-name" data-no-i18n>' + esc(ev.name) + '</div>'
           + '<div class="hm-act-when">' + esc(when) + (place ? '<span class="hm-act-place" data-no-i18n> · ' + esc(place) + '</span>' : '') + '</div>'
+          + (item.kind === 'fixed' || item.kind === 'open' ? goingLine(goingCount(ev, item.optionId)) : '')
           + '</a>'
           + body
           + '</div>';
