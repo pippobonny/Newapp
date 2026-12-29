@@ -5885,3 +5885,7 @@ a.hm-act-btn { text-decoration: none; }
 
 /* Crea evento con la barra piccola: il titolo lascia posto alla pillola "Indietro" */
 .phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }
+
+/* Data ancora da decidere: riga spenta (grigio chiaro), si accende quando la data e' sicura */
+.hm-row.is-undecided { opacity: 0.55; }
+.hm-row.is-undecided .hm-row-name { font-weight: 600; }

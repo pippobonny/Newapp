@@ -393,7 +393,7 @@
           var dp = SeevaData.dayParts(item.dateISO);
           dateCell = '<span class="hm-row-date"><i class="wd">' + esc(dp.mon) + '</i><b class="dn">' + esc(dp.day) + '</b></span>';
         }
-        return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
+        return '<a class="hm-row is-undecided" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
           + dateCell
           + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
           + '<span class="hm-row-sub">' + esc(t('Data da decidere')) + '</span></span>'
