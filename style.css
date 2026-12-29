@@ -6115,3 +6115,11 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .cal-list { gap: 0; margin: 4px 0 14px; }
 .agenda-group-title { font: 700 17px 'Inter', sans-serif; margin: 18px 2px 4px; }
 .hm-row-st.is-ans { background: #FFD60A; color: #111; }
+
+
+/* Profilo: cerchio grande, nome grande, come nell'artefatto */
+.profile-header .avatar.large { width: 104px; height: 104px; font-size: 42px; }
+.profile-header .profile-name { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
+.profile-header { margin-bottom: 18px; }
+/* Pagine con "‹ Indietro": titolo allineato al centro della pillola */
+.phone:not(.has-tabbar) .header.simple:not(.home-header), .phone.tabbar-off .header.simple:not(.home-header) { min-height: 76px; align-items: center; padding-top: 14px; padding-bottom: 6px; }

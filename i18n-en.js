@@ -12,6 +12,7 @@
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
  "Crea evento": "Create event",
+ "Privacy": "Privacy",
  "Vedi tutto il mese ›": "See the whole month ›",
  "Vedi gli eventi già passati ›": "See past events ›",
  "+ Invita su seeva": "+ Invite to seeva",
