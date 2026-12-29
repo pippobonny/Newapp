@@ -230,36 +230,60 @@
           + '<div class="cal-legend"><span><i class="cal-dot is-yes"></i>Ci sono</span><span><i class="cal-dot is-maybe"></i>Forse</span><span><i class="cal-dot is-dec"></i>Da decidere</span><span><i class="cal-dot is-ans"></i>Da rispondere</span></div>'
           + '</div>';
 
+        /* Nuovo stile: sotto il calendario un unico elenco piatto (confermati, da rispondere, da decidere),
+           con le stesse righe della Home (data in tre righe, ora, stato). */
+        function agRow(i, kind) {
+          var esc = SeevaData.escapeHTML, ev = i.event;
+          var dp = i.dateISO ? SeevaData.dayParts(i.dateISO) : null;
+          var time = '';
+          try { time = SeevaData.formatTimeLabel(ev.eventTime) || ''; } catch (err) { time = ''; }
+          var st = kind === 'ans' ? '<span class="hm-row-st is-ans">' + esc(t('Da rispondere')) + '</span>'
+            : i.myKey === 'maybe' ? '<span class="hm-row-st is-maybe">Forse</span>'
+            : i.myKey === 'organizer' ? '<span class="hm-row-st is-org">Organizzi</span>' : '';
+          var sub = kind === 'dec' ? t('Data da decidere') : (time ? t('Alle {t}', { t: time }) : '');
+          var cell = dp
+            ? '<span class="hm-row-date"><i class="wd">' + esc(kind === 'dec' ? dp.mon : dp.dow) + '</i><b class="dn">' + esc(dp.day) + '</b>' + (kind === 'dec' ? '' : '<i class="wd">' + esc(dp.mon) + '</i>') + '</span>'
+            : '<span class="hm-row-date"></span>';
+          return '<a class="hm-row' + (kind === 'dec' ? ' is-undecided' : '') + '" href="evento.html?id=' + encodeURIComponent(ev.id) + '">' + cell
+            + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>' + (sub ? '<span class="hm-row-sub">' + esc(sub) + '</span>' : '') + '</span>' + st + '</a>';
+        }
+        function byDate(x, y) { return (x.dateISO || '') < (y.dateISO || '') ? -1 : 1; }
         var listHTML = '';
         if (calSel) {
           var dayTitle = new Date(calSel + 'T00:00:00').toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' });
           dayTitle = dayTitle.charAt(0).toUpperCase() + dayTitle.slice(1);
-          var dayItems = mine.agenda.filter(function (i) { return i.dateISO === calSel; }).map(function (i) { return SeevaData.renderMyEventCardHTML(i); });
+          var dayRows = mine.agenda.filter(function (i) { return i.dateISO === calSel; }).map(function (i) { return agRow(i, 'ok'); });
           mine.toAnswer.forEach(function (i) {
             var ds = (i.kind === 'vote') ? futureDatesOf(i.event) : [i.dateISO];
-            if (ds.indexOf(calSel) !== -1) dayItems.push(SeevaData.renderMyEventCardHTML(i, { actions: true }));
+            if (ds.indexOf(calSel) !== -1) dayRows.push(agRow(i, 'ans'));
           });
-          mine.undecided.forEach(function (i) { if (futureDatesOf(i.event).indexOf(calSel) !== -1) dayItems.push(SeevaData.renderMyEventCardHTML(i)); });
+          mine.undecided.forEach(function (i) { if (futureDatesOf(i.event).indexOf(calSel) !== -1) dayRows.push(agRow(i, 'dec')); });
           listHTML += '<div class="agenda-group-title">' + SeevaData.escapeHTML(dayTitle) + '</div>'
-            + (dayItems.length ? dayItems.join('') : '<div class="empty-hint" style="padding:14px 0;">Niente in programma questo giorno.<br><a href="crea.html">Crea un evento →</a></div>');
+            + (dayRows.length ? '<div class="hm-rows">' + dayRows.join('') + '</div>' : '<div class="empty-hint" style="padding:14px 0;">Niente in programma questo giorno.<br><a href="crea.html">Crea un evento →</a></div>')
+            + '<a class="hm-agenda-btn" href="#" data-cal-clear="1">Vedi tutto il mese ›</a>';
         } else {
           var mm = ('0' + (m + 1)).slice(-2);
           var prefix = y + '-' + mm;
-          var monthItems = mine.agenda.filter(function (i) { return (i.dateISO || '').slice(0, 7) === prefix; });
+          var inMonth = function (i) { return (i.dateISO || '').slice(0, 7) === prefix; };
+          var rows = mine.agenda.filter(inMonth).map(function (i) { return { d: i.dateISO, h: agRow(i, 'ok') }; })
+            .concat(mine.toAnswer.filter(inMonth).map(function (i) { return { d: i.dateISO, h: agRow(i, 'ans') }; }))
+            .sort(function (p, q) { return p.d < q.d ? -1 : 1; });
           var monthName = calMonth.toLocaleDateString(loc, { month: 'long' });
           monthName = monthName.charAt(0).toUpperCase() + monthName.slice(1);
           listHTML += '<div class="agenda-group-title">' + SeevaData.escapeHTML(monthName) + '</div>'
-            + (monthItems.length ? monthItems.map(function (i) { return SeevaData.renderMyEventCardHTML(i); }).join('') : '<div class="empty-hint" style="padding:10px 0 4px;">Niente di confermato questo mese.</div>');
+            + (rows.length ? '<div class="hm-rows">' + rows.map(function (r) { return r.h; }).join('') + '</div>' : '<div class="empty-hint" style="padding:10px 0 4px;">Niente di confermato questo mese.</div>');
           if (mine.undecided.length) {
-            listHTML += '<div class="agenda-group-title">Data da decidere</div>' + mine.undecided.map(function (i) { return SeevaData.renderMyEventCardHTML(i); }).join('');
+            listHTML += '<div class="agenda-group-title">Data da decidere</div><div class="hm-rows">' + mine.undecided.slice().sort(byDate).map(function (i) { return agRow(i, 'dec'); }).join('') + '</div>';
           }
         }
         html += '<div class="cal-list">' + listHTML + '</div>';
-        html += '<div class="agenda-foot">Gli eventi passati restano nel tuo Profilo.</div>';
+        html += '<a class="hm-agenda-btn" href="passati.html">Vedi gli eventi già passati ›</a>';
         return html;
       }
 
       listEl.addEventListener('click', function (e) {
+        var clr = e.target.closest && e.target.closest('[data-cal-clear]');
+        if (clr) { e.preventDefault(); calSel = null; render(); return; }
         var nav = e.target.closest && e.target.closest('[data-cal-nav]');
         if (nav) {
           calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + parseInt(nav.getAttribute('data-cal-nav'), 10), 1);

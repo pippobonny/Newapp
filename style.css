@@ -6095,3 +6095,23 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .pp-av { border: 1.5px solid var(--bar-line); background: transparent !important; color: var(--ink) !important; }
 .pp-name { font-size: 16.5px; font-weight: 650; }
 .am-row { padding: 14px 2px; }
+
+/* ===== CALENDARIO nuovo (I tuoi eventi): piatto, mese a puntini, giorni con pallini, un solo elenco sotto ===== */
+.cal { background: transparent; box-shadow: none; border-radius: 0; padding: 2px 0 6px; margin: 0 0 8px; }
+.cal-head { padding: 0 0 10px; }
+.cal-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 22px; letter-spacing: 0; }
+.cal-nav { width: 40px; height: 40px; background: transparent; border: 1.5px solid var(--bar-line); }
+.cal-dow span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.cal-day { padding: 2px 0 4px; }
+.cal-num { width: 38px; height: 38px; font: 500 16px 'Inter', sans-serif; }
+.cal-day.is-today .cal-num { background: var(--bar-on-bg); color: var(--bar-on-ink); box-shadow: none; font-weight: 700; }
+.cal-day.is-sel .cal-num { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.cal-day.is-today.is-sel .cal-num { background: var(--bar-on-bg); color: var(--bar-on-ink); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+.cal-dot.is-yes { background: var(--bar-on-bg); }
+.cal-dot.is-maybe { background: #FFC700; }
+.cal-dot.is-ans, .cal-dot.is-dec { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.cal-legend { border-top: 0; justify-content: flex-start; padding: 8px 2px 0; }
+.cal-legend span { font-size: 12px; }
+.cal-list { gap: 0; margin: 4px 0 14px; }
+.agenda-group-title { font: 700 17px 'Inter', sans-serif; margin: 18px 2px 4px; }
+.hm-row-st.is-ans { background: #FFD60A; color: #111; }
