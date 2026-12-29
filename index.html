@@ -149,7 +149,7 @@
       SeevaData.renderSessionWarningIfNeeded();
 
       var guestName = SeevaData.getGuestName();
-      document.getElementById('homeGreeting').textContent = 'Ciao, ' + (guestName || 'Ospite');
+      document.getElementById('homeGreeting').textContent = 'Ciao,\n' + (guestName || 'Ospite');
       if (window.SeevaPixel) SeevaPixel.typeIn(document.getElementById('homeGreeting'));
 
       var homeAvatarEl = document.getElementById('homeAvatar');

@@ -6346,3 +6346,18 @@ button.hm-cal-d { appearance: none; -webkit-appearance: none; border: 0; backgro
 .cr-pending { display: none !important; }
 .hm-cal-d i { font-size: 12.5px; }
 .hm-cal-more { padding: 10px 0 10px 12px; margin: -10px 0; }
+
+
+/* Home: "Ciao," e sotto il nome, grandi; campanella e profilo in alto a destra sulla stessa riga di "Ciao," (non piu' sospesi) */
+.home-header { display: block; position: relative; padding-top: 10px; }
+.home-header .greeting { margin-top: 0; padding-top: 2px; }
+.home-header .greeting .name { white-space: pre-line !important; font-size: min(48px, 12.4vw) !important; line-height: 1.04; }
+.home-header .bell, .home-header .avatar { position: absolute; top: 10px; margin: 0; }
+.home-header .avatar { right: 0; }
+.home-header .bell { right: 56px; }
+.home-header .greeting .date { margin-top: 10px; }
+
+/* Crea: i passi non salgono piu' dal basso (sembrava uno scatto sopra lo scorrimento della pagina): solo una dissolvenza */
+@keyframes crFade { from { opacity: 0; } }
+.cr-section, .cr-extras { animation: crFade .2s ease-out both !important; }
+.cr-section:nth-of-type(2), .cr-section:nth-of-type(3), .cr-extras { animation-delay: 0s !important; }

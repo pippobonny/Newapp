@@ -491,7 +491,6 @@
       // mano" nel select). In entrambi i casi i nomi vengono solo COPIATI
       // sull'evento alla creazione (vedi createEventBtn più sotto): la lista
       // resta un elenco tuo, scollegato dall'evento da quel momento in poi.
-      window.setTimeout(function () { document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); }); }, 2500);
       var friendLists = await SeevaData.getFriendLists();
       if (!document.getElementById('wizardStep1') || !document.getElementById('eventPhotoFile')) return; // pagina gia' lasciata durante l'attesa: non continuare (evitava un errore che ricaricava la pagina)
 
