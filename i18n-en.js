@@ -12,6 +12,7 @@
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
  "Crea evento": "Create event",
+ "Con lettere e numeri.": "With letters and numbers.",
  "Alle {t}": "At {t}",
  "Il tuo prossimo evento": "Your next event",
  "Apri l'evento": "Open event",
