@@ -3210,8 +3210,45 @@
     if (t && navigator.vibrate) { try { navigator.vibrate(8); } catch (err) { /* ignora */ } }
   }, true);
 
+  /* Errore sul campo (richiesta di Fil): il messaggio compare SOTTO il campo sbagliato, il campo diventa rosso e "scuote",
+     il cursore ci va sopra. Sparisce da solo appena si scrive. Per gli errori non legati a un campo resta il testo in fondo. */
+  function fieldError(input, msg) {
+    if (typeof input === 'string') input = document.getElementById(input);
+    if (!input) return false;
+    var host = input.closest('.field') || input.parentNode;
+    clearFieldError(input);
+    input.classList.add('has-error');
+    input.setAttribute('aria-invalid', 'true');
+    var m = document.createElement('div');
+    m.className = 'field-err';
+    m.setAttribute('role', 'alert');
+    m.textContent = (window.t ? window.t(msg) : msg);
+    var anchor = input.nextElementSibling && input.nextElementSibling.classList && input.nextElementSibling.classList.contains('field-hint') ? input.nextElementSibling : input;
+    anchor.insertAdjacentElement('afterend', m);
+    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    if (navigator.vibrate) { try { navigator.vibrate([20, 40, 20]); } catch (e) { /* ignora */ } }
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    try { (host || input).scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* ignora */ }
+    var off = function () { clearFieldError(input); input.removeEventListener('input', off); input.removeEventListener('change', off); input.removeEventListener('click', off); };
+    input.addEventListener('input', off); input.addEventListener('change', off); input.addEventListener('click', off);
+    return true;
+  }
+  function clearFieldError(input) {
+    if (!input) return;
+    input.classList.remove('has-error', 'shake');
+    input.removeAttribute('aria-invalid');
+    var host = input.closest('.field') || input.parentNode;
+    if (host) host.querySelectorAll('.field-err').forEach(function (n) { n.remove(); });
+  }
+  function clearAllFieldErrors(root) {
+    (root || document).querySelectorAll('.has-error').forEach(clearFieldError);
+  }
+
   window.SeevaUI = {
     refresh: refreshDynamicContent,
+    fieldError: fieldError,
+    clearFieldError: clearFieldError,
+    clearAllFieldErrors: clearAllFieldErrors,
     ask: askDialog,
     alert: alertDialog,
     toast: showToast,

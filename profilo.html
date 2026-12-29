@@ -1071,15 +1071,18 @@
           var loginPassword = loginPasswordInput.value;
 
           createError.textContent = '';
-          if (!loginEmail) { createError.textContent = 'Scrivi la tua email.'; return; }
-          if (!loginPassword) { createError.textContent = 'Scrivi la tua password.'; return; }
+          SeevaUI.clearAllFieldErrors();
+          if (!loginEmail) { SeevaUI.fieldError(loginEmailInput, 'Scrivi la tua email.'); return; }
+          if (loginEmail.indexOf('@') < 1 || loginEmail.indexOf('.', loginEmail.indexOf('@')) < 0) { SeevaUI.fieldError(loginEmailInput, 'Controlla l\'email: manca la @ o il punto.'); return; }
+          if (!loginPassword) { SeevaUI.fieldError(loginPasswordInput, 'Scrivi la tua password.'); return; }
 
           createBtn.disabled = true;
           createBtn.textContent = 'Accesso...';
           try {
             await SeevaData.loginAccount(loginEmail, loginPassword);
           } catch (err) {
-            createError.textContent = SeevaData.friendlyErrorMessage(err);
+            var lmsg = SeevaData.friendlyErrorMessage(err);
+            if (!/connession|sessione|imprevisto/i.test(lmsg)) SeevaUI.fieldError(loginPasswordInput, lmsg); else createError.textContent = lmsg;
             createBtn.disabled = false;
             createBtn.textContent = 'Accedi';
             return;
@@ -1108,13 +1111,15 @@
         var birthDate = birthdateInput.value;
 
         createError.textContent = '';
-        if (!firstName) { createError.textContent = 'Scrivi il tuo nome.'; return; }
-        if (!username) { createError.textContent = 'Scegli un nome utente.'; return; }
-        if (!email) { createError.textContent = 'Scrivi la tua email.'; return; }
-        if (!isEditMode && !password) { createError.textContent = 'Scegli una password.'; return; }
-        if (password) { var pwProblem = SeevaData.passwordProblem(password, { username: username, email: email }); if (pwProblem) { createError.textContent = pwProblem; return; } }
-        if (!isEditMode) { var unProblem = SeevaData.usernameProblem(username); if (unProblem) { createError.textContent = unProblem; return; } }
-        var bdProblem = SeevaData.birthDateProblem(birthDate, !isEditMode); if (bdProblem) { createError.textContent = bdProblem; return; }
+        SeevaUI.clearAllFieldErrors();
+        if (!firstName) { SeevaUI.fieldError(firstNameInput, 'Scrivi il tuo nome.'); return; }
+        if (!username) { SeevaUI.fieldError(usernameInput, 'Scegli un nome utente.'); return; }
+        if (!isEditMode) { var unProblem = SeevaData.usernameProblem(username); if (unProblem) { SeevaUI.fieldError(usernameInput, unProblem); return; } }
+        if (!email) { SeevaUI.fieldError(emailInput, 'Scrivi la tua email.'); return; }
+        if (email.indexOf('@') < 1 || email.indexOf('.', email.indexOf('@')) < 0) { SeevaUI.fieldError(emailInput, 'Controlla l\'email: manca la @ o il punto.'); return; }
+        if (!isEditMode && !password) { SeevaUI.fieldError(passwordInput, 'Scegli una password.'); return; }
+        if (password) { var pwProblem = SeevaData.passwordProblem(password, { username: username, email: email }); if (pwProblem) { SeevaUI.fieldError(passwordInput, pwProblem); return; } }
+        var bdProblem = SeevaData.birthDateProblem(birthDate, !isEditMode); if (bdProblem) { SeevaUI.fieldError(birthdateInput, bdProblem); return; }
 
         createBtn.disabled = true;
         createBtn.textContent = isEditMode ? 'Salvo...' : 'Creo il profilo...';
@@ -1153,7 +1158,10 @@
             });
           }
         } catch (err) {
-          createError.textContent = SeevaData.friendlyErrorMessage(err);
+          var rmsg = SeevaData.friendlyErrorMessage(err);
+          var rl = rmsg.toLowerCase();
+          var target = /email|mail/.test(rl) ? emailInput : /nome utente|username|utente/.test(rl) ? usernameInput : /password/.test(rl) ? passwordInput : null;
+          if (target && !/connession|sessione|imprevisto/.test(rl)) SeevaUI.fieldError(target, rmsg); else createError.textContent = rmsg;
           createBtn.disabled = false;
           createBtn.textContent = isEditMode ? 'Salva modifiche' : 'Crea profilo';
           return;

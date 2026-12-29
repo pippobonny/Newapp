@@ -910,7 +910,7 @@
   function accountRequiredBlockHTML(message) {
     return ''
       + '<div style="text-align:center; padding: 40px 12px;">'
-      + '<div class="signup-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="30" height="30"><rect x="5" y="11" width="14" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>'
+      + '<div style="width:64px; margin:0 auto 14px;">' + (window.SeevaPixel ? window.SeevaPixel.gridSVG(64) : '') + '</div>'
       + '<div class="signup-modal-title">Serve un profilo</div>'
       + '<div class="signup-modal-text">' + escapeHTML(message || 'Per usare seeva devi prima creare un profilo: ti basta un nome utente, si fa in un minuto.') + '</div>'
       + '<a class="primary-btn" href="profilo.html" style="display:block; text-decoration:none;">Crea il tuo profilo →</a>'

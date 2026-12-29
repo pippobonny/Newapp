@@ -6197,3 +6197,29 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .inv-row + .inv-row { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
 .inv-l { font: 600 14.5px 'Inter', sans-serif; color: var(--ink-soft); }
 .inv-v { font-size: 17px; font-weight: 650; text-align: right; }
+
+
+/* ===== Errori sul campo: bordo rosso, scossa, messaggio sotto il campo ===== */
+:root { --err: #C0392B; }
+@media (prefers-color-scheme: dark) { :root { --err: #FF8A7A; } }
+input.has-error, textarea.has-error, select.has-error { border-color: var(--err) !important; box-shadow: 0 1.5px 0 0 var(--err); }
+input.shake, textarea.shake, select.shake, .pill-row.shake { animation: fieldShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+@keyframes fieldShake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+.field-err { display: flex; align-items: flex-start; gap: 7px; margin: 7px 2px 2px; color: var(--err); font: 600 14.5px/1.35 'Inter', sans-serif; animation: errIn 0.28s ease-out both; }
+.field-err::before { content: ''; flex: 0 0 8px; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--err); box-shadow: 12px 0 0 -2px var(--err); display: none; }
+@keyframes errIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { input.shake, textarea.shake, select.shake, .field-err { animation: none; } }
+
+
+/* ===== Leggibilita' per chi ha 50 anni: niente testo sotto i 12-13px, tasti alti almeno 44px ===== */
+.seeva-tabbar .nav-label { font-size: 12.5px; }
+.hm-row-date .wd { font-size: 12px; }
+.hm-row-st { font-size: 13px; }
+.hm-act-who, .hm-act.is-next .hm-act-sub, .hm-act-meta { font-size: 13.5px; }
+.ev-tab { min-height: 44px; }
+.hm-agenda-btn { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+#amShareBtn, #amNewListBtn { min-height: 44px; }
+.am-invite { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+.notif-time, .notif-when { font-size: 13px; }
+.hm-act-who, .hm-act-going { font-size: 13.5px !important; }
+[class*="cal-leg"] , [class*="cal-leg"] * { font-size: 13px; }

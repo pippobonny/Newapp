@@ -1624,9 +1624,13 @@
       if (crNextBtn) crNextBtn.addEventListener('click', function () {
         if (currentStep === 1) {
           step1Error.textContent = '';
-          if (!document.getElementById('eventName').value.trim()) { step1Error.textContent = 'Serve almeno un nome per l\'evento.'; return; }
+          SeevaUI.clearAllFieldErrors();
+          if (!document.getElementById('eventName').value.trim()) { SeevaUI.fieldError('eventName', 'Scrivi come si chiama l\'evento, per esempio "Pizza da Mario".'); return; }
           showStep(2); pushWizardHistoryStep(2);
         } else if (currentStep === 2) {
+          SeevaUI.clearAllFieldErrors();
+          var dr = collectDates();
+          if (dr && dr.error) { SeevaUI.fieldError('dateModeTabs', dr.error); return; }
           showStep(3); pushWizardHistoryStep(3);
         }
       });
@@ -2103,17 +2107,18 @@
         var defaultBtnLabel = isEditMode ? 'Salva modifiche →' : (document.documentElement.classList.contains('cr-first') ? 'Crea e manda il link' : 'Crea l\'evento');
 
         formError.textContent = '';
+        SeevaUI.clearAllFieldErrors();
 
         if (!name) {
-          formError.textContent = 'Serve almeno un nome per l\'evento.';
           if (crWizardOn) showStep(1);
+          SeevaUI.fieldError('eventName', 'Scrivi come si chiama l\'evento, per esempio "Pizza da Mario".');
           return;
         }
 
         var dateResult = collectDates();
         if (dateResult.error) {
-          formError.textContent = dateResult.error;
           if (crWizardOn) showStep(2);
+          if (crWizardOn) SeevaUI.fieldError('dateModeTabs', dateResult.error); else formError.textContent = dateResult.error;
           return;
         }
 
@@ -2656,6 +2661,9 @@
         return d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
       }
       function updateBusyHints() {
+        /* arriva anche dopo che hai lasciato la pagina (risposta lenta o timer): se i campi non ci sono piu' non fare niente,
+           altrimenti l'errore faceva ricaricare tutta la pagina al cambio scheda */
+        if (!document.getElementById('rangeStart') || !document.getElementById('rangeEnd') || !dateRowList || !dateRowList.isConnected) return;
         document.querySelectorAll('.date-busy-hint').forEach(function (el) { el.remove(); });
         if (!Object.keys(crBusyDates).length) return;
         // date singole
