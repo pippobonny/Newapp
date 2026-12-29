@@ -259,7 +259,7 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .screen.has-open-modal .answer-bar { opacity: 0; pointer-events: none; }
 
 /* bersagli di tocco da almeno 44 px (studio usabilita): area allargata invisibile su indietro e menu */
-.header-menu-wrap .back-btn::after, a.back-btn::after { content: ''; position: absolute; inset: -4px; }
+.header-menu-wrap .back-btn::after { content: ''; position: absolute; inset: -4px; } /* (a.back-btn ha la scritta Indietro dentro ::after, vedi style.css) */
 
 
 /* Chat piu' vicina a WhatsApp (2026-12-28): sfondo con disegnini leggeri (sotto i messaggi), bolle con la "codina", angoli piu' stretti */
