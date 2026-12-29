@@ -6155,3 +6155,10 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .info-tile-chevron { color: var(--ink-soft); font-size: 22px; }
 .status-legend { padding: 0 2px; }
 .event-info-card .confirmed-date-card.is-leading .confirmed-date-value { font-size: 16px; }
+
+
+/* Evento: meno scritte. Via la legenda dei conteggi (c'e' l'elenco dei partecipanti), via i sottotitoli sotto Dove,
+   via il titolo "Partecipanti" (la riga con le facce basta) */
+.status-bar-wrap { display: none !important; }
+.event-info-sub { display: none; }
+.section-title:has(+ .people-row) { display: none; }
