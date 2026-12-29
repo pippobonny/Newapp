@@ -308,7 +308,7 @@
           };
 
           var recentHTML = recentNotifs.length
-            ? recentNotifs.map(notifItemHTML).join('')
+            ? '<div class="notif-sec">' + t('Recenti') + '</div>' + recentNotifs.map(notifItemHTML).join('')
             : '<div class="empty-hint">Nessuna notifica recente.</div>';
 
           var olderAccordionHTML = olderReadNotifs.length
@@ -316,7 +316,7 @@
               + '<div class="expense-accordion" style="margin-top:14px;">'
               + '<div class="expense-accordion-header" id="olderNotifHeader">'
               + '<div class="expense-accordion-titles">'
-              + '<div class="expense-accordion-title">Notifiche precedenti</div>'
+              + '<div class="expense-accordion-title">Prima</div>'
               + '<div class="expense-accordion-subtitle">' + (olderReadNotifs.length === 1 ? t('1 già letta') : t('{n} già lette', { n: olderReadNotifs.length })) + '</div>'
               + '</div>'
               + '<div class="expense-accordion-chevron" id="olderNotifChevron">&#9662;</div>'

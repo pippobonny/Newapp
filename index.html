@@ -317,14 +317,13 @@
         var place = '';
         try { place = SeevaData.resolveEventLocation(ev).address || ''; } catch (err) { place = ''; }
         var optId = (item.info && item.info.bestOption && item.info.bestOption.id) || ((ev.dateOptions || [])[0] || {}).id;
-        return '<div class="hm-swipe" data-keep-scroll="1"><div class="hm-act my-card">'
+        return '<div class="hm-swipe" data-keep-scroll="1"><div class="hm-act my-card is-next">'
           + '<a class="hm-act-top" href="' + href + '">'
           + '<div class="hm-act-who">' + esc(t('Il tuo prossimo evento')) + '</div>'
           + '<div class="hm-act-name" data-no-i18n>' + esc(ev.name) + '</div>'
           + '<div class="hm-act-when">' + esc(when) + (place ? '<span class="hm-act-place" data-no-i18n> · ' + esc(place) + '</span>' : '') + '</div>'
           + goingLine(goingCount(ev, optId))
           + '</a>'
-          + '<div class="hm-act-row"><a class="hm-act-btn is-yes" href="' + href + '">' + esc(t('Apri l\'evento')) + '</a></div>'
           + '</div></div>';
       }
 

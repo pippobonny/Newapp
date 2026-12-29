@@ -5978,3 +5978,40 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 /* Home: la prima volta della visita il riquadro arriva dopo il saluto che si scrive */
 .greeting-typing .hm-swipe { animation-delay: 0.75s; }
 @media (prefers-reduced-motion: reduce) { .mo-busy:not(.mo-done)::after, .bell-badge, .bell-badge::after { animation: none !important; } }
+
+
+/* ===== Giro di correzioni (Fil, 29/12): meno stacco dei puntini, prossimo evento piu' piccolo, Profilo e Notifiche davvero nuovi ===== */
+/* Puntini: piu' piccoli, solo dove servono (saluto e numeri delle date), cosi' non stonano col testo normale */
+.home-header .greeting .name { font-size: 21px; -webkit-text-stroke: 0; letter-spacing: 0; }
+.hm-row-date { flex: 0 0 50px; }
+.hm-row-date .dn { font-size: 29px; -webkit-text-stroke: 0; }
+.hm-row-date .wd { font-size: 10.5px; }
+
+/* Il prossimo evento: una scheda piccola, non un riquadro enorme (tutta la scheda si tocca) */
+.hm-act.is-next { padding: 14px 16px; border-radius: 22px; }
+.hm-act.is-next .hm-act-top { position: relative; padding-right: 26px; }
+.hm-act.is-next .hm-act-top::after { content: '\203A'; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 28px; line-height: 1; color: var(--hero-soft); }
+.hm-act.is-next .hm-act-who { font-size: 12.5px; margin-bottom: 3px; }
+.hm-act.is-next .hm-act-name { font-size: 19px; line-height: 1.2; margin-bottom: 3px; letter-spacing: -0.01em; }
+.hm-act.is-next .hm-act-when { font-size: 13.5px; }
+.hm-act.is-next .hm-act-going { font-size: 12.5px; margin-top: 2px; }
+/* Anche l'invito da rispondere un po' meno imponente */
+.hm-act { padding: 16px; }
+.hm-act-name { font-size: 22px; }
+
+/* Profilo: cerchio con l'iniziale a puntini, nome, righe senza icone */
+.profile-header .avatar.large { background: transparent; border: 1.5px solid var(--bar-line); color: var(--ink); box-shadow: none; font-family: 'Doto', 'Inter', monospace; font-weight: 900; font-size: 34px; }
+.profile-header .profile-name { font-size: 22px; }
+.section-row, #myEventsList, #myEventsList + .section-title { display: none !important; }
+.settings-row .left > svg { display: none; }
+.settings-group .settings-row { padding: 15px 2px; font-size: 15.5px; }
+.settings-row.danger { color: var(--ink-soft); font-size: 14px; }
+#forgetMeRow, #deleteAccountRow { color: var(--ink-soft); }
+
+/* Notifiche: righe semplici, quando sulla destra, intestazioni "Recenti" e "Prima" */
+.notif-icon { display: none; }
+.notif-item { justify-content: space-between; align-items: flex-start; }
+.notif-item > div:last-child { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100%; }
+.notif-text { font-size: 14.5px; line-height: 1.4; flex: 1; min-width: 0; }
+.notif-time { font-size: 12px; color: var(--ink-soft); white-space: nowrap; flex: none; margin-top: 2px; }
+.notif-sec, .expense-accordion-title { font: 700 13px 'Inter', sans-serif; color: var(--ink-soft); margin: 14px 2px 2px; }

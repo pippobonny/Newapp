@@ -12,6 +12,8 @@
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
  "Crea evento": "Create event",
+ "Recenti": "Recent",
+ "Prima": "Earlier",
  "Passo {n} di 3": "Step {n} of 3",
  "Continua": "Continue",
  "Con lettere e numeri.": "With letters and numbers.",
