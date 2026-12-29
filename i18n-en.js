@@ -12,6 +12,8 @@
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
  "Crea evento": "Create event",
+ "Cosa facciamo?": "What are we doing?",
+ "Quando?": "When?",
  "Recenti": "Recent",
  "Prima": "Earlier",
  "Passo {n} di 3": "Step {n} of 3",
