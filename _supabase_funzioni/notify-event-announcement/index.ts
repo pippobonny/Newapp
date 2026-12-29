@@ -101,7 +101,7 @@ Deno.serve(async (req: Request) => {
             title: L(lang, "Avviso per \"", "Message about \"") + escHtml(event.name) + "\"",
             preheader: escHtml(organizer + ": " + shortMsg),
             bodyHtml: '<p><b>' + escHtml(organizer) + '</b>' + L(lang, ' ha scritto a tutti gli invitati:', ' wrote to all the guests:') + '</p>'
-              + '<p style="background:#FFF4EC; border-radius:12px; padding:12px 14px; text-align:left; white-space:pre-wrap;">' + escHtml(message) + '</p>',
+              + '<p style="background:#E1EFE6; border-radius:12px; padding:12px 14px; text-align:left; white-space:pre-wrap;">' + escHtml(message) + '</p>',
             ctaText: L(lang, "Apri l'evento", "Open the event"),
             ctaUrl: eventUrl
           });

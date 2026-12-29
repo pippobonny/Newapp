@@ -82,12 +82,12 @@ Deno.serve(async (req: Request) => {
       });
       totalEmails += emails.length;
       if (emails.length) {
-        const extraHtml = (locationText ? '<br>📍 ' + escHtml(locationText) : '') + (descText ? '<br><span style="color:#8C7C91;">' + escHtml(descText) + '</span>' : '');
+        const extraHtml = (locationText ? '<br>📍 ' + escHtml(locationText) : '') + (descText ? '<br><span style="color:#5D5D59;">' + escHtml(descText) + '</span>' : '');
         const html = buildEmailHtml({
-          lang, accent: "#FF7A29", emoji: "\u{1F389}",
+          lang, accent: "#3F7D5C", emoji: "\u{1F389}",
           title: L(lang, "Sei stato invitato!", "You're invited!"),
           preheader: escHtml(organizer) + L(lang, ' ti ha invitato a "', ' invited you to "') + escHtml(event.name) + '"' + escHtml(whenSuffix),
-          bodyHtml: '<p><b>' + escHtml(organizer) + '</b>' + L(lang, ' ti ha invitato a', ' invited you to') + '<br><b>"' + escHtml(event.name) + '"</b>' + (whenText ? '<br><span style="display:inline-block; margin-top:8px; font-size:17px; font-weight:600; color:#FF7A29;">' + whenText + '</span>' : '.') + '</p>'
+          bodyHtml: '<p><b>' + escHtml(organizer) + '</b>' + L(lang, ' ti ha invitato a', ' invited you to') + '<br><b>"' + escHtml(event.name) + '"</b>' + (whenText ? '<br><span style="display:inline-block; margin-top:8px; font-size:17px; font-weight:600; color:#3F7D5C;">' + whenText + '</span>' : '.') + '</p>'
             + (extraHtml ? '<p style="margin-top:4px;">' + extraHtml.replace(/^<br>/, '') + '</p>' : ''),
           ctaText: isVote ? L(lang, "Vota la tua data", "Vote for your date") : L(lang, "Rispondi", "Reply"),
           ctaUrl: eventUrl

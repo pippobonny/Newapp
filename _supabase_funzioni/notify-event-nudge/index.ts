@@ -103,13 +103,13 @@ Deno.serve(async (req: Request) => {
         if (a.email && emails.indexOf(a.email) === -1) emails.push(a.email);
       });
       if (emails.length) {
-        const extraHtml = [locationText ? '📍 ' + escHtml(locationText) : '', descText ? '<span style="color:#8C7C91;">' + escHtml(descText) + '</span>' : ''].filter(Boolean).join('<br>');
+        const extraHtml = [locationText ? '📍 ' + escHtml(locationText) : '', descText ? '<span style="color:#5D5D59;">' + escHtml(descText) + '</span>' : ''].filter(Boolean).join('<br>');
         const html = buildEmailHtml({
-          lang, accent: "#FF7A29", emoji: "⏳",
+          lang, accent: "#3F7D5C", emoji: "⏳",
           title: L(lang, "Aspettiamo la tua risposta", "We're waiting for your reply"),
           preheader: organizer + L(lang, ' ti ricorda l\'invito a "', ' is reminding you about "') + event.name + '"' + whenSuffix + L(lang, ": ci sei?", ": are you in?"),
           bodyHtml: '<p><b>' + organizer + '</b>' + L(lang, ' ti ricorda l\'invito a', ' is reminding you about') + '<br><b>"' + event.name + '"</b>'
-            + (whenText ? '<br><span style="display:inline-block; margin-top:8px; font-size:17px; font-weight:600; color:#FF7A29;">' + whenText + '</span>' : '')
+            + (whenText ? '<br><span style="display:inline-block; margin-top:8px; font-size:17px; font-weight:600; color:#3F7D5C;">' + whenText + '</span>' : '')
             + '</p>' + (extraHtml ? '<p style="margin-top:4px;">' + extraHtml + '</p>' : '')
             + '<p>' + (isVote ? L(lang, 'Vota la tua data, ci vuole un attimo.', 'Vote for your date, it only takes a moment.') : L(lang, 'Ci sei? Rispondi in un tap.', 'Are you in? Reply in one tap.')) + '</p>',
           ctaText: isVote ? L(lang, "Vota la tua data", "Vote for your date") : L(lang, "Rispondi", "Reply"),

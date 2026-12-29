@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
       });
       if (emails.length) {
         const html = buildEmailHtml({
-          lang, accent: "#B8654A", emoji: "\u{1F5D1}\u{FE0F}",
+          lang, accent: "#2E6A4A", emoji: "\u{1F5D1}\u{FE0F}",
           title: L(lang, "Evento eliminato", "Event deleted"),
           preheader: L(lang, '"' + nameHtml + '" e\' stato eliminato dall\'organizzatore', '"' + nameHtml + '" has been deleted by the organiser'),
           bodyHtml: L(lang,

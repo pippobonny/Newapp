@@ -83,7 +83,7 @@ export function escHtml(s: string): string {
 
 export function buildEmailHtml(opts: { emoji?: string; title: string; bodyHtml: string; ctaText?: string; ctaUrl?: string; accent?: string; preheader?: string; lang?: Lang }): string {
   const lang: Lang = opts.lang || "it";
-  const accent = opts.accent || "#FF7A29";
+  const accent = opts.accent || "#3F7D5C";
   const preheader = opts.preheader || "";
   const ctaBlock = opts.ctaUrl
     ? '<tr><td style="padding:16px 32px 32px 32px; text-align:center;">'
@@ -94,18 +94,18 @@ export function buildEmailHtml(opts: { emoji?: string; title: string; bodyHtml: 
     + '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
     + '<title>seeva</title>'
     + '<link rel="preconnect" href="https://fonts.googleapis.com">'
-    + '<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
-    + '</head><body style="margin:0; padding:0; background:#FDF8F4;">'
+    + '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">'
+    + '</head><body style="margin:0; padding:0; background:#F5F5F3;">'
     + '<div style="display:none; max-height:0; overflow:hidden; opacity:0; mso-hide:all;">' + preheader + '</div>'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FDF8F4;"><tr><td align="center" style="padding:32px 16px;">'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F3;"><tr><td align="center" style="padding:32px 16px;">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px; background:#FFFFFF; border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(58,50,90,0.10);">'
-    + '<tr><td style="padding:28px 32px 0 32px; text-align:center;"><img src="https://seeva.it/icon-192.png" width="40" height="40" alt="seeva" style="border-radius:12px; display:block; margin:0 auto 8px auto;"><span style="font-family:\'Fraunces\',Georgia,serif; font-weight:700; font-size:13px; letter-spacing:0.06em; color:' + accent + '; text-transform:uppercase;">seeva</span></td></tr>'
+    + '<tr><td style="padding:28px 32px 0 32px; text-align:center;"><img src="https://seeva.it/icon-192.png" width="40" height="40" alt="seeva" style="border-radius:12px; display:block; margin:0 auto 8px auto;"><span style="font-family:\'Inter\',Arial,sans-serif; font-weight:700; font-size:13px; letter-spacing:0.06em; color:' + accent + '; text-transform:uppercase;">seeva</span></td></tr>'
     + '<tr><td style="padding:14px 32px 0 32px; text-align:center; font-size:40px; line-height:1;">' + (opts.emoji || "") + '</td></tr>'
-    + '<tr><td style="padding:14px 32px 4px 32px; text-align:center;"><h1 style="font-family:\'Fraunces\',Georgia,serif; font-weight:600; font-size:22px; color:#3D2244; margin:0;">' + opts.title + '</h1></td></tr>'
-    + '<tr><td style="padding:10px 32px 4px 32px; font-family:\'Inter\',-apple-system,Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#3D2244; text-align:center;">' + opts.bodyHtml + '</td></tr>'
+    + '<tr><td style="padding:14px 32px 4px 32px; text-align:center;"><h1 style="font-family:\'Inter\',Arial,sans-serif; font-weight:600; font-size:22px; color:#101411; margin:0;">' + opts.title + '</h1></td></tr>'
+    + '<tr><td style="padding:10px 32px 4px 32px; font-family:\'Inter\',-apple-system,Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#101411; text-align:center;">' + opts.bodyHtml + '</td></tr>'
     + ctaBlock
     + '</table>'
-    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;"><tr><td style="padding:18px 12px 0 12px; text-align:center; font-family:\'Inter\',-apple-system,Helvetica,Arial,sans-serif; font-size:12px; color:#8C7C91;">' + L(lang, "seeva &mdash; organizza i tuoi eventi con gli amici.", "seeva &mdash; plan your events with friends.") + '</td></tr></table>'
+    + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;"><tr><td style="padding:18px 12px 0 12px; text-align:center; font-family:\'Inter\',-apple-system,Helvetica,Arial,sans-serif; font-size:12px; color:#5D5D59;">' + L(lang, "seeva &mdash; organizza i tuoi eventi con gli amici.", "seeva &mdash; plan your events with friends.") + '</td></tr></table>'
     + '</td></tr></table></body></html>';
 }
 

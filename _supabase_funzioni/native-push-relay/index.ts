@@ -148,7 +148,7 @@ Deno.serve(async (req: Request) => {
       token,
       notification: { title: String(payload.title || "seeva"), body: String(payload.body || "") },
       data,
-      android: { priority: "HIGH", notification: { channel_id: "seeva", icon: "ic_stat_seeva", color: "#6B3F73", sound: "default", ...(tag ? { tag } : {}) } },
+      android: { priority: "HIGH", notification: { channel_id: "seeva", icon: "ic_stat_seeva", color: "#2B5E44", sound: "default", ...(tag ? { tag } : {}) } },
       apns: { payload: { aps: { sound: "default" } } }
     };
     const access = await fcmAccessToken(sa);

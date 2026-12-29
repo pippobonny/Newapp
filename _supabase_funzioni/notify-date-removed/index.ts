@@ -82,7 +82,7 @@ Deno.serve(async (req: Request) => {
       const email = emailOf.get(r.id);
       if (!pushIds.has(r.id) && email) {
         const html = buildEmailHtml({
-          lang, accent: "#FF7A29", emoji: "\u{1F5D3}\u{FE0F}",
+          lang, accent: "#3F7D5C", emoji: "\u{1F5D3}\u{FE0F}",
           title: L(lang, "Una data è stata tolta", "A date has been removed"),
           preheader: L(lang, 'Per "' + nameHtml + '" è cambiata una data', 'A date has changed for "' + nameHtml + '"'),
           bodyHtml: L(lang,

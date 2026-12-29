@@ -38,14 +38,14 @@ Deno.serve(async (req: Request) => {
     const uname = String(account.username || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
     const en = body.lang === "en" || (body.lang !== "it" && account.lang === "en");
-    const html = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#3D2244;">'
+    const html = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#101411;">'
       + '<div style="text-align:center; margin-bottom:18px;"><img src="https://seeva.it/icon-192.png" width="44" height="44" alt="seeva" style="border-radius:13px; display:inline-block;"></div>'
       + (en
         ? '<h2>Welcome to seeva, ' + uname + '! \u{1F389}</h2>'
           + '<p>Your profile is ready. From here you can create events, manage your friends lists and reply to the invites you get.</p>'
         : '<h2>Benvenuto su seeva, ' + uname + '! \u{1F389}</h2>'
           + '<p>Il tuo profilo &egrave; pronto. Da qui puoi creare eventi, gestire le tue liste amici e rispondere agli inviti che ricevi.</p>')
-      + '<p><a href="' + siteUrl + '/index.html" style="display:inline-block; background:#FF7A29; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Open seeva' : 'Apri seeva') + ' &rarr;</a></p>'
+      + '<p><a href="' + siteUrl + '/index.html" style="display:inline-block; background:#3F7D5C; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Open seeva' : 'Apri seeva') + ' &rarr;</a></p>'
       + '</div>';
 
     const resendRes = await fetch("https://api.resend.com/emails", {

@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
     let sentEmail = false;
     if (!pushIds.has(friend.account_id) && recipientAccount && recipientAccount.email) {
       const html = buildEmailHtml({
-        lang, accent: "#6B3F73", emoji: "\u{1F44B}",
+        lang, accent: "#2B5E44", emoji: "\u{1F44B}",
         title: L(lang, "Richiesta di amicizia", "Friend request"),
         preheader: escHtml(ownerName) + L(lang, " vuole aggiungerti alla sua lista amici", " wants to add you to their friends list"),
         bodyHtml: L(lang,

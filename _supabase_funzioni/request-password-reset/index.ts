@@ -61,13 +61,13 @@ Deno.serve(async (req: Request) => {
           if (nm) {
             pendingMailAt.set(key, Date.now());
             if (pendingMailAt.size > 5000) pendingMailAt.clear();
-            const htmlPending = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#3D2244;">'
+            const htmlPending = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#101411;">'
               + '<div style="text-align:center; margin-bottom:18px;"><img src="https://seeva.it/icon-192.png" width="44" height="44" alt="seeva" style="border-radius:13px; display:inline-block;"></div>'
               + (en
                 ? '<h2>Finish your seeva sign-up</h2><p>You started signing up with ' + nm + ' but did not finish. There is no password to reset: open seeva and tap &ldquo;Continue with ' + nm + '&rdquo; to choose your username and date of birth.</p>'
                 : '<h2>Finisci la registrazione su seeva</h2><p>Hai iniziato a registrarti con ' + nm + ' ma non hai finito. Non c\'è nessuna password da reimpostare: apri seeva e tocca &laquo;Continua con ' + nm + '&raquo; per scegliere nome utente e data di nascita.</p>')
-              + '<p><a href="' + siteUrl + '/profilo.html" style="display:inline-block; background:#FF7A29; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Open seeva' : 'Apri seeva') + ' &rarr;</a></p>'
-              + '<p style="font-size:12px; color:#8C7C91;">' + (en ? 'If it was not you, just ignore this email.' : 'Se non sei stato tu, ignora pure questa email.') + '</p>'
+              + '<p><a href="' + siteUrl + '/profilo.html" style="display:inline-block; background:#3F7D5C; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Open seeva' : 'Apri seeva') + ' &rarr;</a></p>'
+              + '<p style="font-size:12px; color:#5D5D59;">' + (en ? 'If it was not you, just ignore this email.' : 'Se non sei stato tu, ignora pure questa email.') + '</p>'
               + '</div>';
             const sentPending = await fetch("https://api.resend.com/emails", {
               method: "POST",
@@ -83,13 +83,13 @@ Deno.serve(async (req: Request) => {
 
     const uname = String(result.username || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const resetUrl = siteUrl + "/profilo.html?resetToken=" + encodeURIComponent(result.token);
-    const html = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#3D2244;">'
+    const html = '<div style="font-family:sans-serif; max-width:480px; margin:0 auto; color:#101411;">'
       + '<div style="text-align:center; margin-bottom:18px;"><img src="https://seeva.it/icon-192.png" width="44" height="44" alt="seeva" style="border-radius:13px; display:inline-block;"></div>'
       + (en
         ? '<h2>Reset your password</h2><p>Hi ' + uname + ', you asked to reset the password for your seeva profile.</p>'
         : '<h2>Reimposta la tua password</h2><p>Ciao ' + uname + ', hai chiesto di reimpostare la password del tuo profilo su seeva.</p>')
-      + '<p><a href="' + resetUrl + '" style="display:inline-block; background:#FF7A29; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Choose a new password' : 'Scegli una nuova password') + ' &rarr;</a></p>'
-      + '<p style="font-size:12px; color:#8C7C91;">' + (en ? 'The link expires in an hour. If you didn\'t ask for this, just ignore this email.' : 'Il link scade tra un\'ora. Se non sei stato tu a chiederlo, ignora pure questa email.') + '</p>'
+      + '<p><a href="' + resetUrl + '" style="display:inline-block; background:#3F7D5C; color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:600;">' + (en ? 'Choose a new password' : 'Scegli una nuova password') + ' &rarr;</a></p>'
+      + '<p style="font-size:12px; color:#5D5D59;">' + (en ? 'The link expires in an hour. If you didn\'t ask for this, just ignore this email.' : 'Il link scade tra un\'ora. Se non sei stato tu a chiederlo, ignora pure questa email.') + '</p>'
       + '</div>';
 
     const sent = await fetch("https://api.resend.com/emails", {

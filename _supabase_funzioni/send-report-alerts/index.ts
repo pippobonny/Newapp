@@ -23,11 +23,11 @@ Deno.serve(async (_req: Request) => {
 
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) return new Response(JSON.stringify({ sent: 0, reason: "RESEND_API_KEY mancante" }));
-    const html = '<div style="font-family:sans-serif; color:#3D2244;"><h2>seeva: ' + rows.length + ' nuove segnalazioni</h2>'
+    const html = '<div style="font-family:sans-serif; color:#101411;"><h2>seeva: ' + rows.length + ' nuove segnalazioni</h2>'
       + '<p>Apple chiede di controllarle entro 24 ore (togliere il contenuto e, se serve, bloccare l\'utente).</p><ol>'
       + rows.map((r: any) => '<li style="margin-bottom:10px;"><b>' + esc(new Date(r.created_at).toLocaleString("it-IT", { timeZone: "Europe/Rome" })) + '</b> - da '
         + esc(r.username || r.account_id || "ospite") + '<br>' + esc(String(r.message).slice(0, 800)) + '</li>').join("")
-      + '</ol><p style="font-size:12px; color:#8C7C91;">Le trovi nel pannello Supabase, tabella problem_reports.</p></div>';
+      + '</ol><p style="font-size:12px; color:#5D5D59;">Le trovi nel pannello Supabase, tabella problem_reports.</p></div>';
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },

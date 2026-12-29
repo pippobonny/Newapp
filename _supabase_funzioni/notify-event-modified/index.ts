@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
       totalEmails += emails.length;
       if (emails.length) {
         const html = buildEmailHtml({
-          lang, accent: "#FF7A29", emoji: "✏\u{FE0F}",
+          lang, accent: "#3F7D5C", emoji: "✏\u{FE0F}",
           title: L(lang, "Evento modificato", "Event updated"),
           preheader: L(lang, '"' + nameHtml + '" è stato modificato dall\'organizzatore', '"' + nameHtml + '" has been updated by the organiser'),
           bodyHtml: L(lang,
