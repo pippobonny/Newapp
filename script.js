@@ -266,13 +266,21 @@
      (lì serve tutto lo schermo per il modulo) e per chi non ha un
      account. Quando è visibile, la vecchia bolla "indietro" in basso a
      sinistra non serve più e si nasconde (style.css, .has-tabbar). */
+  /* NUOVO STILE (2026-12-29): barra a bolla con 3 voci. Agenda e Profilo non sono piu'
+     nella barra: Agenda si apre da "Vedi tutti i miei eventi" in Home, Profilo dal
+     cerchio con la tua iniziale. Le icone sono disegnate a puntini. */
   var TABBAR_ITEMS = [
-    ['index.html', 'Home', '<path d="M3.5 10.5L12 4l8.5 6.5"></path><path d="M5.5 9v10a1 1 0 0 0 1 1H10v-5.5h4V20h3.5a1 1 0 0 0 1-1V9"></path>'],
-    ['eventi.html', 'Agenda', '<rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3.5" y1="10" x2="20.5" y2="10"></line>'],
-    ['crea.html', 'Crea', '<line x1="12" y1="6" x2="12" y2="18"></line><line x1="6" y1="12" x2="18" y2="12"></line>'],
-    ['amici.html', 'Amici', '<circle cx="9" cy="8.5" r="3"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M15.5 13.3c2.6.3 4.5 2.2 4.5 5.7"></path>'],
-    ['profilo.html', 'Profilo', '<circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>']
+    ['index.html', 'Home', ['0001000', '0011100', '0111110', '1111111', '0110110', '0110110']],
+    ['crea.html', 'Crea evento', ['0001000', '0001000', '0001000', '1111111', '0001000', '0001000', '0001000']],
+    ['amici.html', 'Amici', ['011000110', '011000110', '000000000', '111101111', '111101111']]
   ];
+  function pixelIcon(p) {
+    var h = p.length, w = p[0].length, c = '';
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      if (p[y].charAt(x) === '1') c += '<circle cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r="0.42"></circle>';
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="26" height="22" fill="currentColor" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + c + '</svg>';
+  }
 
   function initTabbar() {
     if (TAB_ORDER.indexOf(currentFile()) === -1) return;
@@ -282,10 +290,9 @@
     nav.className = 'navbar seeva-tabbar';
     nav.setAttribute('aria-label', 'Menu');
     nav.innerHTML = TABBAR_ITEMS.map(function (it) {
-      var isCreate = it[0] === 'crea.html';
-      return '<a class="nav-item' + (isCreate ? ' nav-create' : '') + '" href="' + it[0] + '" aria-label="' + it[1] + '">'
-        + '<span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (isCreate ? '2.4' : '1.8') + '" stroke-linecap="round" stroke-linejoin="round" width="' + (isCreate ? 24 : 22) + '" height="' + (isCreate ? 24 : 22) + '">' + it[2] + '</svg></span>'
-        + (isCreate ? '' : '<span class="nav-label">' + it[1] + '</span>')
+      return '<a class="nav-item" href="' + it[0] + '" aria-label="' + it[1] + '">'
+        + '<span class="icon">' + pixelIcon(it[2]) + '</span>'
+        + '<span class="nav-label">' + it[1] + '</span>'
         + '</a>';
     }).join('');
     phone.appendChild(nav);
@@ -297,11 +304,12 @@
     var nav = document.querySelector('.navbar.seeva-tabbar');
     if (!phone || !nav) return;
     var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
-    var off = file === 'crea.html' || !hasAcc;
+    var off = file === 'crea.html' || file === 'profilo.html' || file === 'notifiche.html' || !hasAcc;
+    var tabFile = file === 'eventi.html' ? 'index.html' : file; // l'Agenda sta sotto Home
     phone.classList.add('has-tabbar');
     phone.classList.toggle('tabbar-off', off);
     nav.querySelectorAll('.nav-item').forEach(function (n) {
-      n.classList.toggle('active', n.getAttribute('href') === file);
+      n.classList.toggle('active', n.getAttribute('href') === tabFile);
     });
     if (window.SeevaMotion) SeevaMotion.tab(nav); // macchia che si allunga (2026-11-02)
   }
@@ -3603,9 +3611,9 @@
     var pill = nav.querySelector('.mo-tabpill');
     if (!pill) { pill = document.createElement('div'); pill.className = 'mo-tabpill'; nav.insertBefore(pill, nav.firstChild); }
     if (!active || !nav.offsetParent) { pill.style.opacity = '0'; nav._moTab = null; return; }
-    var icon = active.querySelector('.icon') || active;
+    var icon = active; // nuovo stile: la macchia copre tutta la voce (icona + nome)
     var n = nav.getBoundingClientRect(), r = icon.getBoundingClientRect();
-    var pad = 12;
+    var pad = 0;
     var L = r.left - n.left - pad - nav.clientLeft, R = n.right - r.right - pad - nav.clientLeft;
     var prev = nav._moTab;
     if (!prev || reduce) {
@@ -3614,8 +3622,8 @@
       var dir = L > prev ? 1 : -1, fast = '.28s', lag = '.5s';
       pill.style.transition = 'left ' + (dir > 0 ? lag : fast) + ' ' + SPRING + ', right ' + (dir > 0 ? fast : lag) + ' ' + SPRING + ', opacity .2s ease';
     }
-    pill.style.top = (r.top - n.top - nav.clientTop - 2) + 'px';
-    pill.style.height = (r.height + 4) + 'px';
+    pill.style.top = (r.top - n.top - nav.clientTop) + 'px';
+    pill.style.height = r.height + 'px';
     pill.style.left = L + 'px'; pill.style.right = R + 'px';
     pill.style.opacity = '1';
     if (!prev) { reflow(pill); pill.style.transition = ''; }

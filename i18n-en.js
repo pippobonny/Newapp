@@ -8,6 +8,9 @@
 (function () {
   var D = window.SEEVA_EN = window.SEEVA_EN || {};
   var src = {
+ "I tuoi prossimi eventi": "Your upcoming events",
+ "Vedi tutti i miei eventi ›": "See all my events ›",
+ "Crea evento": "Create event",
  "Smetti di rincorrere le risposte": "Stop chasing replies",
  "Crei l'evento, mandi il link nel gruppo e gli amici rispondono con un tocco. Niente chat infinite.": "Create the event, send the link to the group and your friends reply with one tap. No endless chats.",
  "Sabato sera": "Saturday evening",

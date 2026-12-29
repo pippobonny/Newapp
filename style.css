@@ -5761,3 +5761,65 @@ html:active-view-transition-type(toplevel)::view-transition-new(root) { animatio
 .screen.fade-out { transition: opacity 0.1s ease-in; opacity: 0; }
 .screen.fade-in-from { transition: none; opacity: 0; transform: none; }
 .screen.slide-in-active { transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s cubic-bezier(0.2, 0, 0, 1); }
+
+
+/* =====================================================================
+   NUOVO STILE (ramo nuovo-stile, 2026-12-29) — barra a bolla, Home, schede.
+   Sta IN FONDO apposta: a parita' di specificita' vince l'ultima regola.
+   Prima di toccare qui: vedi i mockup concordati con Fil (verde salvia,
+   riquadro principale chiaro di giorno / verde chiaro di notte).
+   ===================================================================== */
+:root {
+  --hero-bg: #FFFFFF; --hero-ink: #111111; --hero-soft: #5D5D59; --hero-line: #B5B5AF; --hero-border: #111111;
+  --hero-yes-bg: var(--accent-ink); --hero-yes-ink: #FFFFFF;
+  --bar-bg: #FFFFFF; --bar-line: #B5B5AF; --bar-ink: #5D5D59; --bar-on-bg: var(--accent-ink); --bar-on-ink: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hero-bg: #6DB88E; --hero-ink: #06130C; --hero-soft: #1F4430; --hero-line: #1F4430; --hero-border: #6DB88E;
+    --hero-yes-bg: #06130C; --hero-yes-ink: #F1F4F0;
+    --bar-bg: #1A201C; --bar-line: #415046; --bar-ink: #A0A9A2; --bar-on-bg: #6DB88E; --bar-on-ink: #06130C;
+  }
+}
+
+/* Saluto: benvenuto in font a puntini, niente data (il telefono la mostra gia') */
+.home-header .greeting .name { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
+.home-header .greeting .date { display: none; }
+
+/* Riquadro principale: l'invito a cui rispondere */
+.hm-act { background: var(--hero-bg); color: var(--hero-ink); border: 1.5px solid var(--hero-border); border-radius: 28px; padding: 18px; box-shadow: none; }
+.hm-act-who { color: var(--hero-soft); font-size: 13.5px; }
+.hm-act-name { color: var(--hero-ink); font-size: 26px; letter-spacing: -0.02em; }
+.hm-act-when, .hm-act-place { color: var(--hero-soft); font-size: 14.5px; }
+.hm-act-row { margin-top: 14px; }
+.hm-act-btn { border: 1.5px solid var(--hero-line); background: transparent; color: var(--hero-ink); border-radius: 999px; font-weight: 650; }
+.hm-act-btn.is-yes, .hm-act-btn.is-dark { background: var(--hero-yes-bg); border-color: var(--hero-yes-bg); color: var(--hero-yes-ink); }
+.hm-dots i.on { background: var(--accent-ink); }
+
+/* Elenco dei prossimi eventi: data in tre righe, niente scheda, righe a puntini */
+.hm-rows { background: transparent; box-shadow: none; padding: 0; border-radius: 0; }
+.hm-row { padding: 12px 2px; gap: 14px; }
+.hm-row + .hm-row { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.hm-row-date { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1; font-size: 13px; color: var(--ink-soft); }
+.hm-row-date .dn { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 28px; color: var(--ink); line-height: 0.95; }
+.hm-row-date .wd { font-style: normal; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+.hm-row-date.is-rel { flex: 0 0 64px; display: block; text-align: left; font-size: 13px; font-weight: 700; color: var(--accent-text); }
+.hm-row-name { font-size: 15.5px; font-weight: 650; }
+.hm-row-st.is-maybe { background: var(--butter-soft); color: var(--ink); }
+.hm-week-title { font-size: 16px; margin-top: 22px; }
+.hm-agenda-btn { background: transparent; box-shadow: none; text-align: left; margin: 10px 0 6px; padding: 10px 2px; border-radius: 0; color: var(--ink); font-weight: 650; font-size: 14.5px; text-decoration: underline dotted; text-underline-offset: 4px; }
+
+/* Barra in basso: una sola bolla con tre voci (icone a puntini, nome sempre scritto) */
+.navbar.seeva-tabbar {
+  left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 28px);
+  height: auto; padding: 6px; gap: 2px; border-radius: 999px; justify-content: center;
+  background: var(--bar-bg); border: 1.5px solid var(--bar-line);
+  box-shadow: 0 8px 22px rgba(16, 20, 17, 0.16);
+}
+.seeva-tabbar .nav-item { flex: 0 0 auto; width: 84px; height: 54px; border-radius: 999px; gap: 4px; color: var(--bar-ink); }
+.seeva-tabbar .nav-item .icon { width: 26px; height: 22px; border-radius: 0; background: none; color: inherit; display: grid; place-items: center; }
+.seeva-tabbar .nav-label { font: 600 11.5px/1 'Inter', sans-serif; letter-spacing: 0; color: inherit; white-space: nowrap; }
+.seeva-tabbar .nav-item.active, .seeva-tabbar .nav-item.active .icon, .seeva-tabbar .nav-item.active .nav-label { color: var(--bar-on-ink); }
+.seeva-tabbar:not(:has(.mo-tabpill)) .nav-item.active { background: var(--bar-on-bg); } /* senza macchia animata */
+.navbar.seeva-tabbar .mo-tabpill { background: var(--bar-on-bg); border-radius: 999px; box-shadow: none; }
+.seeva-tabbar .nav-item.active:not(.nav-create) .icon svg { transform: none; }

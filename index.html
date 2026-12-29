@@ -237,7 +237,7 @@
         var html = pendingInvitesHTML();
         var todo = mine.toAnswer;
         if (todo.length) {
-          html += '<div class="hm-todo-title">' + esc(todo.length === 1 ? t('Hai 1 cosa da fare') : t('Hai {n} cose da fare', { n: todo.length })) + '</div>'
+          html += (todo.length > 1 ? '<div class="hm-todo-title">' + esc(t('Hai {n} cose da fare', { n: todo.length })) + '</div>' : '')
             + '<div class="hm-swipe" id="hmSwipe" data-keep-scroll="1">' + todo.map(actionCardHTML).join('') + '</div>'
             + (todo.length > 1 ? '<div class="hm-dots" id="hmDots">' + todo.map(function (x, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
         }
@@ -250,7 +250,7 @@
         // 2026-11-27: widget iPhone "Il prossimo evento" (lo ascolta ios-nativo.js, solo nell'app)
         try { window.dispatchEvent(new CustomEvent('seeva:next-event', { detail: upcoming[0] || null })); } catch (err) { /* ignora */ }
         if (thisWeek.length) {
-          html += '<div class="hm-week-title">' + esc('In programma questa settimana') + '</div>'
+          html += '<div class="hm-week-title">' + esc('I tuoi prossimi eventi') + '</div>'
             + '<div class="hm-rows">' + thisWeek.map(rowHTML).join('') + '</div>';
         }
         // 2026-11-07 (segnalazione bonni): oltre la settimana si vedono i
@@ -286,7 +286,7 @@
             + '<a class="primary-btn" href="crea.html" style="display:block; text-decoration:none; margin-bottom:0;">Crea un evento</a>'
             + '</div></div>';
         } else {
-          html += '<a class="hm-agenda-btn" href="eventi.html?only=agenda">Apri l\'agenda</a>';
+          html += '<a class="hm-agenda-btn" href="eventi.html?only=agenda">Vedi tutti i miei eventi ›</a>';
         }
         if (cancelledCount > 0) {
           html += '<div class="hm-foot hm-foot-cancelled"><a href="eventi.html?only=annullati">' + esc(cancelledCount === 1 ? t('Annullati e non ci vai: 1 evento ›') : t('Annullati e non ci vai: {n} eventi ›', { n: cancelledCount })) + '</a></div>';
@@ -340,11 +340,15 @@
         var ev = item.event;
         var dp = SeevaData.dayParts(item.dateISO);
         var rel = SeevaData.relativeDayWord(item.dateISO);
+        // nuovo stile: lo stato "Ci sei" e' il caso normale, si mostra solo se e' diverso
         var status = item.myKey === 'maybe' ? '<span class="hm-row-st is-maybe">Forse</span>'
           : item.myKey === 'organizer' ? '<span class="hm-row-st is-org">Organizzi</span>'
-          : '<span class="hm-row-st is-yes">✓</span>';
+          : '';
+        var dateCell = rel
+          ? '<span class="hm-row-date is-soon is-rel">' + esc(rel) + '</span>'
+          : '<span class="hm-row-date"><i class="wd">' + esc(dp.dow) + '</i><b class="dn">' + esc(dp.day) + '</b><i class="wd">' + esc(dp.mon) + '</i></span>';
         return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
-          + '<span class="hm-row-date' + (rel ? ' is-soon' : '') + '">' + esc(rel || (dp.dow + ' ' + dp.day)) + '</span>'
+          + dateCell
           + '<span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
           + status + '</a>';
       }
