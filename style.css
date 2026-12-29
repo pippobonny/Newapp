@@ -6086,3 +6086,12 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .cr-section { border-top: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
 .cr-section + .cr-section { margin-top: 0; }
 .header.simple:has(#pageTitle) { min-height: 76px; }
+
+
+/* ===== AMICI come nell'artefatto: ricerca a pillola, iniziali nei cerchi col bordo, righe piatte ===== */
+.cr-search-btn { background: transparent; box-shadow: none; border: 1.5px solid var(--bar-line); border-radius: 999px; font-size: 16px; padding: 13px 18px; }
+.am-head { margin: 8px 0 4px; }
+.am-share { padding: 9px 16px; font-size: 13.5px; }
+.pp-av { border: 1.5px solid var(--bar-line); background: transparent !important; color: var(--ink) !important; }
+.pp-name { font-size: 16.5px; font-weight: 650; }
+.am-row { padding: 14px 2px; }
