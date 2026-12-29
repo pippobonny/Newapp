@@ -299,3 +299,11 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .chat-card-ico { background: var(--mint-soft); box-shadow: none; }
 .chat-card-badge { background: var(--accent-ink); color: var(--hero-yes-ink, #fff); animation: none; }
 .chat-card-open { background: var(--hero-yes-bg); color: var(--hero-yes-ink); box-shadow: none; }
+
+/* Evento: la chat e' una riga semplice (titolo, quanti nuovi, quanti messaggi, freccia), non una scheda con il tasto */
+.chat-card { padding: 14px 2px; border: 0; border-radius: 0; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); background: transparent; box-shadow: none; margin-bottom: 14px; }
+.chat-card-last, .chat-card-open, .chat-card-ico { display: none; }
+.chat-card-head { margin-bottom: 0; }
+.chat-card-title { font-size: 16px; font-weight: 650; }
+.chat-card-head::after { content: '\203A'; margin-left: 10px; font-size: 24px; line-height: 1; color: var(--ink-soft); }
+.chat-card-count { margin-left: auto; font-size: 13.5px; }
