@@ -133,7 +133,14 @@
       document.getElementById('backBtn').style.display = '';
       var pillRow = document.querySelector('.pill-row');
       if (pillRow) pillRow.style.display = 'none';
-      document.getElementById('eventiTitle').textContent = TITLES[only];
+      document.getElementById('eventiTitle').textContent = 'I tuoi eventi';
+
+      /* Nuovo stile (2026-12-29): le tre liste (Da rispondere, In programma, Annullati) sono
+         tre schede in alto, nella stessa pagina. Si cambia scheda senza ricaricare. */
+      var tabsEl = document.createElement('div');
+      tabsEl.className = 'ev-tabs';
+      tabsEl.setAttribute('role', 'tablist');
+      document.getElementById('eventsList').parentNode.insertBefore(tabsEl, document.getElementById('eventsList'));
 
       var listEl = document.getElementById('eventsList');
       var events = [];
@@ -270,8 +277,28 @@
         }
       });
 
+      function renderTabs(mine) {
+        var def = [['rispondere', 'Da rispondere', mine.toAnswer.length], ['agenda', 'In programma', 0], ['annullati', 'Annullati', 0]];
+        tabsEl.innerHTML = def.map(function (d) {
+          return '<button type="button" role="tab" class="ev-tab' + (only === d[0] ? ' on' : '') + '" aria-selected="' + (only === d[0]) + '" data-tab="' + d[0] + '">'
+            + d[1] + (d[2] ? '<i>' + d[2] + '</i>' : '') + '</button>';
+        }).join('');
+      }
+      tabsEl.addEventListener('click', async function (e) {
+        var b = e.target.closest && e.target.closest('[data-tab]');
+        if (!b) return;
+        var k = b.getAttribute('data-tab');
+        if (k === only) return;
+        only = k;
+        calSel = null;
+        try { history.replaceState(history.state, '', 'eventi.html?only=' + k); } catch (err) { /* ignora */ }
+        if (k === 'annullati') { try { await loadEvents(); } catch (err) { /* resta la lista di prima */ } }
+        render();
+      });
+
       function render() {
         var mine = SeevaData.classifyMyEvents(events);
+        renderTabs(mine);
         var newHTML;
         if (only === 'rispondere') {
           newHTML = mine.toAnswer.length

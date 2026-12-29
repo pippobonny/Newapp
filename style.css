@@ -702,15 +702,15 @@ a.back-btn:active { transform: scale(0.92); }
   flex-shrink: 0;
 }
 
-.badge.waiting { background: var(--sky-soft); color: #7A3F82; }
-.badge.almost { background: var(--butter-soft); color: #9C4A0F; }
+.badge.waiting { background: var(--sky-soft); color: #2E6A4A; }
+.badge.almost { background: var(--butter-soft); color: #6B4E00; }
 .badge.done { background: var(--confirmed-soft); color: #2E5C38; }
 .badge.cancelled { background: var(--cancel-soft); color: #7A2B2D; }
 .badge.passato { background: var(--past-soft); color: var(--ink-soft); }
-.badge.linked { background: var(--mint-soft); color: #4A2B52; }
-.badge.tie { background: var(--butter); color: #4A2B52; }
+.badge.linked { background: var(--mint-soft); color: #2B5E44; }
+.badge.tie { background: var(--butter); color: #2A1E00; }
 /* "N nuovi" sulla tessera commenti (Fil, 2026-09-13). */
-.badge.new { background: var(--peach-soft); color: #A34A0F; }
+.badge.new { background: var(--peach-soft); color: #2E6A4A; }
 
 /* puntino "c'è qualcosa qui" sul menu ⋮ dell'evento, prima volta soltanto
    (vedi setupHeaderMenu in evento.html) — niente testo, solo un richiamo
@@ -1052,7 +1052,7 @@ a.back-btn:active { transform: scale(0.92); }
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C7C91' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235D5D59' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 13px;
@@ -1072,7 +1072,7 @@ a.back-btn:active { transform: scale(0.92); }
   appearance: none;
   -webkit-appearance: none;
   text-align: left;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B3F73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B5E44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px;
@@ -1111,7 +1111,7 @@ a.back-btn:active { transform: scale(0.92); }
   appearance: none;
   -webkit-appearance: none;
   text-align: left;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B3F73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='12 7 12 12 15.5 14'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B5E44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolyline points='12 7 12 12 15.5 14'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px;
@@ -2971,8 +2971,8 @@ a.notif-item:active { background: var(--track-soft); }
 /* Solo su "in testa ai voti" (Fil, 2026-08-25), stessi due colori del
    badge di stato (.badge.waiting/.badge.almost qui sopra) — non un terzo
    colore inventato, coerenza con quello che l'utente vede già altrove. */
-.confirmed-date-icon.status-waiting { background: var(--sky-soft); color: #7A3F82; }
-.confirmed-date-icon.status-almost { background: var(--butter-soft); color: #9C4A0F; }
+.confirmed-date-icon.status-waiting { background: var(--sky-soft); color: #2E6A4A; }
+.confirmed-date-icon.status-almost { background: var(--butter-soft); color: #6B4E00; }
 
 .confirmed-date-label {
   font-size: 11px;
@@ -3803,8 +3803,8 @@ a.notif-item:active { background: var(--track-soft); }
 .my-card-sub { font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); margin-top: 2px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
 .my-pill { flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
 .my-pill.pill-yes { background: var(--confirmed-soft); color: #2E5C38; }
-.my-pill.pill-maybe { background: var(--butter-soft); color: #8A4210; }
-.my-pill.pill-org { background: var(--peach-soft); color: #8A4210; }
+.my-pill.pill-maybe { background: var(--butter-soft); color: #6B4E00; }
+.my-pill.pill-org { background: var(--peach-soft); color: #2E6A4A; }
 .my-pill.pill-voted { background: var(--lavender-soft); color: var(--lavender-ink); }
 .my-pill.pill-no { background: var(--cancel-soft); color: #7A2B2D; }
 .my-pill.pill-todo { background: var(--accent-ink); color: #FFFFFF; }
@@ -3839,7 +3839,7 @@ a.notif-item:active { background: var(--track-soft); }
 .list-hint { text-align: left; margin: 0 4px 10px; }
 @media (prefers-color-scheme: dark) {
   .my-pill.pill-yes { color: #A6DDB0; }
-  .my-pill.pill-maybe, .my-pill.pill-org { color: #FFC48A; }
+  .my-pill.pill-maybe, .my-pill.pill-org { color: #F0D27A; }
   .my-pill.pill-no { color: #F4A9AB; }
 }
 
@@ -3867,12 +3867,12 @@ a.notif-item:active { background: var(--track-soft); }
     --cancel-ink: #F08E90;
   }
 
-  .badge.waiting, .confirmed-date-icon.status-waiting { color: #E3BDE8; }
-  .badge.almost, .confirmed-date-icon.status-almost { color: #FFC48A; }
+  .badge.waiting, .confirmed-date-icon.status-waiting { color: #A9D6BC; }
+  .badge.almost, .confirmed-date-icon.status-almost { color: #F0D27A; }
   .badge.done, .invitee-chip.is-available, .comment-tag { color: #A6DDB0; }
   .badge.cancelled, .invitee-chip.is-absent { color: #F4A9AB; }
-  .badge.linked { color: #EBD0F0; }
-  .badge.new { color: #FFB784; }
+  .badge.linked { color: #A9D6BC; }
+  .badge.new { color: #A9D6BC; }
   .admin-app-badge.yes { color: #A6DDB0; }
 
   .balance-pill-amount-positive { background: #213D28; color: #A6DDB0; }
@@ -3899,7 +3899,7 @@ a.notif-item:active { background: var(--track-soft); }
 .field .date-typed input.date-typed-text {
   width: 100%;
   padding-right: 42px !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FF7A29' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F7D5C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='3'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E");
   background-color: var(--card);
   background-repeat: no-repeat;
   background-position: right 13px center;
@@ -3988,7 +3988,7 @@ a.notif-item:active { background: var(--track-soft); }
    diventa più chiaro ovunque (tasti Home, chip selezionati, fumetti), e i
    due tasti d'azione in Home hanno anche un bordino chiaro (opzione B). */
 @media (prefers-color-scheme: dark) {
-  :root { --surface-dark: #5E3D6B; }
+  :root { --surface-dark: #26352C; }
   .home-tile.is-action { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18); }
 }
 
@@ -4313,7 +4313,7 @@ html.seeva-native body { min-height: 0; }
 .hm-row-name { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-row-st { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
 .hm-row-st.is-yes { background: var(--confirmed-soft); color: var(--confirmed); }
-.hm-row-st.is-maybe { background: var(--butter-soft); color: #9a5a00; }
+.hm-row-st.is-maybe { background: var(--butter-soft); color: #6B4E00; }
 .hm-row-st.is-org { background: var(--peach-soft); color: var(--accent-text); }
 .hm-agenda-btn {
   display: block; text-align: center; margin: 18px 0 6px; padding: 14px; border-radius: 16px;
@@ -4548,7 +4548,7 @@ a.back-btn svg { width: 19px; height: 19px; }
   margin: 0; padding: 12px 16px; border-radius: 0;
 }
 .event-info-card .confirmed-date-icon { width: 40px; height: 40px; border-radius: 12px; }
-.event-info-card .confirmed-date-card:not(.is-leading) .confirmed-date-icon { background: var(--mint-soft); color: #9C4A0F; }
+.event-info-card .confirmed-date-card:not(.is-leading) .confirmed-date-icon { background: var(--mint-soft); color: var(--accent-text); }
 .event-info-card .confirmed-date-card.passato .confirmed-date-icon { background: var(--past-soft); color: var(--ink-soft); }
 .event-info-card .confirmed-date-value { font-size: 17px; }
 .event-info-card > * + * { border-top: 1px solid var(--track-soft); }
@@ -4778,10 +4778,10 @@ html:active-view-transition-type(backward)::view-transition-new(root) { animatio
 .settings-group .settings-row > div:last-child { color: var(--ink-soft); }
 
 @media (prefers-color-scheme: dark) {
-  .past-thumb-date { background: #2C342E; color: #E6D3EA; }
-  .past-repeat { background: #2C342E; color: #E6D3EA; }
+  .past-thumb-date { background: #2C342E; color: #A9D6BC; }
+  .past-repeat { background: #2C342E; color: #A9D6BC; }
   .section-link-n { background: rgba(63, 125, 92,0.18); }
-  .settings-group .settings-row .left > svg { background: #2C342E; color: #E6D3EA; }
+  .settings-group .settings-row .left > svg { background: #2C342E; color: #A9D6BC; }
   .settings-group .settings-row.danger .left > svg { background: rgba(188,71,73,0.22); color: #F0A3A4; }
   .profile-stat, .card.past-row, .settings-group { box-shadow: none; }
 }
@@ -5823,3 +5823,10 @@ html:active-view-transition-type(toplevel)::view-transition-new(root) { animatio
 .seeva-tabbar:not(:has(.mo-tabpill)) .nav-item.active { background: var(--bar-on-bg); } /* senza macchia animata */
 .navbar.seeva-tabbar .mo-tabpill { background: var(--bar-on-bg); border-radius: 999px; box-shadow: none; }
 .seeva-tabbar .nav-item.active:not(.nav-create) .icon svg { transform: none; }
+
+/* Schede della pagina "I tuoi eventi" */
+.ev-tabs { display: flex; gap: 18px; border-bottom: 1.5px solid var(--track-soft); margin: 4px 2px 14px; overflow-x: auto; scrollbar-width: none; }
+.ev-tabs::-webkit-scrollbar { display: none; }
+.ev-tab { flex: none; font: 600 14.5px 'Inter', sans-serif; color: var(--ink-soft); background: none; border: 0; padding: 8px 0 10px; cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
+.ev-tab.on { color: var(--ink); border-bottom-color: var(--ink); }
+.ev-tab i { font-style: normal; font: 700 11.5px 'Inter', sans-serif; background: var(--accent-ink); color: var(--hero-yes-ink, #fff); border-radius: 9px; padding: 1px 7px; margin-left: 6px; }
