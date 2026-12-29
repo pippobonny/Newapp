@@ -5952,3 +5952,29 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 .settings-group .settings-row + .settings-row { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
 .settings-group .settings-row:active { background: transparent; opacity: 0.7; }
 .settings-group .settings-row .left > svg { border-radius: 50%; }
+
+/* ---- Animazioni dell'artefatto, parte 2 ---- */
+/* Caricamento sui pulsanti: tre puntini che si accendono uno dopo l'altro, al posto della rotellina */
+.mo-busy:not(.mo-done)::after {
+  border: 0 !important; border-radius: 50% !important; width: 6px !important; height: 6px !important; margin: -3px 0 0 -3px !important; opacity: 1 !important;
+  background: var(--mo-ink, #fff); box-shadow: -12px 0 0 var(--mo-ink, #fff), 12px 0 0 var(--mo-ink, #fff);
+  animation: moWave 0.9s ease-in-out infinite !important;
+}
+@keyframes moWave {
+  0%, 100% { background: color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent); box-shadow: -12px 0 0 var(--mo-ink, #fff), 12px 0 0 color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent); }
+  33% { background: var(--mo-ink, #fff); box-shadow: -12px 0 0 color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent), 12px 0 0 color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent); }
+  66% { background: color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent); box-shadow: -12px 0 0 color-mix(in srgb, var(--mo-ink, #fff) 28%, transparent), 12px 0 0 var(--mo-ink, #fff); }
+}
+
+/* Campanella: il pallino giallo compare con un rimbalzo e un cerchio che si allarga */
+.bell-badge { animation: badgePop 0.45s cubic-bezier(0.34, 1.45, 0.64, 1) both; }
+.bell-badge::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #FFD60A; opacity: 0; animation: badgeRing 0.9s 0.25s ease-out 1 both; pointer-events: none; }
+@keyframes badgePop { 0% { transform: scale(0); } 60% { transform: scale(1.4); } 100% { transform: scale(1); } }
+@keyframes badgeRing { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(3); opacity: 0; } }
+
+/* Chat: "sta scrivendo" con i puntini verdi */
+.cm-dots i, .cm-loading i { background: var(--accent-ink); }
+
+/* Home: la prima volta della visita il riquadro arriva dopo il saluto che si scrive */
+.greeting-typing .hm-swipe { animation-delay: 0.75s; }
+@media (prefers-reduced-motion: reduce) { .mo-busy:not(.mo-done)::after, .bell-badge, .bell-badge::after { animation: none !important; } }

@@ -313,9 +313,10 @@
       var full = el.textContent, i = 0;
       if (!full) return;
       el.textContent = '';
+      document.documentElement.classList.add('greeting-typing');
       var timer = window.setInterval(function () {
         i++; el.textContent = full.slice(0, i);
-        if (i >= full.length) window.clearInterval(timer);
+        if (i >= full.length) { window.clearInterval(timer); window.setTimeout(function () { document.documentElement.classList.remove('greeting-typing'); }, 1500); }
       }, 55);
     }
   };
