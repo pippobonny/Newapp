@@ -6062,3 +6062,10 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 #eventMenuBtn { width: 44px; height: 44px; border-radius: 50%; background: transparent; border: 1.5px solid var(--bar-line); box-shadow: none; font-size: 20px; }
 .who-coming-tile { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); padding: 12px 2px !important; }
 .org-action { padding: 10px 8px; font-size: 15px; }
+
+/* Evento, secondo ritocco: "Invita" visibile anche di notte, riga Partecipanti piatta */
+.org-action.is-main { background: var(--bar-on-bg); color: var(--bar-on-ink); border-color: var(--bar-on-bg); }
+.org-action.is-main .org-action-icon { background: rgba(255, 255, 255, 0.22); }
+@media (prefers-color-scheme: dark) { .org-action.is-main .org-action-icon { background: rgba(0, 0, 0, 0.14); } }
+.people-row { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); padding: 12px 2px !important; }
+.section-title:has(+ .people-row) { font-size: 17px; margin-bottom: 6px; }
