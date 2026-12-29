@@ -6167,7 +6167,7 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 /* ===== PIU' PUNTINI (richiesta di Fil): caricamenti, schermate vuote, comparsa dei titoli, titoli grandi ===== */
 /* Caricamento: una piccola griglia di puntini 5x3 che pulsano in diagonale */
 .px-wave { display: grid; grid-template-columns: repeat(5, 9px); gap: 6px; justify-content: center; padding: 22px 0; }
-.px-wave i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-ink); animation: wave 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * 90ms); }
+.px-wave i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-ink); animation: wave 0.85s ease-in-out infinite; animation-delay: calc(var(--k) * 60ms); }
 /* Simbolo e spunta che si compongono: ogni puntino arriva col suo ritardo */
 .px-anim circle { transform-box: fill-box; transform-origin: center; animation: pxPop 0.45s cubic-bezier(0.34, 1.45, 0.64, 1) both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes pxPop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -6187,3 +6187,13 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
   .header-title, .hm-act, .event-hero-title, .cr-section-title { animation: none; -webkit-mask-image: none; mask-image: none; }
   .px-wave i, .px-anim circle { animation: none; }
 }
+
+
+/* ===== Pagina d'invito per chi non ha l'app: marchio, chi ti invita, Quando e Dove a righe ===== */
+.inv-brand { display: flex; align-items: center; gap: 9px; margin: 4px 2px 22px; font: 800 18px 'Inter', sans-serif; letter-spacing: -0.02em; color: var(--ink); }
+.inv-who { font-size: 15px; color: var(--ink-soft); margin: 0 2px 6px; }
+.inv-rows { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); margin-bottom: 8px; }
+.inv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 13px 2px; }
+.inv-row + .inv-row { border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.inv-l { font: 600 14.5px 'Inter', sans-serif; color: var(--ink-soft); }
+.inv-v { font-size: 17px; font-weight: 650; text-align: right; }

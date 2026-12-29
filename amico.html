@@ -633,11 +633,13 @@
           ? '<div data-no-i18n style="font-size:14px; line-height:1.5; color:var(--ink-soft); margin-top:10px; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden;">' + SeevaData.escapeHTML(desc) + '</div>'
           : '';
         return ''
-          + '<div style="font-size:13.5px; color:var(--ink-soft); margin:0 2px 10px;">' + SeevaData.escapeHTML(tr('{name} ti ha invitato', { name: ownerLabel })) + '</div>'
+          + '<div class="inv-brand">' + (window.SeevaPixel ? SeevaPixel.gridSVG(26) : '') + '<span>seeva</span></div>'
+          + '<div class="inv-who" data-no-i18n>' + SeevaData.escapeHTML(tr('{name} ti ha invitato', { name: ownerLabel })) + '</div>'
           + photoHTML
-          + '<div data-no-i18n style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:24px; line-height:1.25; margin:0 2px 12px;">' + SeevaData.escapeHTML(event.name) + '</div>'
-          + '<div class="settings-row" style="cursor:default; margin-bottom:8px;"><div class="left">📅 ' + SeevaData.escapeHTML(whenLabel) + '</div></div>'
-          + (place ? '<div class="settings-row" style="cursor:default; margin-bottom:8px;"><div class="left" data-no-i18n>📍 ' + SeevaData.escapeHTML(place) + '</div></div>' : '')
+          + '<div data-no-i18n style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:30px; letter-spacing:-0.02em; line-height:1.15; margin:0 2px 16px;">' + SeevaData.escapeHTML(event.name) + '</div>'
+          + '<div class="inv-rows"><div class="inv-row"><span class="inv-l">Quando</span><span class="inv-v">' + SeevaData.escapeHTML(whenLabel) + '</span></div>'
+          + (place ? '<div class="inv-row"><span class="inv-l">Dove</span><span class="inv-v" data-no-i18n>' + SeevaData.escapeHTML(place) + '</span></div>' : '')
+          + '</div>'
           + descHTML
           + goingHTML;
       }
