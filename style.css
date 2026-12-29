@@ -6123,3 +6123,19 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .profile-header { margin-bottom: 18px; }
 /* Pagine con "‹ Indietro": titolo allineato al centro della pillola */
 .phone:not(.has-tabbar) .header.simple:not(.home-header), .phone.tabbar-off .header.simple:not(.home-header) { min-height: 76px; align-items: center; padding-top: 14px; padding-bottom: 6px; }
+
+/* ===== EVENTI PASSATI nel nuovo stile: righe piatte, giorno a puntini, mese come titolo ===== */
+.card.past-row { background: transparent; box-shadow: none; border-radius: 0; padding: 13px 2px; margin-bottom: 0; border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.card-swipe-wrap.past-wrap { border-radius: 0; margin-bottom: 0; }
+.past-thumb-date { background: transparent; width: 50px; height: auto; color: var(--ink); gap: 2px; }
+.past-thumb-date b { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-size: 30px; font-weight: 900; line-height: 0.95; }
+.past-thumb-date span { font-size: 10.5px; font-weight: 700; opacity: 1; color: var(--ink-soft); margin-top: 0; }
+.past-thumb { border-radius: 50%; }
+.card.past-row .past-title { font-size: 16px; font-weight: 650; }
+.past-meta { font-size: 13px; }
+.past-repeat { background: transparent; border: 1.5px solid var(--bar-line); border-radius: 50%; color: var(--ink); }
+.past-month { font: 700 17px 'Inter', sans-serif; color: var(--ink); margin: 22px 2px 2px; }
+.past-month .past-month-n { font-weight: 600; opacity: 0.6; }
+
+/* Caricamento: sagome grigie senza animare lo sfondo (pesa sul telefono): resta solo la luce che scorre */
+.sk { animation: none; }
