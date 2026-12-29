@@ -3540,7 +3540,7 @@
     if (!animate || reduce) {
       pill.style.transition = 'none';
     } else {
-      var fast = '.26s', lag = '.48s';
+      var fast = '.34s', lag = '.34s'; // nuovo stile: scivola, non si allunga
       pill.style.transition = 'left ' + (dir > 0 ? lag : fast) + ' ' + SPRING + ', right ' + (dir > 0 ? fast : lag) + ' ' + SPRING + ', background-color .3s ease, top .3s ease';
     }
     pill.style.left = L + 'px'; pill.style.right = R + 'px';
@@ -3631,7 +3631,7 @@
     if (!prev || reduce) {
       pill.style.transition = 'none';
     } else {
-      var dir = L > prev ? 1 : -1, fast = '.28s', lag = '.5s';
+      var dir = L > prev ? 1 : -1, fast = '.34s', lag = '.34s'; // nuovo stile: scivola, non si allunga
       pill.style.transition = 'left ' + (dir > 0 ? lag : fast) + ' ' + SPRING + ', right ' + (dir > 0 ? fast : lag) + ' ' + SPRING + ', opacity .2s ease';
     }
     pill.style.top = (r.top - n.top - nav.clientTop) + 'px';

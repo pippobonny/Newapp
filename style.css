@@ -5880,15 +5880,9 @@ a.hm-act-btn { text-decoration: none; }
 .hm-row-main .hm-row-name { flex: none; }
 .hm-row-sub { font-size: 12.5px; color: var(--ink-soft); font-weight: 500; }
 
-/* ---- Barra in basso piccola, sempre disponibile in Crea evento ---- */
-.phone.tabbar-compact .navbar.seeva-tabbar { padding: 4px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-.phone.tabbar-compact .seeva-tabbar .nav-item { width: 52px; height: 42px; gap: 0; }
-.phone.tabbar-compact .seeva-tabbar .nav-label { display: none; }
-.phone.tabbar-compact .seeva-tabbar .nav-item.active { width: auto; padding: 0 16px; flex-direction: row; gap: 8px; }
-.phone.tabbar-compact .seeva-tabbar .nav-item.active .nav-label { display: inline; font-size: 12px; }
-.phone.tabbar-compact .seeva-tabbar .nav-item .icon { width: 22px; height: 20px; }
+/* ---- In Crea evento la barra e' la stessa di tutte le altre pagine (niente versione piccola: cambiava forma). ---- */
 .phone.has-tabbar.tabbar-compact:not(.tabbar-off) .screen > a.back-btn { display: flex !important; }
-.phone.has-tabbar.tabbar-compact:not(.tabbar-off) .content { padding-bottom: 96px; }
+
 
 /* Crea evento con la barra piccola: il titolo lascia posto alla pillola "Indietro" */
 .phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }
@@ -5923,3 +5917,10 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 .sk { background-image: radial-gradient(circle, rgba(128, 128, 128, 0.32) 1.1px, transparent 1.4px); background-size: 8px 8px; animation: skDots 1.6s linear infinite; }
 @keyframes skDots { to { background-position: 32px 0; } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Barra in basso: stessa forma e stessa dimensione su ogni pagina, un po' piu' sottile */
+.navbar.seeva-tabbar { padding: 5px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.seeva-tabbar .nav-item { width: 80px; height: 48px; gap: 3px; }
+.seeva-tabbar .nav-label { font-size: 11px; }
+.seeva-tabbar .nav-item .icon { height: 20px; }
+.phone.has-tabbar.tabbar-compact:not(.tabbar-off) .content { padding-bottom: 110px; }
