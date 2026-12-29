@@ -360,7 +360,7 @@
         var buttons = box.querySelectorAll('button');
         buttons.forEach(function (x) { x.disabled = true; });
         var original = btn.textContent;
-        btn.textContent = 'Salvo...';
+        if (key === 'yes' && window.SeevaPixel) { SeevaPixel.markDone(btn, t('Ci sei')); } else { btn.textContent = 'Salvo...'; }
         try {
           // L'evento aggiornato che torna indietro sostituisce subito quello
           // in lista: la card sparisce anche se il ricaricamento completo

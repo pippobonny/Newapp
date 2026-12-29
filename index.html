@@ -150,6 +150,7 @@
 
       var guestName = SeevaData.getGuestName();
       document.getElementById('homeGreeting').textContent = 'Ciao, ' + (guestName || 'Ospite');
+      if (window.SeevaPixel) SeevaPixel.typeIn(document.getElementById('homeGreeting'));
 
       var homeAvatarEl = document.getElementById('homeAvatar');
       var homeAcc = SeevaData.getAccount();
@@ -467,7 +468,7 @@
         var buttons = box.querySelectorAll('button');
         buttons.forEach(function (x) { x.disabled = true; });
         var original = btn.textContent;
-        btn.textContent = 'Salvo...';
+        if (key === 'yes' && window.SeevaPixel) { SeevaPixel.markDone(btn, t('Ci sei')); } else { btn.textContent = 'Salvo...'; }
         try {
           await SeevaData.upsertParticipant(eventId, SeevaData.getGuestName(), key === 'yes' ? [optionId] : [], [], undefined, key === 'maybe');
         } catch (err) {

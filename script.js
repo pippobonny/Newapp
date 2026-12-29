@@ -282,6 +282,44 @@
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" width="26" height="22" fill="currentColor" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + c + '</svg>';
   }
 
+  /* NUOVO STILE: animazioni a puntini riusabili (spunta che si compone, saluto che si scrive). */
+  var PX_CHECK = ['0000001', '0000010', '1000100', '0101000', '0010000'];
+  var PX_REDUCE = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  window.SeevaPixel = {
+    checkSVG: function (size) {
+      var c = '';
+      for (var y = 0; y < 5; y++) for (var x = 0; x < 7; x++) if (PX_CHECK[y].charAt(x) === '1') c += '<circle cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r="0.46"></circle>';
+      return '<svg viewBox="0 0 7 5" width="' + size + '" height="' + Math.round(size * 5 / 7) + '" fill="currentColor" aria-hidden="true" style="overflow:visible">' + c + '</svg>';
+    },
+    assemble: function (root, step) {
+      if (PX_REDUCE || !root) return;
+      [].slice.call(root.querySelectorAll('circle')).forEach(function (c, i) {
+        if (!c.animate) return;
+        c.style.transformBox = 'fill-box'; c.style.transformOrigin = 'center';
+        c.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.5)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }],
+          { duration: 280, delay: i * (step || 30), easing: 'cubic-bezier(0.34, 1.45, 0.64, 1)', fill: 'backwards' });
+      });
+    },
+    /* bottone "Ci sono": diventa spunta a puntini + "Ci sei", con i coriandoli quadrati */
+    markDone: function (btn, label) {
+      btn.innerHTML = '<span style="display:inline-flex;align-items:center;gap:8px;">' + this.checkSVG(20) + '<span>' + label + '</span></span>';
+      this.assemble(btn, 32);
+      if (window.SeevaMotion && SeevaMotion.burst) SeevaMotion.burst(btn);
+    },
+    /* il saluto si scrive lettera per lettera, una volta per visita */
+    typeIn: function (el) {
+      if (PX_REDUCE || !el) return;
+      try { if (sessionStorage.getItem('seeva:greeted')) return; sessionStorage.setItem('seeva:greeted', '1'); } catch (err) { return; }
+      var full = el.textContent, i = 0;
+      if (!full) return;
+      el.textContent = '';
+      var timer = window.setInterval(function () {
+        i++; el.textContent = full.slice(0, i);
+        if (i >= full.length) window.clearInterval(timer);
+      }, 55);
+    }
+  };
+
   function initTabbar() {
     if (TAB_ORDER.indexOf(currentFile()) === -1) return;
     var phone = document.querySelector('.phone');

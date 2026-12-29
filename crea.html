@@ -2429,6 +2429,15 @@
         });
 
         phone.appendChild(overlay);
+        // nuovo stile: la spunta grande si compone a puntini, con i coriandoli quadrati
+        (function () {
+          var ic = overlay.querySelector('.signup-modal-icon');
+          if (!ic || !window.SeevaPixel) return;
+          ic.innerHTML = SeevaPixel.checkSVG(54);
+          ic.style.color = 'var(--accent-ink)';
+          window.setTimeout(function () { SeevaPixel.assemble(ic, 40); if (window.SeevaMotion && SeevaMotion.burst) window.setTimeout(function () { SeevaMotion.burst(ic); }, 450); }, 120);
+        })();
+        
       }
 
       /* ---------- "+ Crea una lista amici" dal form evento ----------
