@@ -6390,3 +6390,32 @@ html[data-page="profilo.html"] .profile-hero, html[data-page="profilo.html"] .av
 }
 .header-title { animation-duration: 0.38s; }
 @media (prefers-reduced-motion: reduce) { .cr-section-title, .event-hero-title { -webkit-mask-image: none !important; mask-image: none !important; animation: none !important; } }
+
+
+/* Home: barra in alto = marchio a sinistra, campanella e profilo a destra, tutto sulla stessa riga; sotto il saluto grande (niente piu' icone "sospese") */
+.home-header { padding-top: 6px; min-height: 0; }
+.home-brand { display: flex; align-items: center; gap: 9px; height: 44px; color: var(--accent-ink); font: 800 19px 'Inter', sans-serif; letter-spacing: -0.02em; }
+.home-brand span { color: var(--ink); }
+.home-header .bell, .home-header .avatar { top: 6px; }
+.home-header .greeting { padding-top: 14px; }
+.home-header .avatar { right: 20px; top: 10px; }
+.home-header .bell { right: 76px; top: 10px; }
+.home-brand { margin-top: 4px; }
+
+
+/* Notifiche: richiesta di amicizia = testo a tutta larghezza, tempo sotto, due tasti uguali sotto (prima il testo era schiacciato in una colonna stretta) */
+.notif-item.notif-req { display: block; padding: 18px 2px 20px; }
+.notif-item.notif-req .notif-icon { display: none; }
+.notif-item.notif-req .notif-req-body { display: block; width: 100%; }
+.notif-req .notif-text { font-size: 17px; line-height: 1.4; }
+.notif-req .notif-time { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-soft); }
+.notif-req-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.notif-req-actions .primary-btn { margin: 0; min-height: 46px; padding: 0 12px; font-size: 16px; }
+.notif-req-actions .primary-btn.is-ghost { background: transparent; color: var(--ink); box-shadow: none; border: 1.5px solid var(--bar-line, rgba(128,128,128,.45)); }
+/* "Prima / N gia' lette": riga piatta con la linea a puntini, non piu' una scheda bianca */
+html[data-page="notifiche.html"] .expense-accordion { background: transparent; box-shadow: none; border-radius: 0; margin-top: 8px; border-top: 1.5px dotted rgba(128,128,128,.45); }
+html[data-page="notifiche.html"] .expense-accordion-header { padding: 16px 2px; }
+html[data-page="notifiche.html"] .expense-accordion-title { font: 700 17px 'Inter', sans-serif; color: var(--ink); }
+html[data-page="notifiche.html"] .expense-accordion-subtitle { font: 500 14px 'Inter', sans-serif; color: var(--ink-soft); }
+html[data-page="notifiche.html"] .expense-accordion-chevron { font-size: 16px; color: var(--ink-soft); }
+html[data-page="notifiche.html"] .header-title { font-size: 28px; }
