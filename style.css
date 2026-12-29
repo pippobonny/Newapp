@@ -6230,3 +6230,21 @@ input.shake, textarea.shake, select.shake, .pill-row.shake { animation: fieldSha
 .seeva-tabbar .nav-item .icon { width: 22px; height: 17px; }
 .seeva-tabbar .nav-item .icon svg { width: 20px; height: 17px; }
 .seeva-tabbar .nav-label { font-size: 10.5px; }
+
+
+/* ===== Calendario della settimana in Home ===== */
+.hm-cal { display: block; margin: 14px 0 6px; padding: 14px 12px 12px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line, rgba(128,128,128,.22)); color: var(--ink); text-decoration: none; }
+.hm-cal-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 10px; }
+.hm-cal-title { font: 700 16px 'Inter', sans-serif; }
+.hm-cal-more { font: 600 14px 'Inter', sans-serif; color: var(--accent-text); }
+.hm-cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.hm-cal-d { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 0 6px; border-radius: 16px; }
+.hm-cal-d i { font-style: normal; font: 600 12px 'Inter', sans-serif; color: var(--ink-soft); text-transform: uppercase; }
+.hm-cal-d b { font: 900 22px/1.1 'Doto', 'Inter', monospace; }
+.hm-cal-d em { width: 7px; height: 7px; border-radius: 50%; background: transparent; }
+.hm-cal-d.has-yes em { background: var(--accent-ink); }
+.hm-cal-d.has-ask em { background: #FFC700; }
+.hm-cal-d.is-today { background: var(--bar-on-bg); }
+.hm-cal-d.is-today i, .hm-cal-d.is-today b { color: var(--bar-on-ink); }
+.hm-cal-d.is-today.has-yes em { background: var(--bar-on-ink); }
+.hm-agenda-btn { font-weight: 700; }
