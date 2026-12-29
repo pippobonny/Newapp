@@ -1629,6 +1629,7 @@
           showStep(2); pushWizardHistoryStep(2);
         } else if (currentStep === 2) {
           SeevaUI.clearAllFieldErrors();
+          if (markDuplicateDates()) return;
           var dr = collectDates();
           if (dr && dr.error) { SeevaUI.fieldError(document.querySelector('#dateRowList .date-typed-text') || document.querySelector('#dateRowList input'), dr.error); return; }
           showStep(3); pushWizardHistoryStep(3);
@@ -2115,6 +2116,7 @@
           return;
         }
 
+        if (markDuplicateDates()) { if (crWizardOn) showStep(2); return; }
         var dateResult = collectDates();
         if (dateResult.error) {
           if (crWizardOn) showStep(2);
@@ -2663,6 +2665,31 @@
         var d = new Date(iso + 'T00:00:00');
         return d.toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
       }
+      /* Stesso giorno messo due volte (Fil 29/12): le righe doppie diventano rosse con un messaggio, e Continua/Crea si fermano. */
+      function findDuplicateDate() {
+        var seen = {}, dup = null;
+        dateRowList.querySelectorAll('.date-row').forEach(function (row) {
+          var nat = row.querySelector('input[type="date"]');
+          var v = nat && nat.value;
+          if (!v) return;
+          if (seen[v]) { if (!dup) dup = { first: seen[v], second: row }; } else seen[v] = row;
+        });
+        return dup;
+      }
+      function dateInputOf(row) { return row.querySelector('.date-typed-text') || row.querySelector('input'); }
+      function markDuplicateDates() {
+        dateRowList.querySelectorAll('.dup-date').forEach(function (i) { SeevaUI.clearFieldError(i); i.classList.remove('dup-date'); });
+        var d = findDuplicateDate();
+        if (!d) return null;
+        var a1 = dateInputOf(d.first), a2 = dateInputOf(d.second);
+        a1.classList.add('has-error', 'dup-date');
+        SeevaUI.fieldError(a2, 'Questo giorno l\'hai già messo: scegline un altro oppure toglilo.');
+        a2.classList.add('dup-date');
+        return d;
+      }
+      dateRowList.addEventListener('change', function () { window.setTimeout(function () { if (!findDuplicateDate()) markDuplicateDates(); else markDuplicateDates(); }, 0); }, true);
+      dateRowList.addEventListener('click', function (e) { if (e.target && e.target.classList && e.target.classList.contains('remove-date')) window.setTimeout(markDuplicateDates, 50); });
+
       function updateBusyHints() {
         /* arriva anche dopo che hai lasciato la pagina (risposta lenta o timer): se i campi non ci sono piu' non fare niente,
            altrimenti l'errore faceva ricaricare tutta la pagina al cambio scheda */

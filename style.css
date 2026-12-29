@@ -6264,3 +6264,5 @@ body:has(input:focus, textarea:focus, select:focus) #createEventBtn { position: 
 /* Eventi passati: la riga e' trasparente e faceva vedere il rosso del cestino che sta dietro (swipe): le do lo sfondo della pagina */
 .card-swipe-wrap.past-wrap > .card.past-row, .card-swipe-wrap > .hm-row { background: var(--bg); position: relative; z-index: 1; }
 .card-swipe-wrap.past-wrap { background: var(--bg); }
+
+.cr-section .date-typed input.date-typed-text.has-error { border-bottom-color: var(--err) !important; color: var(--err); }

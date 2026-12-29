@@ -475,6 +475,7 @@
  "Scrivi il messaggio.": "Write your message.",
  "Scrivi il tuo cognome.": "Enter your surname.",
  "Scrivi il tuo nome.": "Enter your first name.",
+ "Questo giorno l'hai già messo: scegline un altro oppure toglilo.": "You have already added this day: pick another or remove it.",
  "Il tuo calendario": "Your calendar",
  "Controlla l'email: manca la @ o il punto.": "Check the email: it is missing the @ or the dot.",
  "Scrivi come si chiama l'evento, per esempio \"Pizza da Mario\".": "Type what the event is called, for example \"Pizza at Mario's\".",
