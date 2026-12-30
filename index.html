@@ -93,6 +93,7 @@
           <div class="date" id="todayDate">Oggi</div>
         </div>
       </div>
+      <a class="home-news" href="notifiche.html" id="homeNews" style="display:none;"><i class="home-news-dot" aria-hidden="true"></i><span id="homeNewsText"></span></a>
       <a class="bell" href="notifiche.html" id="homeBell">
         <svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="0.5" r="0.44"></circle><circle cx="3.5" cy="1.5" r="0.44"></circle><circle cx="4.5" cy="1.5" r="0.44"></circle><circle cx="5.5" cy="1.5" r="0.44"></circle><circle cx="2.5" cy="2.5" r="0.44"></circle><circle cx="6.5" cy="2.5" r="0.44"></circle><circle cx="2.5" cy="3.5" r="0.44"></circle><circle cx="6.5" cy="3.5" r="0.44"></circle><circle cx="2.5" cy="4.5" r="0.44"></circle><circle cx="6.5" cy="4.5" r="0.44"></circle><circle cx="1.5" cy="5.5" r="0.44"></circle><circle cx="7.5" cy="5.5" r="0.44"></circle><circle cx="0.5" cy="6.5" r="0.44"></circle><circle cx="1.5" cy="6.5" r="0.44"></circle><circle cx="2.5" cy="6.5" r="0.44"></circle><circle cx="3.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="6.5" r="0.44"></circle><circle cx="5.5" cy="6.5" r="0.44"></circle><circle cx="6.5" cy="6.5" r="0.44"></circle><circle cx="7.5" cy="6.5" r="0.44"></circle><circle cx="8.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="8.5" r="0.44"></circle></svg>
         <span class="bell-badge" id="bellBadge" style="display:none;"></span>
@@ -148,6 +149,12 @@
 
       var guestName = SeevaData.getGuestName();
       document.getElementById('homeGreeting').textContent = 'Ciao,\n' + (guestName || 'Ospite');
+      // nome lungo = scritta un po' piu' piccola, cosi' non tocca "N novita'" a destra (Doto ~0,62em a lettera, spazio ~250px)
+      (function () {
+        var nm = (guestName || 'Ospite'), g = document.getElementById('homeGreeting');
+        var sz = Math.max(28, Math.min(48, Math.floor(250 / (Math.max(nm.length, 5) * 0.64))));
+        if (g) g.style.setProperty('font-size', sz + 'px', 'important');
+      })();
       if (window.SeevaPixel) SeevaPixel.typeIn(document.getElementById('homeGreeting'));
 
       var homeAvatarEl = document.getElementById('homeAvatar');
@@ -620,6 +627,13 @@
           // un'icona vera (non più l'emoji 🔔) — trema leggermente quando
           // c'è qualcosa di non letto, si ferma da sola appena letta.
           if (homeBellEl) homeBellEl.classList.toggle('has-unread', unreadCount > 0);
+          // "N novità" sotto il cerchio del profilo (Fil, 2026-12-30): al posto della campanella, c'è solo se ce n'è
+          var homeNewsEl = document.getElementById('homeNews');
+          if (homeNewsEl) {
+            homeNewsEl.style.display = unreadCount > 0 ? '' : 'none';
+            var nt = document.getElementById('homeNewsText');
+            if (nt) nt.textContent = (window.t ? window.t('{n} novità', { n: unreadCount > 9 ? '9+' : unreadCount }) : (unreadCount + ' novità'));
+          }
           if (window.SeevaMotion) SeevaMotion.bell(homeBellEl, unreadCount); // oscilla se ne arrivano di nuove (2026-11-02)
 
           // Notifica arrivata proprio ora, mentre sei sulla Home (Fil,

@@ -6481,3 +6481,18 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 /* Home: il contenuto sta in basso, vicino al pollice (Fil, 2026-12-30). Se la lista e' lunga scorre come prima. */
 html[data-page="index.html"] .content { display: flex; flex-direction: column; }
 html[data-page="index.html"] #homeFeed { margin-top: auto; }
+
+/* Home, stile H (Fil, 2026-12-30): saluto grande a capo, solo il cerchio del profilo a destra e sotto "N novita'" (solo se ce ne sono); niente campanella ne' marchio in alto. La campanella resta nel codice (conta le non lette), ma non si vede. */
+.home-header .bell, .home-header .home-brand { display: none !important; }
+.home-header .greeting .name { line-height: 0.9 !important; }
+.home-header .greeting { padding-top: 8px; max-width: calc(100% - 96px); }
+.home-header .avatar { right: 20px; top: 12px; }
+.home-news {
+  position: absolute; right: 20px; top: 64px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 7px; height: 40px; box-sizing: border-box; padding: 0 14px 0 12px;
+  border-radius: 999px; background: var(--mint-soft); color: var(--accent-text);
+  font: 700 14px/1 'Inter', sans-serif; text-decoration: none; white-space: nowrap;
+}
+.home-news-dot { width: 9px; height: 9px; border-radius: 50%; background: #FFC700; box-shadow: 0 0 0 1.5px var(--accent-text); flex: none; }
+.home-news:active { transform: scale(0.96); }
+@media (prefers-color-scheme: dark) { .home-news { background: #243329; color: #9AD6B3; } .home-news-dot { box-shadow: 0 0 0 1.5px #9AD6B3; } }

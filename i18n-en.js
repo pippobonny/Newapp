@@ -8,6 +8,7 @@
 (function () {
   var D = window.SEEVA_EN = window.SEEVA_EN || {};
   var src = {
+ "{n} novità": "{n} new",
  "I tuoi prossimi eventi": "Your upcoming events",
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
