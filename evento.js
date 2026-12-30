@@ -970,7 +970,7 @@
         var bubblesHTML = attendeeNames.length
           ? '<div class="attendee-bubbles">' + attendeeNames.map(function (name) {
               var avatarUrl = attendeeAvatars[name.toLowerCase()];
-              var initial = (name.trim().charAt(0) || '?').toUpperCase();
+              var initial = initialFor(name);
               var circleInner = avatarUrl
                 ? '<img src="' + SeevaData.escapeHTML(avatarUrl) + '" alt="" loading="lazy">'
                 : SeevaData.escapeHTML(initial);
@@ -1073,7 +1073,7 @@
         var FACE_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#4F8B5C'];
         var facesHTML = attendeeNames.slice(0, 5).map(function (name, i) {
           var url = attendeeAvatars[name.toLowerCase()];
-          var ini = (name.trim().charAt(0) || '?').toUpperCase();
+          var ini = initialFor(name);
           return url
             ? '<span class="face"><img src="' + SeevaData.escapeHTML(url) + '" alt="" loading="lazy"></span>'
             : '<span class="face" style="background:' + FACE_COLORS[i % FACE_COLORS.length] + ';">' + SeevaData.escapeHTML(ini) + '</span>';
@@ -1204,7 +1204,7 @@
 
       function featureAvatarHTML(name) {
         var avatarUrl = attendeeAvatars[(name || '').toLowerCase()];
-        var initial = ((name || '').trim().charAt(0) || '?').toUpperCase();
+        var initial = initialFor(name);
         return avatarUrl
           ? '<img src="' + SeevaData.escapeHTML(avatarUrl) + '" alt="" loading="lazy">'
           : SeevaData.escapeHTML(initial);
@@ -2049,7 +2049,7 @@
           var avatarSource = availableRows.length ? availableRows : roster.rows;
           var AVATAR_TILE_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#4F8B5C'];
           var avatarsHTML = avatarSource.slice(0, 3).map(function (r, i) {
-            var initial = (r.name || '?').trim().charAt(0).toUpperCase() || '?';
+            var initial = initialFor(r.name);
             // Foto vera se c'è (2026-10-14), altrimenti l'iniziale colorata.
             var photo = attendeeAvatars[(r.name || '').trim().toLowerCase()];
             if (photo) return '<span style="background:var(--card);"><img src="' + SeevaData.escapeHTML(photo) + '" alt="" loading="lazy"></span>';
@@ -2284,7 +2284,7 @@
         var orgPhoto = attendeeAvatars[orgName.trim().toLowerCase()];
         var orgFaceHTML = orgPhoto
           ? '<span class="face"><img src="' + SeevaData.escapeHTML(orgPhoto) + '" alt=""></span>'
-          : '<span class="face" style="background:#2B5E44;">' + SeevaData.escapeHTML((orgName.trim().charAt(0) || '?').toUpperCase()) + '</span>';
+          : '<span class="face" style="background:' + (initialFor(orgName) ? '#2B5E44' : 'var(--track-soft)') + ';">' + SeevaData.escapeHTML(initialFor(orgName)) + '</span>';
         var heroBannerHTML = event.photoUrl ? photoHTML
           : '<div class="event-hero-banner"><span>' + eventEmojiFor(event.name) + '</span></div>';
         var invitedByHTML = ''
@@ -4567,7 +4567,33 @@
          (altrimenti le bolle non compaiono e la chiamata sarebbe inutile).
          Se fallisce, si torna in silenzio alle sole iniziali (vedi
          buildConfirmedSummaryHTML). */
-      var attendeeAvatars = {};
+      /* Foto profilo: l'ultima mappa nome -> foto vista su questo telefono si ricarica SUBITO (cosi' la prima volta che apri un evento la foto e' gia' li,
+         non prima la lettera e poi la foto). Finche' non si sa se una persona ha la foto, il cerchio resta vuoto invece di mostrare una lettera che poi cambia.
+         '' = si sa che non ha foto (lettera). I caricamenti qui sotto aggiornano la mappa e la salvano. */
+      var AV_KEY = 'seeva:avatars';
+      var attendeeAvatars = (function () { try { var o = JSON.parse(localStorage.getItem(AV_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (err) { return {}; } })();
+      var avatarsLoading = 2;
+      function avatarsSave() {
+        try { var ks = Object.keys(attendeeAvatars); if (ks.length > 400) ks.slice(0, ks.length - 400).forEach(function (k) { delete attendeeAvatars[k]; }); localStorage.setItem(AV_KEY, JSON.stringify(attendeeAvatars)); } catch (err) { /* ignora */ }
+      }
+      function avatarsApply(names, rows) {
+        var changed = false;
+        var got = {};
+        (rows || []).forEach(function (r) { if (r.username) got[r.username.toLowerCase()] = r.avatarUrl || ''; });
+        (names || []).forEach(function (n) {
+          var k = (n || '').trim().toLowerCase(); if (!k) return;
+          var v = got[k] || '';
+          if (attendeeAvatars[k] !== v) { attendeeAvatars[k] = v; changed = true; }
+        });
+        Object.keys(got).forEach(function (k) { if (attendeeAvatars[k] !== got[k]) { attendeeAvatars[k] = got[k]; changed = true; } });
+        if (changed) avatarsSave();
+        return changed;
+      }
+      function initialFor(name) {
+        var k = (name || '').trim().toLowerCase();
+        if (!Object.prototype.hasOwnProperty.call(attendeeAvatars, k) && avatarsLoading > 0) return '';
+        return ((name || '').trim().charAt(0) || '?').toUpperCase();
+      }
       async function loadAttendeeAvatarsIfNeeded() {
         var info = SeevaData.computeEventStatus(event);
         var isConf = (info.status === 'done' || info.status === 'passato') && !!info.bestOption;
@@ -4580,9 +4606,7 @@
         var added = false;
         try {
           var rows = await SeevaData.getAvatarsForNames(names);
-          rows.forEach(function (r) {
-            if (r.avatarUrl && r.username) { attendeeAvatars[r.username.toLowerCase()] = r.avatarUrl; added = true; }
-          });
+          added = avatarsApply(names, rows);
         } catch (err) { /* ignora: le bolle restano con l'iniziale */ }
         return added;
       }
@@ -4591,7 +4615,7 @@
       // disegno (una richiesta in più ad ogni apertura di un evento
       // confermato). Ora si disegna subito e le foto arrivano dopo.
       render();
-      loadAttendeeAvatarsIfNeeded().then(function (added) { if (added) render(); });
+      loadAttendeeAvatarsIfNeeded().then(function (added) { avatarsLoading--; if (added || avatarsLoading <= 0) render(); }, function () { avatarsLoading--; render(); });
 
       // Dati veri arrivati dopo il disegno istantaneo: si ridisegna.
       if (instantEvent) {
@@ -4616,15 +4640,13 @@
       (function () {
         var names = (event.participants || []).map(function (p) { return p.name; })
           .concat((event.invitees || []).map(function (f) { return f.name; }))
-          .filter(function (n) { return n && !attendeeAvatars[n.trim().toLowerCase()]; });
-        if (!names.length || !SeevaData.getAvatarsForNames) return;
+          .filter(function (n) { return !!n; });
+        if (!names.length || !SeevaData.getAvatarsForNames) { avatarsLoading--; return; }
         SeevaData.getAvatarsForNames(names).then(function (rows) {
-          var added = false;
-          (rows || []).forEach(function (r) {
-            if (r.avatarUrl && r.username && !attendeeAvatars[r.username.toLowerCase()]) { attendeeAvatars[r.username.toLowerCase()] = r.avatarUrl; added = true; }
-          });
-          if (added) render();
-        }, function () { /* ignora: restano le iniziali */ });
+          var added = avatarsApply(names, rows);
+          avatarsLoading--;
+          if (added || avatarsLoading <= 0) render();
+        }, function () { avatarsLoading--; render(); /* restano le iniziali */ });
       })();
 
       // Date già impegnate (#15): caricate dopo il primo disegno, per non

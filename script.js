@@ -734,6 +734,7 @@
     });
   }
 
+  var spaSnap = {}, spaSnapAcc = null;
   async function spaRenderView(targetFile, historyUrl, kind, updateHistory) {
     if (spaBusy) { window.setTimeout(function () { spaRenderView(targetFile, historyUrl, kind, updateHistory); }, 120); return; }
     spaBusy = true;
@@ -752,6 +753,16 @@
     }
 
     var fromFile = spaTrackedFile, fromUrl = spaTrackedUrl;
+    // foto istantanea di cio' che c'era disegnato (liste gia' pronte): tornando qui non si rivedono le sagome grigie, si parte da quello che c'era e poi si aggiorna in silenzio
+    try {
+      var snapAcc = (window.SeevaData && SeevaData.getAccount && (SeevaData.getAccount() || {}).id) || '';
+      if (spaSnapAcc !== snapAcc) { spaSnap = {}; spaSnapAcc = snapAcc; }
+      var snap = {};
+      oldScreen.querySelectorAll('[id]').forEach(function (n) {
+        if (typeof n.__seevaHtml === 'string' && n.__seevaHtml.length > 40 && n.querySelector && !n.querySelector('.sk-wrap')) snap[n.id] = n.innerHTML;
+      });
+      spaSnap[fromFile] = snap;
+    } catch (err) { /* ignora */ }
     // ricordo dove ero scorso e quale scheda avevo toccato (serve a tornare nello stesso punto)
     var oldContent = oldScreen.querySelector('.content');
     if (oldContent) spaScroll[fromUrl] = oldContent.scrollTop;
@@ -768,6 +779,17 @@
     var newScreen = document.createElement('div');
     newScreen.className = view.screenClass.replace(/\b(slide-[a-z-]+|fade-[a-z-]+|spa-ghost)\b/g, '').trim() || 'screen';
     newScreen.innerHTML = view.screenHTML;
+    try {
+      var restore = spaSnap[targetFile];
+      if (restore) Object.keys(restore).forEach(function (id) {
+        var el = newScreen.querySelector('#' + id);
+        if (!el) return;
+        el.innerHTML = restore[id];
+        el.__seevaHtml = '\u0000restored'; // != da qualunque HTML vero: il primo aggiornamento sara' "silenzioso" e riattachera' i gesti
+        el.classList.add('seeva-quiet');
+        el.querySelectorAll('.reveal').forEach(function (r) { r.setAttribute('data-reveal-init', '1'); r.classList.add('in-view'); });
+      });
+    } catch (err) { /* ignora */ }
     oldScreen.classList.remove('slide-in-active', 'slide-in-from-left', 'slide-in-from-right', 'fade-out', 'fade-in-from');
     oldScreen.removeAttribute('id');
     oldScreen.querySelectorAll('[id]').forEach(function (n) { n.setAttribute('data-ghost-id', n.id); n.removeAttribute('id'); });
