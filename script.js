@@ -845,10 +845,9 @@
       window.location.href = historyUrl;
     };
     window.addEventListener('error', mountErrorGuard);
-    window.addEventListener('unhandledrejection', mountErrorGuard);
+    // (solo errori di codice veri: un'operazione di rete fallita (promessa rifiutata) NON deve far ricaricare tutta la pagina: si vedeva un secondo ingresso)
     window.setTimeout(function () {
       window.removeEventListener('error', mountErrorGuard);
-      window.removeEventListener('unhandledrejection', mountErrorGuard);
     }, 4000);
 
     try { sessionStorage.setItem('seeva:greeted', '1'); } catch (err) { /* ignora */ } // il saluto non si riscrive a ogni cambio pagina
