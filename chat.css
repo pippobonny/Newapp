@@ -321,3 +321,11 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .cm-row.mine .cm-bubble .cm-meta, .cm-row.mine .cm-bubble .cm-text { color: var(--bar-on-ink); }
 .cm-day span { background: transparent; border: 1.5px dotted rgba(128, 128, 128, 0.5); color: var(--ink-soft); box-shadow: none; }
 .cm-name { font-size: 12.5px; }
+
+/* vocali nei MIEI messaggi (fumetto verde): durata, onda e tasto play in bianco, prima erano verde scuro su verde (30/12) */
+.cm-row.mine .cm-adur, .cm-row.mine .cm-atime { color: var(--bar-on-ink, #fff); }
+.cm-row.mine .cm-bars i { background: rgba(255, 255, 255, .42); }
+.cm-row.mine .cm-fill i { background: #fff; }
+.cm-row.mine .cm-play { background: #fff; color: var(--cm-mine, #3F7D5C) !important; }
+.cm-row.mine .cm-speed { background: rgba(255, 255, 255, .22); color: #fff !important; }
+.cm-row.mine .cm-speed.is-on { background: #fff; color: var(--cm-mine, #3F7D5C) !important; }
