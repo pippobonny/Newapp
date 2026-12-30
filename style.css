@@ -6438,3 +6438,13 @@ a.back-btn { height: 44px; min-width: 44px; }
 .cm-empty-mascot > * { max-height: 120px; width: auto; }
 /* la barra in basso non copre mai l'ultima riga */
 .phone.has-tabbar:not(.tabbar-off) .content { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+
+/* Selezione invitati (audit 30/12): cerchi ben visibili, "Fatto (n)" grande in basso vicino al pollice */
+.pp-check { width: 28px; height: 28px; border: 2px solid var(--ink-soft); background: var(--card); }
+.pp-row.is-on .pp-check { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+.pp-row.is-on { background: var(--peach-soft); }
+.pp-head::after { content: ''; width: 72px; flex-shrink: 0; }
+.pp-head { justify-content: space-between; }
+.pp-title { flex: 1; text-align: center; }
+.pp-done { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); height: 54px; font-size: 17px; padding: 0 20px; border-radius: 18px; z-index: 3; box-shadow: 0 6px 18px rgba(16,20,17,.18); }
+.pp-list { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
