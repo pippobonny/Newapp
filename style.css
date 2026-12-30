@@ -6708,3 +6708,25 @@ a.back-btn::before { content: ''; flex: none; width: 13px; height: 18.2px; backg
 /* Menu ⋮ dell'evento: tre pixel, senza cerchio */
 #eventMenuBtn, .back-btn[data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"] { width: 44px; height: 44px; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; font-size: 0; color: var(--ink); }
 #eventMenuBtn::before, .back-btn[data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"]::before { content: ''; width: 5px; height: 25px; background: currentColor; -webkit-mask: var(--px-dots3) center / contain no-repeat; mask: var(--px-dots3) center / contain no-repeat; }
+
+/* ===== Tema a pixel per accesso e sito (30/12, Fil: "la schermata del login e il sito piu' con tema pixel") ===== */
+:root {
+  --px-dots: radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .20) 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .10) 1px, transparent 1.6px);
+}
+/* Sito: sfondo a puntini e titoli a puntini */
+body.land-body, body.pv-body { background-image: var(--px-dots); background-size: 28px 28px, 28px 28px; background-position: 0 0, 14px 14px; background-attachment: fixed; }
+.land-hero h1, .land-head h2, .land-contact h2, .pv-body h1 { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; letter-spacing: 0; }
+.land-hero h1 { font-size: 34px; line-height: 1.12; }
+.land-head h2 { font-size: 27px; }
+.pv-body h1 { font-size: 34px; line-height: 1.12; }
+@media (min-width: 900px) { .land-hero h1 { font-size: 52px; } .land-head h2 { font-size: 36px; } }
+/* Accesso: via le onde lisce, al loro posto una griglia di puntini che scorre piano; titoli a puntini */
+.auth-waves { display: none; }
+.auth-stage::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 190px; border-radius: 24px; pointer-events: none; z-index: 0;
+  background-image: radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .34) 2px, transparent 2.6px), radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .16) 1.4px, transparent 2px);
+  background-size: 22px 22px, 22px 22px; background-position: 0 0, 11px 11px; animation: pxDrift 14s linear infinite;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%); }
+@keyframes pxDrift { from { background-position: 0 0, 11px 11px; } to { background-position: 44px 0, 55px 11px; } }
+@media (prefers-reduced-motion: reduce) { .auth-stage::before { animation: none; } }
+.screen:has(.auth-stage) .header-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; letter-spacing: 0; }
+.auth-card .section-title.first { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 26px; letter-spacing: 0; }
