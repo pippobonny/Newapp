@@ -6503,3 +6503,21 @@ html[data-page="index.html"] #homeFeed { margin-top: auto; }
 @media (max-width: 350px) { .seeva-tabbar .nav-item { min-width: 54px; padding: 0 8px; } }
 /* data in Home: "Oggi, 30 dicembre" (non "Dicembre" maiuscolo) */
 .home-header .greeting .date { text-transform: none !important; }
+
+/* ---- Pulizia dal video del 30/12 ---- */
+/* Link in fondo alle liste: pillola con bordo, non piu' testo sottolineato stile sito */
+.hm-agenda-btn { display: flex; align-items: center; justify-content: center; width: fit-content; margin: 16px auto 4px; padding: 0 20px; min-height: 44px; box-sizing: border-box; border: 1.5px solid var(--bar-line); border-radius: 999px; background: transparent; color: var(--ink); font-weight: 600; font-size: 14.5px; text-decoration: none; text-align: center; }
+.hm-agenda-btn:active { transform: scale(0.97); }
+/* Stati vuoti: testo piu' grande e il tasto si vede */
+.empty-hint { font-size: 15px; line-height: 1.45; padding: 36px 16px; }
+.empty-hint a { color: var(--accent-text); font-weight: 700; font-size: 15px; }
+/* Amici: "+ Evento" col solo contorno (prima 8 pieni verdi uguali) */
+.am-invite { background: transparent; color: var(--accent-text); border: 1.5px solid var(--accent-text); padding: 6px 14px; }
+.am-invite:active { background: var(--mint-soft); }
+/* Crea: via la matita accanto a Nome */
+.field-pencil-icon { display: none !important; }
+/* Evento: Spese e Chi porta cosa come righe piatte, senza emoji colorata (prima una scheda con ombra sola in mezzo a righe) */
+.feat-card-emoji { display: none; }
+.feat-card { background: transparent !important; box-shadow: none !important; border: 0 !important; border-top: 1.5px dotted rgba(128, 128, 128, 0.45) !important; border-radius: 0 !important; padding: 14px 2px !important; }
+/* "Data da decidere": leggibile, non sembra spenta */
+.hm-row.is-undecided { opacity: 0.9; }

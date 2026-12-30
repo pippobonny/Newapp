@@ -575,7 +575,7 @@
             : statusKey === 'absent'
               ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px; margin-right:3px;"><circle cx="12" cy="12" r="9"></circle><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"></line><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"></line></svg>'
               : statusKey === 'maybe'
-                ? '<span style="margin-right:3px;">🤔</span>'
+                ? ''
                 : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" style="vertical-align:-2px; margin-right:3px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg>';
           var invRec = inviteeByName[name.trim().toLowerCase()];
           return { name: name, statusKey: statusKey, statusIconSVG: statusIconSVG, note: participant ? participant.note : null, isOrganizerRow: name.trim().toLowerCase() === organizerLower, inviteeId: invRec ? invRec.id : null, linked: !!(invRec && invRec.accountId) };
@@ -743,7 +743,7 @@
         }
         return '<div class="rsvp-seg" id="rsvpSeg" data-ctx="' + ctx + '">'
           + btn('yes', '✓ Ci sono')
-          + (allowMaybe ? btn('maybe', '🤔 Forse') : '')
+          + (allowMaybe ? btn('maybe', 'Forse') : '')
           + btn('no', '✕ Non ci sono')
           + '</div>';
       }
@@ -796,7 +796,7 @@
           // sparisce, si vede lì.
           var statusText;
           if (!isAvailable && existingParticipant.maybe) {
-            statusText = 'Forse 🤔';
+            statusText = 'Forse';
           } else if (!isAvailable) {
             statusText = 'Non ci sono';
           } else if (ids.length === 1) {
@@ -1059,7 +1059,7 @@
           return p.maybe && (p.availableDateOptionIds || []).length === 0;
         }).map(function (p) { return p.name; });
         var maybeHTML = maybeNames.length
-          ? '<div class="card-date" style="margin:8px 2px 0;">🤔 Forse: <b>' + maybeNames.map(SeevaData.escapeHTML).join(', ') + '</b></div>'
+          ? '<div class="card-date" style="margin:8px 2px 0;">Forse: <b>' + maybeNames.map(SeevaData.escapeHTML).join(', ') + '</b></div>'
           : '';
 
         // Pezzi separati (Fil, 2026-10-26): render() li mette nell'ordine
@@ -4254,7 +4254,7 @@
         if (!blocked && yes) {
           target = yes; mode = 'single';
           html = '<button type="button" class="ab-btn is-yes" data-ab="yes">✓ ' + t('Ci sono') + '</button>'
-            + (document.getElementById('singleDateMaybeBtn') ? '<button type="button" class="ab-btn is-maybe" data-ab="maybe">🤔 ' + t('Forse') + '</button>' : '')
+            + (document.getElementById('singleDateMaybeBtn') ? '<button type="button" class="ab-btn is-maybe" data-ab="maybe">' + t('Forse') + '</button>' : '')
             + '<button type="button" class="ab-btn is-no" data-ab="no">✕ ' + t('Non ci sono') + '</button>';
         } else if (!blocked && seg && !seg.querySelector('.is-active')) {
           target = seg; mode = 'seg';

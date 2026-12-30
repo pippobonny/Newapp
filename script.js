@@ -723,10 +723,10 @@
         anims.push(oldScreen.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], opt(320)));
         anims.push(newScreen.animate([{ transform: 'translateX(-24%)', opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], opt(320)));
       }
-    } else { // fade
-      newScreen.style.zIndex = '4';
-      anims.push(newScreen.animate([{ opacity: 0 }, { opacity: 1 }], opt(180, 'cubic-bezier(0.2, 0, 0, 1)')));
-      anims.push(oldScreen.animate([{ opacity: 1 }, { opacity: 0 }], opt(140, 'ease-in')));
+    } else { // cambio di voce della barra: "esce la vecchia, poi entra la nuova" (prima si vedevano le due insieme a meta' opacita')
+      newScreen.style.zIndex = '4'; newScreen.style.background = 'var(--bg)';
+      anims.push(oldScreen.animate([{ opacity: 1 }, { opacity: 0 }], opt(80, 'ease-in')));
+      anims.push(newScreen.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 230, delay: 70, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'both' }));
     }
     return Promise.all(anims.map(function (a) { return a.finished.catch(function () { /* annullata */ }); })).then(function () {
       anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* ignora */ } });
@@ -781,7 +781,7 @@
       document.body.appendChild(ex);
     }
 
-    if (kind === 'pop' || kind === 'instant') {
+    if (kind === 'pop' || kind === 'instant' || kind === 'fade') {
       // tornando indietro la pagina riappare com'era: niente effetti d'ingresso (comparsa a puntini, saluto scritto...)
       document.documentElement.classList.add('spa-restore');
       window.setTimeout(function () { document.documentElement.classList.remove('spa-restore'); }, 900);
@@ -873,7 +873,7 @@
     if (!isSpaFile(currentFile())) return;
     var run = function () {
       TAB_ORDER.concat(['evento.html']).forEach(function (f, i) {
-        if (f === currentFile() || f === 'crea.html') return;
+        if (f === currentFile()) return;
         window.setTimeout(function () { spaPrepare(f).catch(function () { /* ignora */ }); }, i * 150);
       });
     };
@@ -882,7 +882,9 @@
   })();
 
   // pagine "radice": passare tra loro e' una dissolvenza; tutto il resto e' un "vai dentro / torna indietro"
-  var ROOT_TABS = ['index.html', 'crea.html', 'amici.html'];
+  var ROOT_TABS = ['index.html', 'eventi.html', 'crea.html', 'amici.html'];
+  // l'animazione parte SUBITO e la pagina si monta mentre scorre (prima si montava per prima: il tocco sembrava bloccato, poi scattava)
+  window.__spaAnimFirst = true;
   function spaKind(fromFile, toFile, back) {
     if (ROOT_TABS.indexOf(fromFile) !== -1 && ROOT_TABS.indexOf(toFile) !== -1) return 'fade';
     return back ? 'pop' : 'push';

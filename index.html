@@ -284,7 +284,6 @@
             + '<a class="primary-btn" href="crea.html" style="display:block; text-decoration:none; margin-bottom:0;">Crea un evento</a>'
             + '</div></div>';
         } else {
-          html += '<a class="hm-agenda-btn" href="eventi.html?only=agenda">Apri il calendario del mese ›</a>';
         }
         if (cancelledCount > 0) {
           html += '<div class="hm-foot hm-foot-cancelled"><a href="eventi.html?only=annullati">' + esc(cancelledCount === 1 ? t('Annullati e non ci vai: 1 evento ›') : t('Annullati e non ci vai: {n} eventi ›', { n: cancelledCount })) + '</a></div>';
