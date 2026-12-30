@@ -3371,7 +3371,7 @@
       var qLow = query.trim().toLowerCase();
       var viaLabel = bookState === 'granted' && bookRes.q === query.trim() && bookRes.matched.some(function (p) { return p.sub && String(p.sub).toLowerCase().indexOf(qLow) !== -1; });
       var noResults = !(seevaRows.length || freeRows.length);
-      if (opts.allowFreeName && query.trim().length >= 2 && (query.trim().length >= 3 || noResults) && !viaLabel) {
+      if (opts.allowFreeName && query.trim().length >= 2 && (query.trim().length >= 3 || noResults) && !viaLabel && !/[<>]/.test(query)) {
         var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null };
         var fk = keyOf(free);
         var sameName = seevaRows.concat(freeRows).some(function (r) { return String(r[0].name).trim().toLowerCase() === free.name.toLowerCase(); });

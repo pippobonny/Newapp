@@ -816,6 +816,7 @@
         if (nameBtn) nameBtn.addEventListener('click', function () {
           var typed = document.getElementById('whoNameInput').value.trim();
           if (!typed) { document.getElementById('inviteError').textContent = 'Scrivi il tuo nome.'; return; }
+          if (/[<>]/.test(typed)) { document.getElementById('inviteError').textContent = 'Nel nome non si possono usare i simboli < e >.'; return; }
           // numero facoltativo: serve solo ad agganciare queste risposte al tuo account se ti iscrivi
           var whoPh = document.getElementById('whoPhoneInput');
           if (whoPh) {
