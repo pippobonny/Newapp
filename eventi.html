@@ -328,7 +328,7 @@
         } else if (only === 'annullati') {
           newHTML = mine.notGoing.length
             ? cardsHTML(mine.notGoing)
-            : '<div class="empty-hint">Nessun evento annullato e nessun “non ci sono”.</div>';
+            : '<div class="empty-hint"><span style="display:block;margin:0 auto 10px;width:46px">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</span>Nessun evento annullato e nessun “non ci sono”.</div>';
         } else {
           newHTML = buildAgendaHTML(mine);
         }

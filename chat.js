@@ -120,7 +120,7 @@
     if (!m.replyToId) return '';
     var q = S.byId[m.replyToId];
     if (!q) return '<div class="cm-quote is-gone"><span>' + esc(tr('Messaggio eliminato', 'Message deleted')) + '</span></div>';
-    var snippet = q.text ? q.text : (q.audioUrl ? '🎤 ' + tr('Vocale', 'Voice message') : '📷 ' + tr('Foto', 'Photo'));
+    var snippet = q.text ? q.text : (q.audioUrl ? tr('Vocale', 'Voice message') : tr('Foto', 'Photo'));
     return '<div class="cm-quote" data-goto="' + esc(q.id) + '" style="--qc:' + nameColor(q.name) + '"><b>' + esc(isMine(q) ? tr('Tu', 'You') : q.name) + '</b><span>' + esc(snippet.slice(0, 90)) + '</span></div>';
   }
   function tickHTML(m) {
@@ -329,7 +329,7 @@
   function setReply(m) {
     S.replyTo = m;
     var bar = S.root.querySelector('.cm-replybar');
-    var snippet = m.text ? m.text : (m.audioUrl ? '🎤 ' + tr('Vocale', 'Voice message') : '📷 ' + tr('Foto', 'Photo'));
+    var snippet = m.text ? m.text : (m.audioUrl ? tr('Vocale', 'Voice message') : tr('Foto', 'Photo'));
     bar.innerHTML = '<div class="cm-replybar-in" style="--qc:' + nameColor(m.name) + '"><b>' + esc(isMine(m) ? tr('Tu', 'You') : m.name) + '</b><span>' + esc(snippet.slice(0, 100)) + '</span></div><button type="button" class="cm-replybar-x" aria-label="' + esc(tr('Annulla risposta', 'Cancel reply')) + '">✕</button>';
     bar.classList.add('is-on'); S.ta.focus();
   }

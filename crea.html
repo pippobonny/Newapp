@@ -1484,8 +1484,8 @@
         var hintEl = document.getElementById('crExtrasHint');
         if (hintEl) {
           var lines = [];
-          if (on.exp && !isEditMode) lines.push('💶 Ognuno segna cosa spende, seeva fa i conti.');
-          if (on.items && !isEditMode) lines.push('🎒 Ognuno sceglie cosa portare.');
+          if (on.exp && !isEditMode) lines.push('Ognuno segna cosa spende, seeva fa i conti.');
+          if (on.items && !isEditMode) lines.push('Ognuno sceglie cosa portare.');
           hintEl.innerHTML = lines.map(function (l) { return '<div>' + l + '</div>'; }).join('');
           hintEl.style.display = lines.length ? '' : 'none';
         }

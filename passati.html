@@ -97,7 +97,7 @@
         var mine = SeevaData.getMyPastEvents(events);
         var html;
         if (!mine.length) {
-          html = '<div class="empty-hint">Nessun evento passato ancora: qui trovi l\'archivio di quelli tuoi già conclusi.</div>';
+          html = '<div class="empty-hint"><span style="display:block;margin:0 auto 10px;width:46px">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</span>Nessun evento passato ancora: qui trovi l\'archivio di quelli tuoi già conclusi.</div>';
         } else {
           // Gruppi per mese (la lista arriva già dal più recente)
           var groups = [];

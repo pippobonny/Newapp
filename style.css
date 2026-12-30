@@ -4155,9 +4155,10 @@ html.seeva-native body { min-height: 0; }
 .phone.has-tabbar.tabbar-off .navbar.seeva-tabbar { display: none; }
 /* Con la barra visibile: niente bolla "indietro" in basso, la coccinella
    sale sopra la barra e il contenuto lascia spazio sotto. */
-.phone.has-tabbar:not(.tabbar-off) .screen > a.back-btn { display: none !important; }
+.phone.has-tabbar:not(.tabbar-off) .screen:not(.ghost-keep-detail) > a.back-btn { display: none !important; }
+.phone.tabbar-off .screen.ghost-keep-tab > a.back-btn { display: none !important; }
 .phone.has-tabbar:not(.tabbar-off) .report-problem-btn { display: none; } /* si apre dal Profilo */
-.phone.has-tabbar:not(.tabbar-off) .content { padding-bottom: 120px; }
+.phone.has-tabbar:not(.tabbar-off) .screen:not(.ghost-keep-detail) .content { padding-bottom: 120px; }
 
 /* ---------- Home nuova (Fil + Virgi, 2026-10-25) ----------
    Al posto dei riquadri colorati: una lista, come nelle app di tutti i
@@ -6029,7 +6030,7 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 
 /* ===== SCALA DEI TESTI (nuovo stile, come negli artefatti): titoli piu' grandi, piu' aria ===== */
 .header-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
-.phone.has-tabbar:not(.tabbar-off) .header-title { font-size: 32px; letter-spacing: -0.03em; }
+.phone.has-tabbar:not(.tabbar-off) .screen:not(.ghost-keep-detail) .header-title { font-size: 32px; letter-spacing: -0.03em; }
 .header.simple { padding-top: 12px; padding-bottom: 10px; }
 .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .card-title { font-size: 18px; font-weight: 700; }
@@ -6091,7 +6092,7 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .cr-section .field label { color: var(--ink-soft); }
 .cr-extras .cr-sub { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .cr-x { font-size: 14.5px; padding: 9px 14px; }
-#crNextBtn, #createEventBtn { position: sticky; bottom: calc(var(--bar-space, 92px) - 28px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
+#crNextBtn, #createEventBtn { position: sticky; bottom: calc(var(--bar-space, 92px) + 4px + env(safe-area-inset-bottom, 0px)); z-index: 6; } /* sopra la barra in basso, non sotto */
 .phone.has-tabbar #pageTitle { display: none; }
 .cr-section { border-top: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
 .cr-section + .cr-section { margin-top: 0; }
@@ -6132,7 +6133,7 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .profile-header .profile-name { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; }
 .profile-header { margin-bottom: 18px; }
 /* Pagine con "‹ Indietro": titolo allineato al centro della pillola */
-.phone:not(.has-tabbar) .header.simple:not(.home-header), .phone.tabbar-off .header.simple:not(.home-header) { min-height: 76px; align-items: center; padding-top: 14px; padding-bottom: 6px; }
+.phone:not(.has-tabbar) .header.simple:not(.home-header), .phone.tabbar-off .screen:not(.ghost-keep-tab) .header.simple:not(.home-header), .phone .screen.ghost-keep-detail .header.simple:not(.home-header) { min-height: 76px; align-items: center; padding-top: 14px; padding-bottom: 6px; }
 
 /* ===== EVENTI PASSATI nel nuovo stile: righe piatte, giorno a puntini, mese come titolo ===== */
 .card.past-row { background: transparent; box-shadow: none; border-radius: 0; padding: 13px 2px; margin-bottom: 0; border-bottom: 1.5px dotted rgba(128, 128, 128, 0.45); }
@@ -6191,7 +6192,7 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
   animation: pxReveal 0.7s steps(9, end) both;
 }
 /* Titoli grandi delle pagine principali e domande di Crea: in carattere a puntini */
-.phone.has-tabbar:not(.tabbar-off) .header-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 30px; letter-spacing: 0; }
+.phone.has-tabbar:not(.tabbar-off) .screen:not(.ghost-keep-detail) .header-title, .phone.tabbar-off .screen.ghost-keep-tab .header-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 30px; letter-spacing: 0; }
 .cr-section-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 27px; letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
   .header-title, .hm-act, .event-hero-title, .cr-section-title { animation: none; -webkit-mask-image: none; mask-image: none; }
@@ -6446,7 +6447,7 @@ a.back-btn { height: 44px; min-width: 44px; }
 .cm-empty-mascot { max-height: 120px; overflow: hidden; }
 .cm-empty-mascot > * { max-height: 120px; width: auto; }
 /* la barra in basso non copre mai l'ultima riga */
-.phone.has-tabbar:not(.tabbar-off) .content { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
+.phone.has-tabbar:not(.tabbar-off) .screen:not(.ghost-keep-detail) .content, .phone.tabbar-off .screen.ghost-keep-tab .content { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
 
 /* Selezione invitati (audit 30/12): cerchi ben visibili, "Fatto (n)" grande in basso vicino al pollice */
 .pp-check { width: 28px; height: 28px; border: 2px solid var(--ink-soft); background: var(--card); }

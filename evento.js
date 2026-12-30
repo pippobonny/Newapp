@@ -654,7 +654,7 @@
         if (!iso) return '';
         var b = busyFor(iso);
         if (b.hard.length && !isBusyUnlocked(iso)) {
-          return '<div class="busy-note is-hard">🔒 Quel giorno hai già ' + SeevaData.escapeHTML(busyNamesText(b.hard)) + '.</div>';
+          return '<div class="busy-note is-hard">' + SeevaIco('lock', 14) + ' Quel giorno hai già ' + SeevaData.escapeHTML(busyNamesText(b.hard)) + '.</div>';
         }
         var all = b.hard.concat(b.soft);
         if (all.length) return '<div class="busy-note">' + SeevaIco('warn', 14) + ' Quel giorno hai anche ' + SeevaData.escapeHTML(busyNamesText(all)) + '.</div>';
@@ -3098,7 +3098,7 @@
             if (!l || !card) return;
             var el = card.querySelector('.chat-card-last'); if (!el || !el.querySelector('span')) return;
             el.querySelector('b').textContent = l.authorName || '?';
-            el.querySelector('span').textContent = l.message || (l.audioPath ? '🎤 ' + t('Vocale') : (l.imagePath ? '📷 ' + t('Foto') : '…'));
+            el.querySelector('span').textContent = l.message || (l.audioPath ? t('Vocale') : (l.imagePath ? t('Foto') : '…'));
           }).catch(function () { /* ignora */ });
         }
         var commentsCloseBtn = document.getElementById('commentsCloseBtn');
@@ -4167,6 +4167,7 @@
             // atterra navigando nell'app (Fil, 2026-08-23) — e comunque
             // l'evento appena rimosso/eliminato non ha più una categoria
             // sensata da cui ripartire. Home.
+            if (window.SeevaNav && SeevaNav.forget) SeevaNav.forget(['index.html', 'eventi.html']);
             if (window.SeevaNav) SeevaNav.back('index.html'); else window.location.href = 'index.html';
             window.setTimeout(function () { window.__seevaDeleting = false; }, 1500);
           });

@@ -845,7 +845,7 @@
     if (reuse) {
       newScreen = reuse.screen;
       delete spaKept[targetKey];
-      newScreen.classList.remove('spa-kept', 'spa-ghost');
+      newScreen.classList.remove('spa-kept', 'spa-ghost', 'ghost-keep-tab', 'ghost-keep-detail');
       newScreen.removeAttribute('aria-hidden'); newScreen.removeAttribute('inert');
     } else {
       newScreen = document.createElement('div');
@@ -866,6 +866,8 @@
     oldScreen.classList.remove('slide-in-active', 'slide-in-from-left', 'slide-in-from-right', 'fade-out', 'fade-in-from');
     if (!keepOld) oldScreen.removeAttribute('id');
     if (!keepOld) oldScreen.querySelectorAll('[id]').forEach(function (n) { n.setAttribute('data-ghost-id', n.id); n.removeAttribute('id'); });
+    // la pagina che esce mantiene il suo aspetto (la barra in basso si accende/spegne sull'intero telefono e cambiava font/tasti per qualche fotogramma)
+    oldScreen.classList.add(ROOT_TABS.indexOf(fromFile) !== -1 ? 'ghost-keep-tab' : 'ghost-keep-detail');
     spaGhostify(oldScreen, phone, false);
     phone.insertBefore(newScreen, oldScreen);
 
@@ -1008,6 +1010,15 @@
         spaTapRect = null;
         spaRenderView(base, url, spaKind(currentFile(), base, false), replace ? 'replace' : true);
       } else if (replace) { window.location.replace(url); } else { window.location.href = url; }
+    },
+    // dopo aver eliminato un evento: Home ed Eventi tenute in memoria mostrerebbero ancora quello vecchio, si rimontano da zero
+    forget: function (files) {
+      try {
+        [].concat(files).forEach(function (f) {
+          Object.keys(spaKept).filter(function (k) { return k.indexOf(f) === 0; }).forEach(spaDisposeKept);
+          delete spaSnap[f];
+        });
+      } catch (err) { /* ignora */ }
     },
     back: function (fallback) {
       if (spaDepth() > 0 && isSpaFile(currentFile())) history.back();
@@ -1625,7 +1636,7 @@
       attendanceFlashOriginal = el.textContent;
     }
 
-    el.textContent = '🔔 ' + text;
+    el.textContent = text;
     el.classList.add('attendance-badge--flash');
 
     attendanceFlashTimer = setTimeout(function () {
@@ -1661,7 +1672,7 @@
     var banner = document.createElement('a');
     banner.className = 'notif-banner';
     banner.href = 'notifiche.html';
-    banner.innerHTML = '<span class="notif-banner-dot">🔔</span><span class="notif-banner-text"></span>';
+    banner.innerHTML = '<span class="notif-banner-dot">' + SeevaIco('bell', 16) + '</span><span class="notif-banner-text"></span>';
     banner.querySelector('.notif-banner-text').textContent = text;
     phone.appendChild(banner);
     // Aggancia anche questo <a> appena creato alla navigazione SPA (senza,
@@ -2913,7 +2924,7 @@
         try {
           await window.SeevaData.subscribeToPush();
           try { window.SeevaData.trackStep('push_enabled'); } catch (err) { /* contatore anonimo */ }
-          showToast('Notifiche attivate! 🔔');
+          showToast('Notifiche attivate ✓');
         } catch (err) {
           // Permesso negato dal browser o errore: niente da fare qui, si
           // può sempre riattivare dal Profilo in un secondo momento.
