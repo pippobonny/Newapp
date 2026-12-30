@@ -3483,20 +3483,29 @@
         }).catch(function () { /* niente rubrica: restano gli utenti seeva */ });
       }, 260);
     }
-    ov.addEventListener('click', function (e) {
-      if (!(e.target.closest && e.target.closest('[data-pp-bookask]'))) return;
+    function askBook() {
       if (SeevaIOS.grantMatchConsent) SeevaIOS.grantMatchConsent();
       SeevaIOS.requestContactsAccess().then(function (st) {
         bookState = st.granted ? 'granted' : (st.status === 'denied' ? 'denied' : 'na');
         render();
         if (bookState === 'granted') runBookSearch(query.trim());
       });
+    }
+    ov.addEventListener('click', function (e) {
+      if (!(e.target.closest && e.target.closest('[data-pp-bookask]'))) return;
+      askBook();
     });
     if (bookSearch) {
       SeevaIOS.contactsAccess().then(function (st) {
         bookState = st.status === 'granted' ? 'granted' : st.status === 'denied' ? 'denied' : st.status === 'unavailable' ? 'na' : 'ask';
         render();
         if (bookState === 'granted') runBookSearch(query.trim());
+        // la PRIMA volta che si apre la ricerca la rubrica si attiva da sola: il telefono chiede il permesso una volta e basta (Fil, 30/12)
+        if (bookState === 'ask') {
+          var already = false;
+          try { already = localStorage.getItem('seeva:bookAutoAsked') === '1'; localStorage.setItem('seeva:bookAutoAsked', '1'); } catch (err) { /* ignora */ }
+          if (!already) askBook();
+        }
       });
     }
     input.addEventListener('input', function () {
