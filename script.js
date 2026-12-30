@@ -3381,6 +3381,35 @@
       var b = e.target.closest('[data-pp-unsel]');
       if (b) toggle(b.getAttribute('data-pp-unsel'));
     });
+    // numeri dei contatti trovati -> account seeva che hanno quel numero (server: match_contacts). Memorizza i risultati per non richiedere due volte.
+    var bookPhoneCache = {};
+    function bookPhoneMatch(list) {
+      if (!(window.SeevaData && SeevaData.PHONE_FEATURE && SeevaData.matchContactPhones && SeevaData.normalizePhone)) return Promise.resolve({ people: [], phones: {} });
+      var byPhone = {}, need = [];
+      (list || []).forEach(function (c) {
+        (c.phones || []).forEach(function (raw) {
+          var n = SeevaData.normalizePhone(raw);
+          if (!n.ok) return;
+          if (!byPhone[n.e164]) byPhone[n.e164] = c.name;
+          if (!(n.e164 in bookPhoneCache) && need.indexOf(n.e164) === -1) need.push(n.e164);
+        });
+      });
+      var done = need.length ? SeevaData.matchContactPhones(need.slice(0, 60)).then(function (rows) {
+        need.forEach(function (e) { bookPhoneCache[e] = null; });
+        (rows || []).forEach(function (r) { bookPhoneCache[r.phone] = r; });
+      }) : Promise.resolve();
+      return done.then(function () {
+        var people = [], phones = {}, seen = {};
+        Object.keys(byPhone).forEach(function (e) {
+          var r = bookPhoneCache[e];
+          if (!r) return;
+          phones[e] = true;
+          if (seen[r.id]) return; seen[r.id] = 1;
+          people.push({ name: r.username, accountId: r.id, avatarUrl: r.avatar || '', sub: t('In rubrica: {name}', { name: byPhone[e] }) });
+        });
+        return { people: people, phones: phones };
+      });
+    }
     function runBookSearch(q) {
       if (bookState !== 'granted') return;
       window.clearTimeout(bookTimer);
@@ -3389,9 +3418,21 @@
       bookTimer = window.setTimeout(function () {
         SeevaIOS.searchContacts(q).then(function (list) {
           if (mySeq !== bookSeq) return null;
-          return SeevaIOS.matchContacts(list).then(function (res) {
+          // 2026-12-30 (Fil): oltre al vecchio confronto per email, si cerca chi ha seeva dal NUMERO del contatto:
+          // cerchi "mamma" e esce l'account seeva con quel numero (es. Elena Pelissero), col nome di rubrica sotto.
+          var phoneP = bookPhoneMatch(list).catch(function () { return { people: [], phones: {} }; });
+          return Promise.all([SeevaIOS.matchContacts(list), phoneP]).then(function (rr) {
             if (mySeq !== bookSeq) return;
-            bookRes = { q: q, matched: (res && res.matched) || [], others: (res && res.others) || [] };
+            var res = rr[0], ph = rr[1];
+            var matched = ((res && res.matched) || []).slice();
+            var have = {};
+            matched.forEach(function (p) { if (p.accountId) have[p.accountId] = true; });
+            ph.people.forEach(function (p) { if (!have[p.accountId]) { have[p.accountId] = true; matched.push(p); } });
+            var others = ((res && res.others) || []).filter(function (c) {
+              var n = c && c.phone && window.SeevaData && SeevaData.normalizePhone ? SeevaData.normalizePhone(c.phone) : null;
+              return !(n && n.ok && ph.phones[n.e164]);
+            });
+            bookRes = { q: q, matched: matched, others: others };
             render();
           });
         }).catch(function () { /* niente rubrica: restano gli utenti seeva */ });

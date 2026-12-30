@@ -47,6 +47,7 @@
  "Senza il permesso non posso cercare nella rubrica. Puoi abilitarlo dalle impostazioni del telefono.": "Without permission I can't search your contacts. You can enable it in your phone's settings.",
  "Non riesco a leggere la rubrica. Riprova.": "I can't read your contacts. Please try again.",
  "La ricerca nella rubrica funziona solo dall'app (Android o iPhone).": "Searching your contacts only works in the app (Android or iPhone).",
+ "In rubrica: {name}": "In your contacts: {name}",
  "I tuoi prossimi eventi": "Your upcoming events",
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",
