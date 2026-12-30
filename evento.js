@@ -2304,10 +2304,8 @@
         // Avvisi dell'organizzatore (Fil, 2026-10-07): fissi in cima, il più
         // recente per primo. Chi organizza può toglierli (✕).
         var announcementsHTML = (event.announcements || []).map(function (a) {
-          var when = '';
-          try { when = new Date(a.createdAt).toLocaleString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', ''); } catch (err) { when = ''; }
           return '<div class="announce-card">'
-            + '<div class="announce-head"><span>' + SeevaIco('megaphone', 15) + ' Messaggio' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + (when ? ' · ' + SeevaData.escapeHTML(when) : '') + '</span>'
+            + '<div class="announce-head"><span>' + SeevaIco('megaphone', 15) + ' Messaggio' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + '</span>'
             + (isOrganizer ? '<span class="announce-del" data-delete-announcement-id="' + SeevaData.escapeHTML(a.id) + '" role="button" aria-label="Togli avviso">✕</span>' : '')
             + '</div>'
             + '<div class="announce-text" data-no-i18n>' + SeevaData.escapeHTML(a.message) + '</div>'

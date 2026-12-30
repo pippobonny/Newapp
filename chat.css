@@ -329,3 +329,13 @@ html.cm-lock, html.cm-lock body { overflow: hidden; }
 .cm-row.mine .cm-play { background: #fff; color: var(--cm-mine, #3F7D5C) !important; }
 .cm-row.mine .cm-speed { background: rgba(255, 255, 255, .22); color: #fff !important; }
 .cm-row.mine .cm-speed.is-on { background: #fff; color: var(--cm-mine, #3F7D5C) !important; }
+
+/* sfondo della chat (30/12, Fil: "spoglia"): tenue, a puntini seeva su un verde-grigio chiarissimo; testata e barra di scrittura restano pulite */
+.cm-scroller {
+  background-color: var(--cm-bg, #EEF1EC);
+  background-image: radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .20) 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, rgba(63, 125, 92, .10) 1px, transparent 1.6px);
+  background-size: 28px 28px, 28px 28px;
+  background-position: 0 0, 14px 14px;
+  background-attachment: local;
+}
+@media (prefers-color-scheme: dark) { .cm-scroller { background-color: #141A16; background-image: radial-gradient(circle at 50% 50%, rgba(160, 205, 180, .12) 1.5px, transparent 2px), radial-gradient(circle at 50% 50%, rgba(160, 205, 180, .06) 1px, transparent 1.6px); } }
