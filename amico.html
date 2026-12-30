@@ -774,6 +774,7 @@
           ? ''
             + '<div class="field" style="margin-top:0;">'
             + '<input type="text" id="whoNameInput" placeholder="Il tuo nome" autocomplete="given-name" maxlength="60"></div>'
+            + (SeevaData.PHONE_FEATURE ? '<div class="field"><input type="tel" id="whoPhoneInput" inputmode="tel" autocomplete="tel" placeholder="Il tuo numero (facoltativo)" maxlength="20"><div class="field-hint">Se poi ti iscrivi con questo numero, ritrovi subito le tue risposte. Nessuno lo vede.</div></div>' : '')
             + '<div id="whoSimilar"></div>'
             + '<button type="button" class="primary-btn" id="whoNameBtn">Conferma →</button>'
           : '';
@@ -815,6 +816,15 @@
         if (nameBtn) nameBtn.addEventListener('click', function () {
           var typed = document.getElementById('whoNameInput').value.trim();
           if (!typed) { document.getElementById('inviteError').textContent = 'Scrivi il tuo nome.'; return; }
+          // numero facoltativo: serve solo ad agganciare queste risposte al tuo account se ti iscrivi
+          var whoPh = document.getElementById('whoPhoneInput');
+          if (whoPh) {
+            if (whoPh.value.trim()) {
+              var whoN = SeevaData.normalizePhone(whoPh.value);
+              if (!whoN.ok) { document.getElementById('inviteError').textContent = whoN.error; return; }
+              SeevaData.setGuestPhone(whoN.e164);
+            } else { SeevaData.setGuestPhone(''); }
+          }
           // Se il nome scritto è proprio uno di quelli in lista, si usa quello
           // (evita l'errore "c'è già un invitato con questo nome").
           var match = free.filter(function (x) { return (x.name || '').trim().toLowerCase() === typed.toLowerCase(); })[0];

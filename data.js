@@ -703,6 +703,10 @@
       return (res.data && res.data.phone) || null;
     } catch (err) { return null; }
   }
+  /* Numero facoltativo di chi risponde da ospite (amico.html): resta sul telefono e viaggia con ogni risposta da ospite */
+  var GUEST_PHONE_KEY = 'seeva:guestPhone';
+  function getGuestPhone() { try { return localStorage.getItem(GUEST_PHONE_KEY) || ''; } catch (err) { return ''; } }
+  function setGuestPhone(e164) { try { if (e164) localStorage.setItem(GUEST_PHONE_KEY, e164); else localStorage.removeItem(GUEST_PHONE_KEY); } catch (err) { /* ignora */ } }
   var PHONE_OK_KEY = 'seeva:phoneOk';
   var PHONE_PENDING_KEY = 'seeva:phonePending';
   async function setMyPhone(e164) {
@@ -712,7 +716,7 @@
       if (res.error) throw res.error;
       var out = res.data || {};
       if (acc && acc.id) { try { localStorage.setItem(PHONE_OK_KEY, acc.id); localStorage.removeItem(PHONE_PENDING_KEY); } catch (err) { /* ignora */ } }
-      return { status: out.status || 'ok', maskedEmail: out.masked_email || '' };
+      return { status: out.status || 'ok', maskedEmail: out.masked_email || '', claimed: out.claimed || 0 };
     } catch (err) {
       // errori "veri" (numero non valido, troppi tentativi): non si riprova all'infinito
       if (err && /non valido|troppi|non autenticato/i.test(String(err.message || ''))) {
@@ -1936,7 +1940,7 @@
      Solo dopo l'accettazione (link_status 'accepted') gli eventi futuri
      creati con questa lista lo riconoscono senza dover riconfermare ogni
      volta. */
-  async function addFriendToList(listId, friendName, accountId) {
+  async function addFriendToList(listId, friendName, accountId, phone) {
     var name = (friendName || '').trim();
     if (!name) return null;
     await assertOwnsFriendList(listId);
@@ -1952,6 +1956,11 @@
       .single();
     if (res.error) throwSupabaseError(res.error);
     if (accountId) notifyFriendRequest(res.data.id);
+    // nome scritto a mano dalla rubrica, col suo numero: indizio per collegarlo quando si iscrive
+    if (!accountId && phone && PHONE_FEATURE && typeof normalizePhone === 'function') {
+      var fp = normalizePhone(phone);
+      if (fp.ok) { try { await supabase.rpc('add_friend_phones', { p_list: listId, p_items: [{ name: name, phone: fp.e164 }] }); } catch (errPh4) { /* non blocca */ } }
+    }
     return mapFriend(res.data);
   }
 
@@ -2979,9 +2988,11 @@
      proprio. */
   function normalizeInviteeEntry(entry) {
     if (entry && typeof entry === 'object') {
-      return { name: (entry.name || '').trim(), accountId: entry.accountId || null };
+      var ph = null;
+      if (entry.phone && !entry.accountId && typeof normalizePhone === 'function') { var np = normalizePhone(entry.phone); if (np.ok) ph = np.e164; }
+      return { name: (entry.name || '').trim(), accountId: entry.accountId || null, phone: ph };
     }
-    return { name: (entry || '').trim(), accountId: null };
+    return { name: (entry || '').trim(), accountId: null, phone: null };
   }
 
   // Orario facoltativo dell'evento (Fil, 2026-07-20): UNO solo per tutto
@@ -3040,9 +3051,12 @@
           return { event_id: eventId, address: l.address, place_id: l.placeId || null, lat: l.lat, lng: l.lng };
         });
 
-      var inviteeRows = (input.inviteeNames || [])
+      var inviteeEntries = (input.inviteeNames || [])
         .map(normalizeInviteeEntry)
-        .filter(function (e) { return !!e.name; })
+        .filter(function (e) { return !!e.name; });
+      // numeri dalla rubrica di chi non ha seeva: indizio per agganciarli all'account quando si iscrivono con quel numero
+      var invitePhoneItems = inviteeEntries.filter(function (e) { return e.phone && !e.accountId; }).map(function (e) { return { name: e.name, phone: e.phone }; });
+      var inviteeRows = inviteeEntries
         .map(function (e) {
           var row = { event_id: eventId, name: e.name };
           if (e.accountId) { row.account_id = e.accountId; row.claimed_at = new Date().toISOString(); }
@@ -3059,6 +3073,7 @@
         inviteeRows.length ? supabase.from('event_invitees').insert(inviteeRows) : NONE
       ]);
       step1.forEach(function (r) { if (r && r.error) throw new Error(r.error.message); });
+      if (invitePhoneItems.length && PHONE_FEATURE) { try { await supabase.rpc('add_invite_phones', { p_event: eventId, p_items: invitePhoneItems }); } catch (errPh) { /* non blocca la creazione */ } }
       var createdOptionIds = (step1[0].data || []).map(function (r) { return r.id; });
 
       // Data fissa = confermato da subito (Fil, 2026-10-03): "aperitivo
@@ -3458,6 +3473,8 @@
       });
       var insInvRes = await supabase.from('event_invitees').insert(newInviteeRows);
       if (insInvRes.error) throw new Error(insInvRes.error.message);
+      var editPhoneItems = addedInviteeEntries.filter(function (e) { return e.phone && !e.accountId; }).map(function (e) { return { name: e.name, phone: e.phone }; });
+      if (editPhoneItems.length && PHONE_FEATURE) { try { await supabase.rpc('add_invite_phones', { p_event: eventId, p_items: editPhoneItems }); } catch (errPh2) { /* non blocca */ } }
       var addedLinkedIds = addedInviteeEntries.map(function (e) { return e.accountId; }).filter(Boolean);
       if (addedLinkedIds.length) notifyEventInvite(eventId, addedLinkedIds);
     }
@@ -4017,7 +4034,8 @@
       // davvero; altrove resta undefined, la RPC allora non tocca quella
       // già salvata (vedi coalesce(p_note, note) lato server).
       p_note: (typeof note === 'string') ? note : undefined,
-      p_maybe: maybe === true ? true : undefined
+      p_maybe: maybe === true ? true : undefined,
+      p_phone: (PHONE_FEATURE && !hasAccount() && getGuestPhone()) ? getGuestPhone() : undefined
     });
     if (res.error) throwSupabaseError(res.error);
 
@@ -4238,6 +4256,8 @@
       });
       var insRes = await supabase.from('event_invitees').insert(rows);
       if (insRes.error) throw new Error(insRes.error.message);
+      var addPhoneItems = toAdd.filter(function (e) { return e.phone && !e.accountId; }).map(function (e) { return { name: e.name.trim(), phone: e.phone }; });
+      if (addPhoneItems.length && PHONE_FEATURE) { try { await supabase.rpc('add_invite_phones', { p_event: eventId, p_items: addPhoneItems }); } catch (errPh3) { /* non blocca */ } }
       var linkedIds = toAdd.map(function (e) { return e.accountId; }).filter(Boolean);
       if (linkedIds.length) notifyEventInvite(eventId, linkedIds);
     }
@@ -5558,7 +5578,7 @@
     passwordProblem: passwordProblem,
     usernameProblem: usernameProblem,
     birthDateProblem: birthDateProblem,
-    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, getMyPhone: getMyPhone, adminPhoneAccounts: adminPhoneAccounts, matchContactPhones: matchContactPhones, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
+    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, getGuestPhone: getGuestPhone, setGuestPhone: setGuestPhone, getMyPhone: getMyPhone, adminPhoneAccounts: adminPhoneAccounts, matchContactPhones: matchContactPhones, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
     getAdminOverview: getAdminOverview,

@@ -1209,6 +1209,7 @@
         createBtn.disabled = false;
         if (phoneE164 && (newAccount || isEditMode)) {
           var phRes = await SeevaData.setMyPhone(phoneE164);
+          if (phRes.claimed > 0 && SeevaUI.toast) SeevaUI.toast(t('Ti ho collegato a {n} inviti ✓', { n: phRes.claimed }));
           if (phRes.status === 'conflict') {
             await SeevaUI.alert(phRes.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.', { email: phRes.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.'));
           }

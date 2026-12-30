@@ -2285,6 +2285,7 @@
       if (!sure) { input.focus(); return; }
       btn.disabled = true; btn.textContent = 'Salvo...';
       var res = await SeevaData.setMyPhone(r.e164);
+      if (res.claimed > 0 && SeevaUI.toast) SeevaUI.toast(t('Ti ho collegato a {n} inviti ✓', { n: res.claimed }));
       if (res.status === 'conflict') {
         await SeevaUI.alert(res.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.', { email: res.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.'));
       }

@@ -157,7 +157,7 @@
           var row = listEl.querySelector('[data-row="' + a.id + '"]');
           if (row) row.outerHTML = rowHTML(a);
           updateCount();
-          SeevaUI.toast && SeevaUI.toast('Collegato ✓');
+          SeevaUI.toast && SeevaUI.toast(r.linked ? ('Collegato ✓ (+' + r.linked + ' inviti agganciati)') : 'Collegato ✓');
         } catch (err) { await SeevaUI.alert('Non sono riuscito a salvare: ' + SeevaData.friendlyErrorMessage(err)); }
       }
 

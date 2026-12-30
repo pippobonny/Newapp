@@ -1,0 +1,10 @@
+-- APPLICATO il 30/12/2026 (migrazione numeri_inviti_ospiti_fiducia_2026_12_30). Riassunto di riferimento (il testo completo e' nella cronologia delle migrazioni di Supabase).
+-- * account_phones.trust (punteggio di fiducia)
+-- * phone_hints: indizi (numero <-> invitato / risposta da ospite / riga di lista amici); chiusa agli utenti, la leggono solo le funzioni del database
+-- * phone_name_match(): il nome scritto somiglia al nome dell'account?
+-- * claim_by_phone(account): aggancia inviti / risposte da ospite / righe di rubrica che portano il numero dell'account SE punteggio >= 3
+--     (numero confermato +3, nome simile +2, un punto per ogni persona diversa che l'ha invitato max 3, risposta da ospite con quel numero +1). Solo uso interno.
+-- * add_invite_phones(evento, [{name, phone}]) e add_friend_phones(lista, [{name, phone}]): l'organizzatore / il proprietario della lista segnala i numeri
+-- * upsert_participant_v2(..., p_phone): l'ospite puo' lasciare il numero (facoltativo); le chiamate vecchie con 6 parametri funzionano uguale
+-- * set_my_phone / admin_set_phone: dopo aver salvato il numero provano subito ad agganciare quello che lo aspettava e dicono quanti ne hanno collegati
+-- Collaudo (dati finti, annullati): numero confermato = aggancia; nome diverso + 1 invitante = NON aggancia; nome simile = aggancia; ospite con numero = agganciato subito.

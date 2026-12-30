@@ -1370,7 +1370,7 @@
           var at = -1;
           manualNames.forEach(function (en, i) { if (en.name.trim().toLowerCase() === k) at = i; });
           if (at >= 0) manualNames.splice(at, 1);
-          else manualNames.push({ name: p.name, accountId: p.accountId || null, avatarUrl: p.accountId ? (crAvatarStore[p.accountId] || null) : null });
+          else manualNames.push({ name: p.name, accountId: p.accountId || null, phone: p.accountId ? null : (p.phone || null), avatarUrl: p.accountId ? (crAvatarStore[p.accountId] || null) : null });
           renderManualNamesList();
           updateInviteUIState();
         });
@@ -2168,7 +2168,7 @@
               createEventBtn.textContent = 'Salvo la lista...';
               var newList = await SeevaData.createFriendList(name);
               for (var mi = 0; mi < manualNames.length; mi++) {
-                await SeevaData.addFriendToList(newList.id, manualNames[mi].name, manualNames[mi].accountId);
+                await SeevaData.addFriendToList(newList.id, manualNames[mi].name, manualNames[mi].accountId, manualNames[mi].phone);
               }
               friendListId = newList.id;
             }
