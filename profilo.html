@@ -1146,7 +1146,7 @@
         if (!isEditMode && SeevaData.PHONE_FEATURE) {
           var phCheck = SeevaData.normalizePhone(phoneInput.value);
           if (!phCheck.ok) { SeevaUI.fieldError(phoneInput, phCheck.error); return; }
-          var phSure = await SeevaUI.ask('Il tuo numero è\n' + phCheck.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+          var phSure = await SeevaUI.ask(t('Il tuo numero è\n{n}\nÈ giusto?', { n: phCheck.display }), { okText: 'Sì, è giusto', cancelText: 'Correggi' });
           if (!phSure) { phoneInput.focus(); return; }
           phoneE164 = phCheck.e164;
         }
@@ -1201,7 +1201,7 @@
         if (newAccount && phoneE164) {
           var phRes = await SeevaData.setMyPhone(phoneE164);
           if (phRes.status === 'conflict') {
-            await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (phRes.maskedEmail ? ' (' + phRes.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.');
+            await SeevaUI.alert(phRes.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.', { email: phRes.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.'));
           }
         }
         if (newAccount) {
@@ -1359,7 +1359,7 @@
         if (SeevaData.PHONE_FEATURE) {
           var gPh = SeevaData.normalizePhone(document.getElementById('googlePhone').value);
           if (!gPh.ok) { googleProfileError.textContent = gPh.error; return; }
-          var gSure = await SeevaUI.ask('Il tuo numero è\n' + gPh.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+          var gSure = await SeevaUI.ask(t('Il tuo numero è\n{n}\nÈ giusto?', { n: gPh.display }), { okText: 'Sì, è giusto', cancelText: 'Correggi' });
           if (!gSure) return;
           gPhoneE164 = gPh.e164;
         }
@@ -1376,7 +1376,7 @@
           });
           if (gPhoneE164) {
             var gRes = await SeevaData.setMyPhone(gPhoneE164);
-            if (gRes.status === 'conflict') await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (gRes.maskedEmail ? ' (' + gRes.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, esci e accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.');
+            if (gRes.status === 'conflict') await SeevaUI.alert(gRes.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, esci e accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.', { email: gRes.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, esci e accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.'));
           }
           showWelcomeView(newAccount);
         } catch (err) {

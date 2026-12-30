@@ -100,14 +100,14 @@
         var todo = matched.filter(function (m) { return !m.already; });
         var html = '';
         if (matched.length) {
-          html += '<div style="font-weight:800; font-size:20px; margin:4px 2px 6px;">Hanno già seeva (' + matched.length + ')</div>';
-          if (todo.length > 1) html += '<button type="button" class="primary-btn" id="taAddAll" style="margin:6px 0 8px;">Aggiungi tutti (' + todo.length + ')</button>';
+          html += '<div style="font-weight:800; font-size:20px; margin:4px 2px 6px;">' + esc(t('Hanno già seeva ({n})', { n: matched.length })) + '</div>';
+          if (todo.length > 1) html += '<button type="button" class="primary-btn" id="taAddAll" style="margin:6px 0 8px;">' + esc(t('Aggiungi tutti ({n})', { n: todo.length })) + '</button>';
           html += matched.map(rowHTML).join('');
         } else {
           html += '<div class="empty-hint">Nessuno dei tuoi contatti ha ancora seeva. Invitali: appena si iscrivono li trovi qui.</div>';
         }
         html += '<div style="margin-top:22px; padding:16px 2px; border-top:1.5px dotted rgba(128,128,128,.45);">'
-          + '<div style="font-size:15px; color:var(--ink-soft); margin-bottom:10px;">' + (others === 1 ? 'Un altro contatto non ha ancora seeva.' : others + ' altri contatti non hanno ancora seeva.') + '</div>'
+          + '<div style="font-size:15px; color:var(--ink-soft); margin-bottom:10px;">' + esc(others === 1 ? t('Un altro contatto non ha ancora seeva.') : t('{n} altri contatti non hanno ancora seeva.', { n: others })) + '</div>'
           + '<button type="button" class="primary-btn" id="taInvite">Invita su seeva</button></div>';
         bodyEl.innerHTML = html;
       }
@@ -150,7 +150,7 @@
         });
         var res;
         try { res = await SeevaData.matchContactPhones(list); }
-        catch (err) { goBtn.disabled = false; goBtn.textContent = 'Cerca nella rubrica'; SeevaUI.alert('Non sono riuscito a cercare (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.'); return; }
+        catch (err) { goBtn.disabled = false; goBtn.textContent = 'Cerca nella rubrica'; SeevaUI.alert(t('Non sono riuscito a cercare ({err}). Riprova.', { err: SeevaData.friendlyErrorMessage(err) })); return; }
         var seen = {}, friendsIds = {};
         try { (await SeevaData.getFriendLists()).forEach(function (l) { (l.friends || []).forEach(function (f) { if (f.accountId) friendsIds[f.accountId] = true; }); }); } catch (err) { /* ignora */ }
         res.forEach(function (r) {
@@ -168,10 +168,10 @@
         var all = e.target.closest('#taAddAll');
         if (all) {
           var todo = matched.filter(function (m) { return !m.already; });
-          var sure = await SeevaUI.ask('Aggiungo ' + todo.length + ' persone ai tuoi amici?\nRiceveranno una richiesta di amicizia.', { okText: 'Sì, aggiungi', cancelText: 'No' });
+          var sure = await SeevaUI.ask(t('Aggiungo {n} persone ai tuoi amici?\nRiceveranno una richiesta di amicizia.', { n: todo.length }), { okText: 'Sì, aggiungi', cancelText: 'No' });
           if (!sure) return;
           all.disabled = true; all.textContent = 'Aggiungo...';
-          try { var n = await addFriends(todo); SeevaUI.toast && SeevaUI.toast(n + ' amici aggiunti ✓'); }
+          try { var n = await addFriends(todo); SeevaUI.toast && SeevaUI.toast(t('{n} amici aggiunti ✓', { n: n })); }
           catch (err) { SeevaUI.alert('Non sono riuscito ad aggiungere (' + SeevaData.friendlyErrorMessage(err) + ').'); }
           draw(); return;
         }
@@ -180,7 +180,7 @@
           var m = matched.filter(function (x) { return x.id === b.getAttribute('data-add'); })[0];
           if (!m) return;
           b.disabled = true; b.textContent = '...';
-          try { await addFriends([m]); SeevaUI.toast && SeevaUI.toast(m.username + ' aggiunto ✓'); }
+          try { await addFriends([m]); SeevaUI.toast && SeevaUI.toast(t('{name} aggiunto ✓', { name: m.username })); }
           catch (err) { b.disabled = false; b.textContent = 'Aggiungi'; SeevaUI.alert('Non sono riuscito ad aggiungere (' + SeevaData.friendlyErrorMessage(err) + ').'); return; }
           draw();
         }

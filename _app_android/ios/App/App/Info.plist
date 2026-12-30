@@ -85,7 +85,7 @@
 	<!-- Rubrica (2026-12-28): ricerca dei nomi scritti nella barra "Chi inviti" (chiede il permesso
 	     solo quando la persona tocca "Cerca anche nella rubrica"). Resta anche la scelta di sistema. -->
 	<key>NSContactsUsageDescription</key>
-	<string>seeva cerca nella rubrica i nomi che scrivi, per farti invitare chi vuoi. I contatti restano sul tuo telefono e non vengono salvati.</string>
+	<string>seeva cerca nella rubrica i nomi che scrivi, per farti invitare chi vuoi, e, quando tocchi "Trova amici dalla rubrica", trova quali tuoi contatti hanno già seeva. Leggiamo i numeri sul telefono e li confrontiamo senza salvarli.</string>
 	<!-- Face ID per riaprire l'app (impostazione nel Profilo, spenta di base) -->
 	<key>NSFaceIDUsageDescription</key>
 	<string>seeva usa Face ID solo se attivi "Blocca con Face ID" nel Profilo.</string>

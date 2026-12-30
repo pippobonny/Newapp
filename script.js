@@ -2273,12 +2273,12 @@
       err.textContent = '';
       var r = SeevaData.normalizePhone(input.value);
       if (!r.ok) { err.textContent = r.error; return; }
-      var sure = await SeevaUI.ask('Il tuo numero è\n' + r.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+      var sure = await SeevaUI.ask(t('Il tuo numero è\n{n}\nÈ giusto?', { n: r.display }), { okText: 'Sì, è giusto', cancelText: 'Correggi' });
       if (!sure) { input.focus(); return; }
       btn.disabled = true; btn.textContent = 'Salvo...';
       var res = await SeevaData.setMyPhone(r.e164);
       if (res.status === 'conflict') {
-        await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (res.maskedEmail ? ' (' + res.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.');
+        await SeevaUI.alert(res.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.', { email: res.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.'));
       }
       g.remove();
     });
