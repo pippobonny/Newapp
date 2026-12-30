@@ -20,7 +20,13 @@
     </style>
 
 
+    <!-- Avvio: niente icona e niente immagine, solo lo sfondo dell'app. Poi parte la nostra animazione (dentro la pagina).
+         Su Android 12+ la splash di sistema non si puo togliere, ma cosi e' invisibile. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/seeva_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_vuota</item>
+        <item name="windowSplashScreenAnimationDuration">0</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:background">@color/seeva_bg</item>
     </style>
 </resources>

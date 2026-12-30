@@ -2,4 +2,6 @@
 <resources>
     <color name="seeva_notification">#6B3F73</color>
     <color name="seeva_green">#3F7D5C</color>
+    <!-- sfondo dell'app: uguale a quello della nostra splash web, cosi all'avvio non si vede nessun salto -->
+    <color name="seeva_bg">#F5F5F3</color>
 </resources>
