@@ -1636,7 +1636,11 @@
         }
       });
       if (crWizardOn) showStep(1);
-      document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); });
+      // con una bozza da riprendere la pagina si mostra DOPO la ripresa (prima compariva il passo 1 per un attimo e poi saltava al passo giusto)
+      function crReveal() { document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); }); }
+      var crHasDraft = false;
+      try { crHasDraft = !!sessionStorage.getItem('seeva:eventDraft'); } catch (err) { /* ignora */ }
+      if (!crHasDraft) crReveal();
 
       document.getElementById('step1NextBtn').addEventListener('click', function () {
         step1Error.textContent = '';
@@ -2639,7 +2643,7 @@
         if (crWizardOn && (draft.currentStep || 1) > 1) { for (var hs = 2; hs <= draft.currentStep; hs++) pushWizardHistoryStep(hs); }
       }
 
-      restoreDraftIfAny();
+      try { restoreDraftIfAny(); } finally { crReveal(); }
       // dopo la bozza, così la persona scelta da Amici non viene sovrascritta
       crApplyInviteParam();
       renderManualNamesList();
