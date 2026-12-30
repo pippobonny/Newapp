@@ -829,6 +829,9 @@
           // (evita l'errore "c'è già un invitato con questo nome").
           var match = free.filter(function (x) { return (x.name || '').trim().toLowerCase() === typed.toLowerCase(); })[0];
           if (match) { saveGuestAnswer(match, typed, nameBtn); return; }
+          // nome di una persona che ha gia' un account: non si puo' creare un doppione, e qui non c'e' nessuna lista da cui sceglierlo
+          var claimedSame = invitees.filter(function (x) { return free.indexOf(x) === -1 && (x.name || '').trim().toLowerCase() === typed.toLowerCase(); })[0];
+          if (claimedSame) { document.getElementById('inviteError').textContent = 'Questo nome ha già un account. Se sei tu, tocca «Il tuo nome ha già un account? Accedi» qui sotto.'; return; }
           // Ondata 2: nome SIMILE a uno in lista (es. "Marco R." / "Marco Rossi",
           // "marco" / "Marco"): si chiede conferma invece di creare un doppione.
           var similar = similarInvitees(typed, free);

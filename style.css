@@ -1584,6 +1584,8 @@ label.event-photo-preview {
   margin: -10px 0 14px;
   min-height: 1em;
 }
+/* dopo un tasto (non dopo un campo) il -10px lo faceva finire SOTTO il tasto: errore coperto */
+.primary-btn + .form-error, .primary-btn + #whoSimilar + .form-error { margin-top: 14px; }
 
 /* Invitati: bolle affiancate invece di una riga piena a testa (Fil,
    2026-08-23: "tantissimo testo, pochi riquadri come la Home") — colore
