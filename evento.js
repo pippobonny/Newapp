@@ -79,7 +79,7 @@
          (prima: una riga con solo "Torna alla Home"). */
       function eventMissingHTML() {
         return '<div style="text-align:center; padding:36px 4px 0;">'
-          + '<div style="font-size:48px; margin-bottom:6px;">🔍</div>'
+          + '<div style="width:56px; margin:0 auto 10px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(56) : '') + '</div>'
           + '<div style="font-family:\'Inter\', sans-serif; font-weight:700; font-size:22px; margin-bottom:6px;">' + t('Questo evento non c\'è più') + '</div>'
           + '<div class="card-date" style="margin:0 8px 18px;">' + t('Potrebbe essere stato cancellato, oppure il link non è più valido.') + '</div>'
           + '<div class="card" style="text-align:left; margin-bottom:16px;"><div style="font-weight:600; margin-bottom:4px;">' + t('Cosa puoi fare') + '</div>'
