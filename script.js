@@ -320,13 +320,13 @@ window.SeevaIco = function (name, size) {
     },
     /* campana a puntini: si compone e ogni tanto oscilla (7x8 puntini) */
     bellSVG: function (size) {
-      var B = ['0001000', '0011100', '0111110', '0111110', '0111110', '1111111', '0000000', '0001000'];
+      var B = ['0011100', '0111110', '0111110', '0111110', '0111110', '0111110', '1111111', '0000000', '0001000'];
       var c = '', n = 0, clap = '';
-      for (var y = 0; y < 8; y++) for (var x = 0; x < 7; x++) if (B[y].charAt(x) === '1') {
+      for (var y = 0; y < 9; y++) for (var x = 0; x < 7; x++) if (B[y].charAt(x) === '1') {
         var dot = '<circle style="--i:' + (n++) + '" cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r="0.44"></circle>';
-        if (y === 7) clap += dot; else c += dot;
+        if (y === 8) clap += dot; else c += dot;
       }
-      return '<svg class="px-bell" viewBox="0 0 7 8" width="' + size + '" height="' + Math.round(size * 8 / 7) + '" fill="currentColor" aria-hidden="true" style="overflow:visible"><g class="px-bell-body">' + c + '</g><g class="px-bell-clap">' + clap + '</g></svg>';
+      return '<svg class="px-bell" viewBox="0 0 7 9" width="' + size + '" height="' + Math.round(size * 9 / 7) + '" fill="currentColor" aria-hidden="true" style="overflow:visible"><g class="px-bell-body">' + c + '</g><g class="px-bell-clap">' + clap + '</g></svg>';
     },
     checkAnimSVG: function (size) {
       var h = window.SeevaPixel.checkSVG(size);
