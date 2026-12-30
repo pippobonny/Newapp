@@ -2307,7 +2307,7 @@
           var when = '';
           try { when = new Date(a.createdAt).toLocaleString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).replace('.', ''); } catch (err) { when = ''; }
           return '<div class="announce-card">'
-            + '<div class="announce-head"><span>📣 Messaggio' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + (when ? ' · ' + SeevaData.escapeHTML(when) : '') + '</span>'
+            + '<div class="announce-head"><span>' + SeevaIco('megaphone', 15) + ' Messaggio' + (a.authorName ? ' da <b>' + SeevaData.escapeHTML(a.authorName) + '</b>' : '') + (when ? ' · ' + SeevaData.escapeHTML(when) : '') + '</span>'
             + (isOrganizer ? '<span class="announce-del" data-delete-announcement-id="' + SeevaData.escapeHTML(a.id) + '" role="button" aria-label="Togli avviso">✕</span>' : '')
             + '</div>'
             + '<div class="announce-text" data-no-i18n>' + SeevaData.escapeHTML(a.message) + '</div>'
@@ -4535,7 +4535,7 @@
       var itemCostItemId = null;
       function openItemCostModal(it) {
         itemCostItemId = it.id;
-        itemCostWhat.textContent = '🎒 ' + it.text;
+        itemCostWhat.innerHTML = SeevaIco('bag', 15) + ' ' + SeevaData.escapeHTML(it.text);
         itemCostInput.value = it.cost ? String(it.cost).replace('.', ',') : '';
         itemCostError.textContent = '';
         itemCostRemoveBtn.style.display = it.cost ? '' : 'none';
