@@ -2249,7 +2249,11 @@
           menuNudgeBtnEl.style.display = 'none'; // ora pulsante "Sollecita" in vista (2026-10-26)
         }
         var menuAnnounceBtnEl = document.getElementById('menuAnnounceBtn');
-        if (menuAnnounceBtnEl) menuAnnounceBtnEl.style.display = 'none'; // ora pulsante "Avviso" in vista (2026-10-26)
+        // 30/12: il tasto "Altro" e' nascosto dallo stile e il menu in alto non aveva queste voci: "Scrivi a tutti" e "Sondaggio" non si raggiungevano piu'. Ora stanno nel menu in alto.
+        var orgCanMore = isOrganizer && info.status !== 'cancelled' && info.status !== 'passato';
+        if (menuAnnounceBtnEl) menuAnnounceBtnEl.style.display = orgCanMore ? '' : 'none';
+        var menuPollBtnEl = document.getElementById('menuPollBtn');
+        if (menuPollBtnEl) menuPollBtnEl.style.display = (orgCanMore && !openPollOf(event) && SeevaData.hasAccount()) ? '' : 'none';
         var featureCardsHTML = buildFeatureCardsHTML(info);
 
         // Fil, 2026-07-19: "chi c'è" e "quando sei disponibile" spostati
@@ -4027,6 +4031,9 @@
             showNudgeResultPopup(result);
           });
         }
+
+        var pollMenuBtn = document.getElementById('menuPollBtn');
+        if (pollMenuBtn) pollMenuBtn.addEventListener('click', function () { dropdown.classList.remove('open'); openCreatePollPopup(); });
 
         var announceBtn = document.getElementById('menuAnnounceBtn');
         if (announceBtn) {

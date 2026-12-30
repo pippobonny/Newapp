@@ -5120,7 +5120,7 @@ window.SeevaIco = function (name, size) {
       p_amount: input.amount,
       p_paid_by_name: input.paidByName,
       p_included_names: input.splitAll ? null : (input.includedNames || []),
-      p_emoji: input.emoji || autoExpenseEmoji(desc),
+      p_emoji: input.emoji || autoExpenseEmoji(desc) || '\uD83D\uDCB6', // senza parola riconosciuta (es. "Carne") restava vuoto e il database rifiutava la spesa
       p_split_all: !!input.splitAll
     });
     if (res.error) throwSupabaseError(res.error);
@@ -5137,7 +5137,7 @@ window.SeevaIco = function (name, size) {
       p_amount: input.amount,
       p_paid_by_name: input.paidByName,
       p_included_names: input.splitAll ? null : (input.includedNames || []),
-      p_emoji: input.emoji || autoExpenseEmoji(desc),
+      p_emoji: input.emoji || autoExpenseEmoji(desc) || '\uD83D\uDCB6', // senza parola riconosciuta (es. "Carne") restava vuoto e il database rifiutava la spesa
       p_split_all: !!input.splitAll
     });
     if (res.error) throwSupabaseError(res.error);

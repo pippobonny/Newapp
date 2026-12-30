@@ -2310,7 +2310,7 @@
                 paidByName: savedGuestName,
                 splitAll: true // diviso tra chi partecipa, si aggiorna da solo (Fil, 2026-11-01)
               });
-            } catch (err) { /* l'evento è comunque creato: si aggiunge a mano dopo se questa fallisce */ }
+            } catch (err) { if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(t('Non sono riuscito ad aggiungere la spesa «{name}»: aggiungila dall\'evento', { name: stagedExpenses[sei].description })); /* l'evento è comunque creato */ }
           }
           for (var sii = 0; sii < stagedItems.length; sii++) {
             try {

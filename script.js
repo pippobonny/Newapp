@@ -3298,7 +3298,7 @@
       };
       var knownKeys = {};
       known.forEach(function (p) { knownKeys[keyOf(p)] = true; });
-      knownShown.forEach(addSeeva);
+      knownShown.forEach(function (p) { if (p.accountId) addSeeva(p); else addFree(p); }); // chi e' stato aggiunto a mano (senza seeva) sta sotto 'Senza seeva', non sotto 'Su seeva'
       // Bug Fil, 2026-12-07: chi era GIA tra i conosciuti ma non combaciava col testo (es. "Michela Molino", in lista "Miki") non sparisce dai risultati del server.
       var others = remote.filter(function (p) { return !shownKeys[keyOf(p)]; });
       others.forEach(addSeeva);

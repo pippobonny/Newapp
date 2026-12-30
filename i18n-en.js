@@ -415,6 +415,7 @@
  "Non è un'app da scaricare dallo store: si apre dal browser come un sito, non consuma memoria sul telefono. Se vuoi puoi comunque aggiungerla alla schermata home in un tocco, resta comunque leggerissima.": "It's not an app you download from a store: it opens in the browser like a website and uses no storage on your phone. If you like, you can still add it to your home screen in one tap — it stays super light.",
  "Nota per gli altri, es. orario di arrivo (facoltativo)": "Note for the others, e.g. arrival time (optional)",
  "Notifiche": "Notifications",
+ "Non sono riuscito ad aggiungere la spesa «{name}»: aggiungila dall'evento": "Couldn't add the expense “{name}”: add it from the event",
  "Notifiche attivate ✓": "Notifications on ✓",
  "Ognuno segna cosa spende, seeva fa i conti.": "Everyone logs what they spend, seeva does the maths.",
  "Ognuno sceglie cosa portare.": "Everyone picks what to bring.",
