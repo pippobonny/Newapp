@@ -6738,3 +6738,6 @@ html body.pv-body .pv-wrap h1 { font-size: 34px; line-height: 1.12; }
 .pw-wrap > :not(input):not(.pw-eye) { grid-column: 1; grid-row: 2; }
 /* "Scegli il giorno" sotto "Quando?" era ridondante: resta solo la scritta quando si fa votare */
 .cr-pick-label:empty { display: none; }
+
+/* Crea: riprendendo una bozza al passo 2 o 3 il contenuto resta nascosto finche' non e' pronto (niente lampo del passo 1) */
+html.cr-resuming #pageContent { visibility: hidden; }

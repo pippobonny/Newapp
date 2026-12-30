@@ -408,6 +408,12 @@
       try {
         var earlyDraft = JSON.parse(sessionStorage.getItem('seeva:eventDraft') || 'null');
         var earlyStep = (earlyDraft && earlyDraft.currentStep) || 1;
+        // 30/12 (Fil: "compare per un attimo del testo ingrandito"): con una bozza a un passo > 1 il contenuto resta nascosto
+        // finche' la bozza non e' ripresa (crReveal), poi compare gia' al passo giusto. Rete di sicurezza a 4s se qualcosa si inceppa.
+        if (earlyStep !== 1) {
+          document.documentElement.classList.add('cr-resuming');
+          window.setTimeout(function () { document.documentElement.classList.remove('cr-resuming'); }, 4000);
+        }
         // Pagina a schermata unica dal 2026-10-25: niente più schede da nascondere.
         if (false && earlyStep !== 1) {
           [1, 2, 3].forEach(function (n) {
@@ -1637,7 +1643,7 @@
       });
       if (crWizardOn) showStep(1);
       // con una bozza da riprendere la pagina si mostra DOPO la ripresa (prima compariva il passo 1 per un attimo e poi saltava al passo giusto)
-      function crReveal() { document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); }); }
+      function crReveal() { document.documentElement.classList.remove('cr-resuming'); document.querySelectorAll('.cr-pending').forEach(function (el) { el.classList.remove('cr-pending'); }); }
       var crHasDraft = false;
       try { crHasDraft = !!sessionStorage.getItem('seeva:eventDraft'); } catch (err) { /* ignora */ }
       if (!crHasDraft) crReveal();
