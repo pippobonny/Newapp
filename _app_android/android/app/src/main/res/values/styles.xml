@@ -13,6 +13,10 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- selettori data/ora e dialoghi nel verde seeva (prima blu di sistema) -->
+        <item name="colorPrimary">@color/seeva_green</item>
+        <item name="colorAccent">@color/seeva_green</item>
+        <item name="colorControlActivated">@color/seeva_green</item>
     </style>
 
 

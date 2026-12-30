@@ -170,8 +170,10 @@
              "tutto il giorno" quando si aggiunge al calendario). -->
         <div class="field" id="crTimeField">
           <label>Ora <span class="cr-opt">facoltativa</span></label>
-          <input type="time" id="eventTimeInput">
-          
+          <div style="position:relative;">
+            <input type="time" id="eventTimeInput">
+            <button type="button" id="crTimeClear" aria-label="Togli l'ora" style="display:none; position:absolute; right:10px; top:50%; transform:translateY(-50%); width:44px; height:44px; border:0; background:transparent; color:var(--ink-soft); font-size:24px; line-height:1; cursor:pointer;">×</button>
+          </div>
         </div>
 
         <div id="step3BackBtn" style="display:none;"></div>
@@ -2403,7 +2405,7 @@
         actions.innerHTML = ''
           + '<button type="button" class="primary-btn" data-act="wa" style="margin:0; background:var(--confirmed);">💬 ' + t('Manda su WhatsApp') + '</button>'
           + '<button type="button" class="primary-btn" data-act="share" style="margin:0; background:var(--card); color:var(--ink); box-shadow:none; border:1px solid var(--track-soft);">' + t('Altre app o copia il link') + '</button>'
-          + '<div class="add-date-btn" data-act="go" style="margin:0; cursor:pointer;">' + t('Vai all\'evento →') + '</div>';
+          + '<button type="button" class="primary-btn" data-act="go" style="margin:0; background:var(--mint-soft); color:var(--accent-text); box-shadow:none;">' + t('Vai all\'evento →') + '</button>';
         overlay.querySelector('.signup-modal').appendChild(actions);
 
         var dismissed = false;
@@ -2661,7 +2663,8 @@
         if (!list || !list.length) return '';
         var b = SeevaData.classifyBusy(list, eventTimeInput.value || null);
         var all = b.hard.concat(b.soft);
-        return all.map(SeevaData.busyLabel).join(', ');
+        if (all.length < 2) return all.map(SeevaData.busyLabel).join('');
+        return all.length + ' eventi: ' + all.map(SeevaData.busyLabel).join(' · ');
       }
       function crDayLabel(iso) {
         var d = new Date(iso + 'T00:00:00');
@@ -2738,6 +2741,13 @@
         if (e.target && e.target.classList && e.target.classList.contains('remove-date')) window.setTimeout(updateBusyHints, 0);
       });
       eventTimeInput.addEventListener('change', updateBusyHints);
+      /* tasto × per togliere l'ora e tornare a "facoltativa" (audit video 30/12) */
+      var crTimeClear = document.getElementById('crTimeClear');
+      function syncTimeClear() { if (crTimeClear) crTimeClear.style.display = eventTimeInput.value ? 'block' : 'none'; }
+      eventTimeInput.addEventListener('input', syncTimeClear);
+      eventTimeInput.addEventListener('change', syncTimeClear);
+      if (crTimeClear) crTimeClear.addEventListener('click', function () { eventTimeInput.value = ''; syncTimeClear(); updateBusyHints(); });
+      window.setTimeout(syncTimeClear, 300); window.setTimeout(syncTimeClear, 1500); /* bozza/modifica riempiono l'ora dopo */
       SeevaData.getMyBusyDates(editEventId || null).then(function (m) {
         crBusyDates = m || {};
         updateBusyHints();

@@ -6430,3 +6430,11 @@ a.back-btn { height: 44px; min-width: 44px; }
 .seeva-tabbar .nav-item { min-height: 44px; }
 .hm-cal-d { min-height: 52px; }
 .cal-day { min-height: 44px; }
+
+/* Giro correzioni da video (Muse + Gemini, 2026-12-30) */
+#deleteAccountRow { color: var(--cancel-ink); } /* azione distruttiva in rosso; "Esci" resta grigio */
+.cm-empty { padding: 20px 24px; }
+.cm-empty-mascot { max-height: 120px; overflow: hidden; }
+.cm-empty-mascot > * { max-height: 120px; width: auto; }
+/* la barra in basso non copre mai l'ultima riga */
+.phone.has-tabbar:not(.tabbar-off) .content { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }

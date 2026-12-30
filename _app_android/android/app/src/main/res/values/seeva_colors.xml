@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="seeva_notification">#6B3F73</color>
+    <color name="seeva_green">#3F7D5C</color>
 </resources>

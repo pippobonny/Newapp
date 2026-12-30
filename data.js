@@ -5379,7 +5379,7 @@
       dateText = dateText.charAt(0).toUpperCase() + dateText.slice(1);
     }
     if (e.photoUrl) {
-      thumb = '<img class="past-thumb" src="' + esc(e.photoUrl) + '" alt="" loading="lazy">';
+      thumb = '<img class="past-thumb" src="' + esc(e.photoUrl) + '" alt="" loading="lazy" onerror="var d=document.createElement(\'div\');d.className=\'past-thumb past-thumb-date\';this.replaceWith(d)">';
     } else if (d && !isNaN(d.getTime())) {
       var mon = '';
       try { mon = d.toLocaleDateString(loc, { month: 'short' }).replace('.', ''); } catch (err) { mon = ''; }
