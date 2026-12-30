@@ -353,6 +353,31 @@
     if (t && t.classList && t.classList.contains('phone') && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; }
   }, true);
 
+  /* Spazio dei titoli accanto a "Indietro": segue la larghezza vera del tasto (cambia con la dimensione del testo del telefono) */
+  function syncBackPad() {
+    var b = document.querySelector('a.back-btn');
+    if (!b || !b.offsetParent) return;
+    var sc = b.closest('.screen') || document.querySelector('.screen');
+    var r = b.getBoundingClientRect();
+    if (!r.width) return;
+    var left = sc ? sc.getBoundingClientRect().left : 0;
+    document.documentElement.style.setProperty('--back-pad', Math.ceil(r.right - left + 14) + 'px');
+  }
+  window.__syncBackPad = syncBackPad;
+  (function () {
+    var ro = null;
+    function arm() {
+      syncBackPad();
+      var b = document.querySelector('a.back-btn');
+      if (window.ResizeObserver && b) { if (ro) ro.disconnect(); ro = new ResizeObserver(syncBackPad); ro.observe(b); }
+    }
+    document.addEventListener('DOMContentLoaded', arm);
+    window.addEventListener('load', arm);
+    window.addEventListener('resize', syncBackPad);
+    window.addEventListener('seeva:spa-swapped', arm);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(arm);
+  })();
+
   function initTabbar() {
     if (!isSpaFile(currentFile())) return;
     var phone = document.querySelector('.phone');
@@ -913,6 +938,7 @@
       });
     }
     syncTabbar(targetFile);
+    window.setTimeout(function () { try { window.dispatchEvent(new Event('seeva:spa-swapped')); } catch (e) { /* ignora */ } }, 30);
 
     // Rete di sicurezza: se lo script appena montato lancia un errore non gestito nei primi istanti, si ricarica davvero.
     // Gli errori di una pagina GIA' lasciata (codice asincrono rimasto in volo) si ignorano.

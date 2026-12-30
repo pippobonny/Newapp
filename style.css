@@ -5856,7 +5856,7 @@ a.back-btn { width: auto; min-width: 40px; padding: 0 14px 0 9px; gap: 2px; bord
 a.back-btn::after { content: 'Indietro'; }
 html[lang="en"] a.back-btn::after { content: 'Back'; }
 .phone:not(.has-tabbar) .screen:has(> a.back-btn) > .header.simple:not(.home-header),
-.phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 134px; }
+.phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: var(--back-pad, 150px); }
 
 /* ---- Pagina Evento: titolo grande, pulsanti a pillola, righe a puntini ---- */
 .event-hero-banner { height: 96px; border-radius: 24px; background: var(--mint-soft); }
@@ -5898,7 +5898,7 @@ a.hm-act-btn { text-decoration: none; }
 
 
 /* Crea evento con la barra piccola: il titolo lascia posto alla pillola "Indietro" */
-.phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 134px; }
+.phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: var(--back-pad, 150px); }
 
 /* Data ancora da decidere: riga spenta (grigio chiaro), si accende quando la data e' sicura */
 .hm-row.is-undecided { opacity: 0.55; }
@@ -6730,3 +6730,11 @@ html body.pv-body .pv-wrap h1 { font-size: 34px; line-height: 1.12; }
 @media (prefers-reduced-motion: reduce) { .auth-stage::before { animation: none; } }
 .screen:has(.auth-stage) .header-title { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; letter-spacing: 0; }
 .auth-card .section-title.first { font-family: 'Doto', 'Inter', ui-monospace, monospace; font-weight: 900; font-size: 26px; letter-spacing: 0; }
+
+/* Occhio password: allineato ai puntini anche quando sotto compare l'errore (30/12): il campo e l'occhio stanno nella stessa riga, l'errore va sotto */
+.pw-wrap { display: grid; }
+.pw-wrap > input { grid-row: 1; grid-column: 1; }
+.pw-wrap > .pw-eye { position: relative; right: auto; top: auto; transform: none; grid-row: 1; grid-column: 1; justify-self: end; align-self: center; margin-right: 4px; }
+.pw-wrap > :not(input):not(.pw-eye) { grid-column: 1; grid-row: 2; }
+/* "Scegli il giorno" sotto "Quando?" era ridondante: resta solo la scritta quando si fa votare */
+.cr-pick-label:empty { display: none; }

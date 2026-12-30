@@ -102,7 +102,7 @@
           <!-- 2026-12-28 (gerarchia): una sola scelta in evidenza, "Scegli il giorno".
                "Non sei sicuro? Fai votare" e' la seconda scelta, sotto, discreta.
                Il selettore a due tasti resta nascosto: la logica sotto lo usa ancora. -->
-          <div class="cr-pick-label" id="crPickLabel">Scegli il giorno</div>
+          <div class="cr-pick-label" id="crPickLabel"></div>
           <div class="cr-seg" id="crDecideSeg" style="display:none;">
             <div class="is-on" data-decide="fixed">Ho deciso il giorno</div>
             <div data-decide="vote">Facciamo votare</div>
@@ -1917,7 +1917,7 @@
           seg.setAttribute('data-pos', decide === 'vote' ? '1' : '0'); // la "pastiglia" scivola (vedi .cr-seg::before)
           var lk = document.getElementById('crDecideLink'), pl = document.getElementById('crPickLabel');
           if (lk) lk.innerHTML = decide === 'vote' ? 'Hai deciso? <b>Scegli un giorno solo</b>' : 'Non sei sicuro? <b>Fai votare</b>';
-          if (pl) pl.textContent = decide === 'vote' ? 'Scegli i giorni da far votare' : 'Scegli il giorno';
+          if (pl) pl.textContent = decide === 'vote' ? 'Giorni da far votare' : '';
         }
         function applyDecide() {
           var addBtn = document.getElementById('addDateBtn');
