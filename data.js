@@ -673,6 +673,17 @@
     }
     return { ok: true, e164: '+' + intl, display: formatPhone('+' + intl) };
   }
+  /* Solo amministratori (la funzione lato server controlla is_admin()): elenco account col loro numero e collegamento di un numero a un account. */
+  async function adminPhoneAccounts() {
+    var res = await supabase.rpc('admin_phone_accounts');
+    if (res.error) throw res.error;
+    return res.data || [];
+  }
+  async function adminSetPhone(accountId, e164) {
+    var res = await supabase.rpc('admin_set_phone', { p_account: accountId, p_phone: e164 });
+    if (res.error) throw res.error;
+    return res.data || {};
+  }
   var PHONE_OK_KEY = 'seeva:phoneOk';
   var PHONE_PENDING_KEY = 'seeva:phonePending';
   async function setMyPhone(e164) {
@@ -5523,7 +5534,7 @@
     passwordProblem: passwordProblem,
     usernameProblem: usernameProblem,
     birthDateProblem: birthDateProblem,
-    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
+    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, adminPhoneAccounts: adminPhoneAccounts, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
     getAdminOverview: getAdminOverview,

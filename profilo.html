@@ -290,6 +290,10 @@
           <div class="left">Eventi passati</div>
           <div>›</div>
         </a>
+        <a class="settings-row" href="collega-numeri.html" id="adminPhonesRow" style="display:none; text-decoration:none; color:inherit;">
+          <div class="left">Collega numeri <span style="font-weight:400; color:var(--ink-soft);">(admin)</span></div>
+          <div>›</div>
+        </a>
         <div class="settings-row" id="editAccountRow">
           <div class="left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg> Dati del profilo (nome, email...)</div>
           <div>›</div>
@@ -675,6 +679,13 @@
       /* Solo alla primissima creazione di un profilo (registrazione normale
          appena finita, o primo accesso Google appena completato): mai al
          login di un account già esistente, mai in modifica profilo. */
+      // la riga "Collega numeri" compare solo a chi e' amministratore (la funzione lato server dice di no agli altri)
+      (function () {
+        var row = document.getElementById('adminPhonesRow');
+        if (!row || !SeevaData.hasAccount || !SeevaData.hasAccount()) return;
+        SeevaData.adminPhoneAccounts().then(function () { row.style.display = ''; }, function () { /* non admin: resta nascosta */ });
+      })();
+
       function showWelcomeView(acc) {
         hideAllProfileViews();
         welcomeView.style.display = '';
