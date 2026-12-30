@@ -746,8 +746,26 @@
     try { if (k.unmount) k.unmount(); } catch (err) { /* ignora */ }
     try { k.screen.remove(); } catch (err) { /* ignora */ }
   }
+  var spaPendingArgs = null, spaPendingTimer = null;
   async function spaRenderView(targetFile, historyUrl, kind, updateHistory) {
-    if (spaBusy) { window.setTimeout(function () { spaRenderView(targetFile, historyUrl, kind, updateHistory); }, 120); return; }
+    if (spaBusy) {
+      // tocchi rapidi: conta solo l'ULTIMA destinazione (prima ogni tocco restava in coda e le schede continuavano a cambiare per secondi dopo l'ultimo tocco)
+      spaPendingArgs = [targetFile, historyUrl, kind, updateHistory];
+      if (!spaPendingTimer) {
+        spaPendingTimer = window.setTimeout(function tick() {
+          if (spaBusy) { spaPendingTimer = window.setTimeout(tick, 40); return; }
+          spaPendingTimer = null;
+          var a = spaPendingArgs; spaPendingArgs = null;
+          if (a) spaRenderView(a[0], a[1], a[2], a[3]);
+        }, 40);
+      }
+      return;
+    }
+    if (updateHistory === true) {
+      // gia' li' (il controllo in spaNavigate guarda dati che si aggiornano solo a fine transizione): niente voce doppia in cronologia
+      var uNow = historyUrl.charAt(0) === '/' ? historyUrl : window.location.pathname.replace(/[^\/]*$/, '') + historyUrl;
+      if (targetFile === spaTrackedFile && uNow === spaTrackedUrl) return;
+    }
     spaBusy = true;
 
     var oldScreen = document.querySelector('.screen');
