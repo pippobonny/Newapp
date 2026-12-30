@@ -479,7 +479,7 @@
             var yesBtn = e.target.closest('[data-pi-yes]'); yesBtn.disabled = true;
             try {
               var r = await SeevaData.claimMyInvitee(piId);
-              window.location.href = 'evento.html?id=' + encodeURIComponent(r.eventId);
+              if (window.SeevaNav) SeevaNav.go('evento.html?id=' + encodeURIComponent(r.eventId)); else window.location.href = 'evento.html?id=' + encodeURIComponent(r.eventId);
             } catch (err) {
               yesBtn.disabled = false;
               SeevaUI.alert(t('Non sono riuscito a collegarti') + ' (' + SeevaData.friendlyErrorMessage(err) + ').');

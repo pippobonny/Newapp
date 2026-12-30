@@ -1417,7 +1417,9 @@
       if (target === here || target === lastDeepLink) return;
       lastDeepLink = target;
       setTimeout(function () { lastDeepLink = ''; }, 3000);
-      global.location.href = target;
+      // evento: senza ricaricare (SPA); le altre pagine di invito restano caricamenti veri
+      if (/^\/evento\.html/.test(target) && global.SeevaNav) global.SeevaNav.go(target.replace(/^\//, ''));
+      else global.location.href = target;
     };
     if (capPlugins.App && typeof capPlugins.App.addListener === 'function') {
       capPlugins.App.addListener('appUrlOpen', function (ev) { handleDeepLink(ev && ev.url); });
@@ -5669,6 +5671,7 @@
   var origPush = history.pushState;
   history.pushState = function (state, title, url) {
     try {
+      if (state == null) state = {};
       if (state && typeof state === 'object' && typeof state.seevaD !== 'number') {
         var cur = history.state && typeof history.state.seevaD === 'number' ? history.state.seevaD : 0;
         state = Object.assign({}, state, { seevaD: cur + 1 });
@@ -5679,6 +5682,7 @@
   var origRepl = history.replaceState;
   history.replaceState = function (state, title, url) {
     try {
+      if (state == null && history.state && typeof history.state.seevaD === 'number') state = {};
       if (state && typeof state === 'object' && typeof state.seevaD !== 'number' && history.state && typeof history.state.seevaD === 'number') {
         state = Object.assign({}, state, { seevaD: history.state.seevaD });
       }

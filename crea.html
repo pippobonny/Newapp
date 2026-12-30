@@ -2337,16 +2337,8 @@
         }
 
         // stessa transizione a scorrimento delle altre pagine: "forward", verso destra
-        var screen = document.querySelector('.screen');
-        try { sessionStorage.setItem('cs-nav-direction', 'forward'); } catch (err) { /* ignora */ }
-        if (screen) screen.classList.add('slide-out-left');
-
-        window.setTimeout(function () {
-          // replace, non href: il form di modifica non deve restare nella
-          // cronologia, altrimenti il tasto indietro del telefono ci
-          // riporta sopra invece che a dove si era prima (Fil, 2026-07-17).
-          window.location.replace(href);
-        }, 160);
+        // replace: il form non deve restare nella cronologia (Fil, 2026-07-17); ora senza ricaricare (SPA)
+        if (window.SeevaNav) SeevaNav.go(href, true); else window.location.replace(href);
       });
 
       /* Popup di conferma dopo la creazione: sfondo sfocato (riusa lo stesso
@@ -2416,7 +2408,7 @@
           // cronologia — altrimenti condividendo il link e tornando indietro
           // col tasto nativo del telefono si ricade sul form invece che
           // restare sull'evento appena creato (Fil, 2026-07-17).
-          window.location.replace(href);
+          if (window.SeevaNav) SeevaNav.go(href, true); else window.location.replace(href);
         }
         function shareLink() {
           try { SeevaData.trackStep('created_share_other'); } catch (err) { /* contatore anonimo */ }
@@ -2770,7 +2762,7 @@
           // non è un tuo evento (o non esiste più): niente modifica per te.
           // replace, non href: stesso motivo del redirect dopo il salvataggio
           // più sotto, il form non deve restare nella cronologia.
-          window.location.replace(editingEvent ? ('evento.html?id=' + encodeURIComponent(editEventId)) : 'index.html');
+          (window.SeevaNav ? SeevaNav.go.bind(SeevaNav) : function (u) { window.location.replace(u); })(editingEvent ? ('evento.html?id=' + encodeURIComponent(editEventId)) : 'index.html', true);
           return;
         }
 

@@ -3257,9 +3257,7 @@
               sessionStorage.setItem('cs-nav-direction', 'forward');
             } catch (err) { /* ignora: nel peggiore dei casi si riparte da un form vuoto */ }
 
-            var screen = document.querySelector('.screen');
-            if (screen) screen.classList.add('slide-out-left');
-            window.setTimeout(function () { window.location.href = 'crea.html'; }, 160);
+            if (window.SeevaNav) SeevaNav.go('crea.html'); else window.location.href = 'crea.html';
           });
         }
 
@@ -4110,7 +4108,7 @@
             // atterra navigando nell'app (Fil, 2026-08-23) — e comunque
             // l'evento appena rimosso/eliminato non ha più una categoria
             // sensata da cui ripartire. Home.
-            window.location.href = 'index.html';
+            if (window.SeevaNav) SeevaNav.back('index.html'); else window.location.href = 'index.html';
           });
         }
 
@@ -4160,7 +4158,7 @@
             // atterra navigando nell'app (Fil, 2026-08-23) — e comunque
             // l'evento appena rimosso/eliminato non ha più una categoria
             // sensata da cui ripartire. Home.
-            window.location.href = 'index.html';
+            if (window.SeevaNav) SeevaNav.back('index.html'); else window.location.href = 'index.html';
           });
         }
       }

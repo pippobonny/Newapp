@@ -459,13 +459,13 @@
       if (link.dataset.seevaLinkBound) return;
       link.dataset.seevaLinkBound = '1';
 
-      var href = link.getAttribute('href');
-      if (!href || link.target === '_blank') return;
-
-      var base = baseFile(href);
-      if (base.slice(-5) !== '.html') return; // salta "#", mailto:, link esterni, ecc.
-
       link.addEventListener('click', function (e) {
+        // l'href si legge al momento del tocco (le pagine lo riscrivono dopo: es. il link "Modifica" dell'evento)
+        var href = link.getAttribute('href');
+        if (!href || link.target === '_blank' || e.defaultPrevented) return;
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+        var base = baseFile(href);
+        if (base.slice(-5) !== '.html' || /^[a-z]+:/i.test(href)) return; // salta "#", mailto:, link esterni, ecc.
         e.preventDefault();
 
         var current = currentFile();
@@ -733,7 +733,7 @@
   }
 
   async function spaRenderView(targetFile, historyUrl, kind, updateHistory) {
-    if (spaBusy) return;
+    if (spaBusy) { window.setTimeout(function () { spaRenderView(targetFile, historyUrl, kind, updateHistory); }, 120); return; }
     spaBusy = true;
 
     var oldScreen = document.querySelector('.screen');
@@ -791,7 +791,9 @@
     var freshContentEl = newScreen.querySelector('.content');
     if (freshContentEl) freshContentEl.style.touchAction = 'pan-y';
 
-    if (updateHistory) {
+    if (updateHistory === 'replace') {
+      try { history.replaceState({ seevaSpa: true }, '', historyUrl); } catch (err) { /* ignora */ }
+    } else if (updateHistory) {
       try { history.pushState({ seevaSpa: true }, '', historyUrl); } catch (err) { /* ignora */ }
     }
     spaTrackedUrl = spaUrlNow();
@@ -824,6 +826,7 @@
       window.removeEventListener('unhandledrejection', mountErrorGuard);
     }, 4000);
 
+    try { sessionStorage.setItem('seeva:greeted', '1'); } catch (err) { /* ignora */ } // il saluto non si riscrive a ogni cambio pagina
     // il montaggio vero e proprio: uno script creato di fresco esegue lo stesso codice di un caricamento vero
     var s = document.createElement('script');
     s.textContent = view.pageScript + '\n//# sourceURL=' + targetFile.replace('.html', '') + '-spa-' + gen + '.js';
@@ -879,6 +882,22 @@
     if (targetFile === spaTrackedFile && url === spaTrackedUrl) return;
     return spaRenderView(targetFile, historyUrl, kind, true);
   }
+
+  /* Per le pagine che devono andare altrove da codice (dopo aver creato/eliminato un evento...):
+     stessa transizione dei link, senza ricaricare. */
+  window.SeevaNav = {
+    go: function (url, replace) {
+      var base = baseFile(url);
+      if (isSpaFile(currentFile()) && isSpaFile(base)) {
+        spaTapRect = null;
+        spaRenderView(base, url, spaKind(currentFile(), base, false), replace ? 'replace' : true);
+      } else if (replace) { window.location.replace(url); } else { window.location.href = url; }
+    },
+    back: function (fallback) {
+      if (spaDepth() > 0 && isSpaFile(currentFile())) history.back();
+      else this.go(fallback, true);
+    }
+  };
 
   // Indietro/avanti del browser o gesto di Android: la cronologia e' gia' cambiata, si adegua il contenuto.
   window.addEventListener('popstate', function () {
