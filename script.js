@@ -680,7 +680,7 @@
 
   function spaAnimate(kind, oldScreen, newScreen, toFile, fromFile, rect) {
     var done = function () { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e) { /* ignora */ } oldScreen.remove(); newScreen.style.zIndex = ''; newScreen.style.background = ''; };
-    if (REDUCE_MOTION || !newScreen.animate) { done(); return Promise.resolve(); }
+    if (REDUCE_MOTION || !newScreen.animate || kind === 'instant') { done(); return Promise.resolve(); }
     var anims = [];
     var opt = function (d, e) { return { duration: d, easing: e || EASE_PUSH, fill: 'both' }; };
     if (kind === 'push') {
@@ -779,7 +779,7 @@
       document.body.appendChild(ex);
     }
 
-    if (kind === 'pop') {
+    if (kind === 'pop' || kind === 'instant') {
       // tornando indietro la pagina riappare com'era: niente effetti d'ingresso (comparsa a puntini, saluto scritto...)
       document.documentElement.classList.add('spa-restore');
       window.setTimeout(function () { document.documentElement.classList.remove('spa-restore'); }, 900);
@@ -842,7 +842,7 @@
     initBackBtnModalGuard(newScreen);
 
     // tornando indietro si riparte da dove si era scorso (il contenuto arriva anche dopo: si riprova per un attimo)
-    if (kind === 'pop' && spaScroll[historyUrl] > 0) {
+    if ((kind === 'pop' || kind === 'instant') && spaScroll[historyUrl] > 0) {
       var want = spaScroll[historyUrl], tries = 0;
       var restore = function () {
         var c = newScreen.querySelector('.content');
@@ -900,13 +900,22 @@
   };
 
   // Indietro/avanti del browser o gesto di Android: la cronologia e' gia' cambiata, si adegua il contenuto.
+  // iPhone: il gesto "dal bordo" fa gia' la sua animazione di sistema, la nostra si salta (niente doppia animazione)
+  var spaEdgeTouchAt = 0;
+  document.addEventListener('touchstart', function (e) {
+    try { var t = e.touches && e.touches[0]; if (t && (t.clientX < 28 || t.clientX > window.innerWidth - 28)) spaEdgeTouchAt = Date.now(); } catch (err) { /* ignora */ }
+  }, { passive: true, capture: true });
+  var SPA_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '');
+
   window.addEventListener('popstate', function () {
     var file = currentFile();
     if (!isSpaFile(file)) return;
     var url = spaUrlNow();
     if (file === spaTrackedFile && url === spaTrackedUrl) return;
     var back = spaDepth() < spaTrackedD;
-    spaRenderView(file, url, spaKind(spaTrackedFile, file, back), false);
+    var kind = spaKind(spaTrackedFile, file, back);
+    if (SPA_IOS && Date.now() - spaEdgeTouchAt < 1200) kind = 'instant';
+    spaRenderView(file, url, kind, false);
   });
 
   /* ---------- 1b. Swipe per cambiare tab (Fil, 2026-07-22) ----------

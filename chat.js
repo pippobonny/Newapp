@@ -203,7 +203,15 @@
         delete existing[it.key];
       }
     });
-    Object.keys(existing).forEach(function (k) { if (existing[k].parentNode === list) list.removeChild(existing[k]); });
+    Object.keys(existing).forEach(function (k) {
+      var el = existing[k];
+      if (el.parentNode !== list) return;
+      if (k === 'empty' && el.animate) { // il procione esce piano piano invece di sparire di colpo (il testo non salta)
+        el.style.pointerEvents = 'none'; el.style.overflow = 'hidden';
+        var a = el.animate([{ opacity: 1, maxHeight: el.offsetHeight + 'px' }, { opacity: 0, maxHeight: '0px', paddingTop: '0px', paddingBottom: '0px' }], { duration: 240, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' });
+        a.onfinish = function () { if (el.parentNode === list) list.removeChild(el); };
+      } else list.removeChild(el);
+    });
     S.fresh = {};
     var em = S.root.querySelector('#cmEmptyMascot');
     if (em && !em.firstChild && global.SeevaMascot) { try { SeevaMascot.mount(em); } catch (e) { /* ignora */ } }
