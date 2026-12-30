@@ -5,7 +5,8 @@
 name: APK Android nuovo stile DEBUG (WebView ispezionabile)
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [nuovo-stile]
 
 permissions:
   contents: write
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   build:
+    if: contains(github.event.head_commit.message, '[apk-debug]')
     runs-on: ubuntu-latest
     env:
       HAS_STORE_KEY: ${{ secrets.SEEVA_UPLOAD_KEYSTORE != '' }}
