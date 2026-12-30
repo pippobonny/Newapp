@@ -6665,3 +6665,7 @@ select:focus) [data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-
 .cr-group-emoji { display: inline-flex; color: var(--accent-text); }
 .day-busy-lock { display: flex; align-items: center; justify-content: center; line-height: 1; }
 .busy-note, .busy-pop-text { display: flex; align-items: center; gap: 6px; }
+
+/* Bordo di selezione dei campi: verde seeva (prima restava l'arancione di Android) */
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--accent-text); }
+.report-problem-textarea:focus { outline: none; border-color: var(--accent-text); }
