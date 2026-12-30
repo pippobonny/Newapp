@@ -6741,3 +6741,7 @@ html body.pv-body .pv-wrap h1 { font-size: 34px; line-height: 1.12; }
 
 /* Crea: riprendendo una bozza al passo 2 o 3 il contenuto resta nascosto finche' non e' pronto (niente lampo del passo 1) */
 html.cr-resuming #pageContent { visibility: hidden; }
+
+/* Caricamento evento: compare solo se i dati tardano (>0,22 s): se arrivano subito non si vede nessun lampo (video di Fil) */
+.ev-loading { opacity: 0; animation: evLoadIn .18s ease .22s forwards; }
+@keyframes evLoadIn { to { opacity: 1; } }

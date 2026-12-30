@@ -722,6 +722,8 @@
   }
 
   function spaAnimate(kind, oldScreen, newScreen, toFile, fromFile, rect) {
+    // 30/12 (video di Fil su S25 Ultra): l'effetto "la pagina si allarga/rimpicciolisce nella scheda" mostrava due pagine semitrasparenti sovrapposte (titoli doppi) e partiva dopo un blocco: tolto, resta lo scorrimento semplice.
+    rect = null;
     var done = function () { if (oldScreen.__seevaKeep) { oldScreen.classList.remove('spa-ghost'); oldScreen.classList.add('spa-kept'); oldScreen.removeAttribute('aria-hidden'); oldScreen.removeAttribute('inert'); ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin', 'opacity', 'transform'].forEach(function (k) { oldScreen.style[k] = ''; }); } else { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e2) { /* ignora */ } oldScreen.remove(); } ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin'].forEach(function (k) { newScreen.style[k] = ''; }); };
     if (REDUCE_MOTION || !newScreen.animate || kind === 'instant') { done(); return Promise.resolve(); }
     // solo transform e opacity: girano sul compositore, restano fluide anche se il telefono e' impegnato a montare la pagina
@@ -744,8 +746,8 @@
         ], opt(400, EXPAND)));
         anims.push(oldScreen.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.97)', opacity: 0.4 }], opt(400, EXPAND)));
       } else {
-        anims.push(newScreen.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], opt(340)));
-        anims.push(oldScreen.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-24%)', opacity: 0.55 }], opt(340)));
+        anims.push(newScreen.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], opt(300)));
+        anims.push(oldScreen.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-24%)', opacity: 0.55 }], opt(300)));
       }
     } else if (kind === 'pop') {
       spaGhostify(oldScreen, null, true); newScreen.style.zIndex = '2'; oldScreen.style.background = 'var(--bg)';
@@ -762,8 +764,8 @@
         anims.push(newScreen.animate([{ transform: 'scale(0.97)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
       } else {
         oldScreen.style.boxShadow = '-10px 0 28px rgba(16,20,17,0.14)';
-        anims.push(oldScreen.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], opt(320)));
-        anims.push(newScreen.animate([{ transform: 'translateX(-24%)', opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], opt(320)));
+        anims.push(oldScreen.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], opt(280)));
+        anims.push(newScreen.animate([{ transform: 'translateX(-24%)', opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], opt(280)));
       }
     } else { // cambio di voce della barra: "esce la vecchia, poi entra la nuova" (prima si vedevano le due insieme a meta' opacita')
       newScreen.style.zIndex = '4'; newScreen.style.background = 'var(--bg)';
