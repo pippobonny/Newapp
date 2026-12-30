@@ -5856,7 +5856,7 @@ a.back-btn { width: auto; min-width: 40px; padding: 0 14px 0 9px; gap: 2px; bord
 a.back-btn::after { content: 'Indietro'; }
 html[lang="en"] a.back-btn::after { content: 'Back'; }
 .phone:not(.has-tabbar) .screen:has(> a.back-btn) > .header.simple:not(.home-header),
-.phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }
+.phone.tabbar-off .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 134px; }
 
 /* ---- Pagina Evento: titolo grande, pulsanti a pillola, righe a puntini ---- */
 .event-hero-banner { height: 96px; border-radius: 24px; background: var(--mint-soft); }
@@ -5898,7 +5898,7 @@ a.hm-act-btn { text-decoration: none; }
 
 
 /* Crea evento con la barra piccola: il titolo lascia posto alla pillola "Indietro" */
-.phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 122px; }
+.phone.tabbar-compact .screen:has(> a.back-btn) > .header.simple:not(.home-header) { padding-left: 134px; }
 
 /* Data ancora da decidere: riga spenta (grigio chiaro), si accende quando la data e' sicura */
 .hm-row.is-undecided { opacity: 0.55; }

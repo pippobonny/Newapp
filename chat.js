@@ -286,8 +286,8 @@
     try { localStorage.setItem('seeva:commentsSeen:' + S.event.id, String(visibleServer().length)); } catch (e) { /* ignora */ }
   }
   function schedule() {
+    if (!S) return; // chat gia' chiusa mentre l'aggiornamento era in corso
     global.clearTimeout(S.pollTimer);
-    if (!S) return;
     var wait = document.hidden ? 15000 : (S.errors ? 8000 : (Date.now() < S.fastUntil ? 1500 : POLL_MS));
     S.pollTimer = global.setTimeout(function () { if (!S) return; (document.hidden ? Promise.resolve() : refresh()).then(schedule); }, wait);
   }
@@ -714,7 +714,7 @@
     wireList(); wireComposer(); fitViewport();
     requestAnimationFrame(function () { S.root.classList.add('is-on'); });
     S.list.innerHTML = '<div class="cm-loading"><i></i><i></i><i></i></div>';
-    refresh(true).then(function () { scrollToBottom(false); schedule(); });
+    refresh(true).then(function () { if (!S) return; scrollToBottom(false); schedule(); });
   }
   function close(fromPop) {
     if (!S) return;
