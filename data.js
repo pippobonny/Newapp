@@ -1477,6 +1477,10 @@
       nativeTokenWaiters.splice(0).forEach(function (w) { w.reject(new Error((e && e.error) || 'Registrazione notifiche non riuscita')); });
     });
     // Tocco sulla notifica: si apre la pagina giusta dentro l'app.
+    var goPath = function (path) { // senza ricaricare, se la pagina e' una di quelle dell'app
+      if (global.SeevaNav && /^\/?(evento|index|eventi|notifiche|profilo|amici|crea|passati)\.html/.test(path)) global.SeevaNav.go(path.replace(/^\//, ''));
+      else global.location.href = path;
+    };
     P.addListener('pushNotificationActionPerformed', function (a) {
       var d = (a && a.notification && a.notification.data) || {};
       // 2026-11-27: pulsanti "Ci sono / Non ci sono" dell'iPhone
@@ -1485,16 +1489,16 @@
       var act = a && a.actionId;
       if (d.url && (act === 'rsvp_yes' || act === 'rsvp_no')) {
         var path = nativeLinkToPath(d.url);
-        global.location.href = path + (path.indexOf('?') === -1 ? '?' : '&') + 'rsvp=' + (act === 'rsvp_yes' ? 'yes' : 'no');
+        goPath(path + (path.indexOf('?') === -1 ? '?' : '&') + 'rsvp=' + (act === 'rsvp_yes' ? 'yes' : 'no'));
         return;
       }
       // Pulsanti "Sì, fatto / No" di "Com'è andata?" (iPhone): ?esito=yes|no.
       if (d.url && (act === 'outcome_yes' || act === 'outcome_no')) {
         var opath = nativeLinkToPath(d.url);
-        global.location.href = opath + (opath.indexOf('?') === -1 ? '?' : '&') + 'esito=' + (act === 'outcome_yes' ? 'yes' : 'no');
+        goPath(opath + (opath.indexOf('?') === -1 ? '?' : '&') + 'esito=' + (act === 'outcome_yes' ? 'yes' : 'no'));
         return;
       }
-      if (d.url) global.location.href = nativeLinkToPath(d.url);
+      if (d.url) goPath(nativeLinkToPath(d.url));
     });
     // Notifica arrivata con l'app aperta: avviso dentro l'app.
     P.addListener('pushNotificationReceived', function (n) {
@@ -5650,8 +5654,14 @@
   EventTarget.prototype.addEventListener = function (type, fn, opts) {
     if (scope && (this === document || this === global || this === document.body || this === document.documentElement)) {
       try {
-        var line = ((new Error()).stack || '').split('\n')[2] || '';
-        if (/evento(\.js|-spa)/.test(line)) scope.push([this, type, fn, opts]);
+        // chi ha chiamato addEventListener: la prima riga dello stack che non sia l'intestazione o questo file
+        // (V8 e JavaScriptCore formattano lo stack in modo diverso)
+        var lines = ((new Error()).stack || '').split('\n'), caller = '';
+        for (var i = 0; i < lines.length; i++) {
+          if (!lines[i] || /^Error/.test(lines[i]) || /data(\.min)?\.js/.test(lines[i])) continue;
+          caller = lines[i]; break;
+        }
+        if (/evento(\.js|-spa)/.test(caller)) scope.push([this, type, fn, opts]);
       } catch (e) { /* ignora */ }
     }
     return orig.call(this, type, fn, opts);

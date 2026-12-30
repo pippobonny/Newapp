@@ -1601,6 +1601,12 @@
       window.addEventListener('pagehide', function () {
         if (pollLocalVotes && !pollSaving) savePollVotes();
       });
+      // uscendo dalla pagina senza ricaricare (SPA) pagehide non scatta: il voto in sospeso parte qui
+      var prevUnmountPoll = window.__seevaUnmount;
+      window.__seevaUnmount = function () {
+        try { if (pollLocalVotes && !pollSaving) savePollVotes(); } catch (e) { /* ignora */ }
+        if (prevUnmountPoll) prevUnmountPoll();
+      };
 
       function bindPolls() {
         var wrap = document.getElementById('pollsWrap');

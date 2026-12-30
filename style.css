@@ -6459,3 +6459,9 @@ a.back-btn { height: 44px; min-width: 44px; }
 html.spa-restore :is(.header-title, .hm-act, .event-hero-title, .cr-section-title, .hm-swipe, .hm-cal, .hm-rows, .hm-week-title, .reveal, #homeGreeting, .my-card, .hm-row) {
   animation: none !important; transition: none !important; -webkit-mask-image: none !important; mask-image: none !important; opacity: 1 !important; transform: none !important;
 }
+
+/* Tema scuro: tasti principali come la barra in basso (verde chiaro, testo scuro): il bianco su #4A8F6A arrivava a 3,7:1 */
+@media (prefers-color-scheme: dark) {
+  .primary-btn:not([style*="background"]), .pp-done { background: #6DB88E; color: #06130C; }
+  .primary-btn:not([style*="background"]) svg, .pp-done svg { color: #06130C; }
+}

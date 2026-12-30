@@ -679,47 +679,48 @@
   }
 
   function spaAnimate(kind, oldScreen, newScreen, toFile, fromFile, rect) {
-    var done = function () { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e) { /* ignora */ } oldScreen.remove(); newScreen.style.zIndex = ''; newScreen.style.background = ''; };
+    var done = function () { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e) { /* ignora */ } oldScreen.remove(); ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin'].forEach(function (k) { newScreen.style[k] = ''; }); };
     if (REDUCE_MOTION || !newScreen.animate || kind === 'instant') { done(); return Promise.resolve(); }
+    // solo transform e opacity: girano sul compositore, restano fluide anche se il telefono e' impegnato a montare la pagina
     var anims = [];
     var opt = function (d, e) { return { duration: d, easing: e || EASE_PUSH, fill: 'both' }; };
+    newScreen.style.willChange = 'transform, opacity'; oldScreen.style.willChange = 'transform, opacity';
+    var EXPAND = 'cubic-bezier(0.22, 0.8, 0.2, 1)';
     if (kind === 'push') {
       newScreen.style.zIndex = '4'; newScreen.style.background = 'var(--bg)';
-      if (rect && toFile === 'evento.html') {
-        var W = newScreen.offsetWidth, H = newScreen.offsetHeight;
+      newScreen.style.boxShadow = '-10px 0 28px rgba(16,20,17,0.14)';
+      if (rect && toFile === 'evento.html' && newScreen.offsetWidth) {
+        // la scheda toccata "si allarga": la pagina parte grande come la scheda, nel suo punto, e cresce fino a riempire lo schermo
         var pr = newScreen.getBoundingClientRect();
-        var t = Math.max(0, rect.y - pr.top), l = Math.max(0, rect.x - pr.left);
-        var r = Math.max(0, W - (rect.x - pr.left) - rect.w), b = Math.max(0, H - (rect.y - pr.top) - rect.h);
+        var sc = Math.min(1, Math.max(0.5, rect.w / newScreen.offsetWidth));
+        newScreen.style.transformOrigin = '0 0';
         anims.push(newScreen.animate([
-          { clipPath: 'inset(' + t + 'px ' + r + 'px ' + b + 'px ' + l + 'px round 22px)', opacity: 1 },
-          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }
-        ], opt(380, 'cubic-bezier(0.2, 0.8, 0.2, 1)')));
-        anims.push(oldScreen.animate([{ filter: 'brightness(1)', transform: 'scale(1)' }, { filter: 'brightness(0.94)', transform: 'scale(0.985)' }], opt(380, 'cubic-bezier(0.2, 0.8, 0.2, 1)')));
+          { transform: 'translate(' + (rect.x - pr.left) + 'px,' + (rect.y - pr.top) + 'px) scale(' + sc + ')', opacity: 0 },
+          { transform: 'translate(' + (rect.x - pr.left) * 0.25 + 'px,' + (rect.y - pr.top) * 0.25 + 'px) scale(' + (sc + (1 - sc) * 0.6) + ')', opacity: 1, offset: 0.35 },
+          { transform: 'none', opacity: 1 }
+        ], opt(400, EXPAND)));
+        anims.push(oldScreen.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0.97)', opacity: 0.4 }], opt(400, EXPAND)));
       } else {
-        anims.push(newScreen.animate([
-          { transform: 'translateX(100%)', boxShadow: '-10px 0 28px rgba(16,20,17,0)' },
-          { transform: 'translateX(0)', boxShadow: '-10px 0 28px rgba(16,20,17,0.14)' }
-        ], opt(340)));
-        anims.push(oldScreen.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-24%)', filter: 'brightness(0.93)' }], opt(340)));
+        anims.push(newScreen.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], opt(340)));
+        anims.push(oldScreen.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(-24%)', opacity: 0.55 }], opt(340)));
       }
     } else if (kind === 'pop') {
       spaGhostify(oldScreen, null, true); newScreen.style.zIndex = '2'; oldScreen.style.background = 'var(--bg)';
-      if (rect && fromFile === 'evento.html') {
-        var W2 = oldScreen.offsetWidth, H2 = oldScreen.offsetHeight;
+      if (rect && fromFile === 'evento.html' && oldScreen.offsetWidth) {
+        // la pagina si rimpicciolisce dentro la scheda da cui era partita
         var pr2 = newScreen.getBoundingClientRect();
-        var t2 = Math.max(0, rect.y - pr2.top), l2 = Math.max(0, rect.x - pr2.left);
-        var r2 = Math.max(0, W2 - (rect.x - pr2.left) - rect.w), b2 = Math.max(0, H2 - (rect.y - pr2.top) - rect.h);
+        var sc2 = Math.min(1, Math.max(0.5, rect.w / oldScreen.offsetWidth));
+        oldScreen.style.transformOrigin = '0 0';
         anims.push(oldScreen.animate([
-          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
-          { clipPath: 'inset(' + t2 + 'px ' + r2 + 'px ' + b2 + 'px ' + l2 + 'px round 22px)', opacity: 0 }
+          { transform: 'none', opacity: 1 },
+          { transform: 'translate(' + (rect.x - pr2.left) * 0.4 + 'px,' + (rect.y - pr2.top) * 0.4 + 'px) scale(' + (1 - (1 - sc2) * 0.4) + ')', opacity: 1, offset: 0.55 },
+          { transform: 'translate(' + (rect.x - pr2.left) + 'px,' + (rect.y - pr2.top) + 'px) scale(' + sc2 + ')', opacity: 0 }
         ], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
-        anims.push(newScreen.animate([{ filter: 'brightness(0.94)', transform: 'scale(0.985)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
+        anims.push(newScreen.animate([{ transform: 'scale(0.97)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
       } else {
-        anims.push(oldScreen.animate([
-          { transform: 'translateX(0)', boxShadow: '-10px 0 28px rgba(16,20,17,0.14)' },
-          { transform: 'translateX(100%)', boxShadow: '-10px 0 28px rgba(16,20,17,0)' }
-        ], opt(320)));
-        anims.push(newScreen.animate([{ transform: 'translateX(-24%)', filter: 'brightness(0.93)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], opt(320)));
+        oldScreen.style.boxShadow = '-10px 0 28px rgba(16,20,17,0.14)';
+        anims.push(oldScreen.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], opt(320)));
+        anims.push(newScreen.animate([{ transform: 'translateX(-24%)', opacity: 0.55 }, { transform: 'translateX(0)', opacity: 1 }], opt(320)));
       }
     } else { // fade
       newScreen.style.zIndex = '4';
@@ -827,6 +828,14 @@
     }, 4000);
 
     try { sessionStorage.setItem('seeva:greeted', '1'); } catch (err) { /* ignora */ } // il saluto non si riscrive a ogni cambio pagina
+    // prima parte l'animazione (gira sul compositore), POI si monta la pagina: cosi' il tocco risponde subito
+    // anche se il montaggio e' pesante
+    var animDone = null;
+    if (window.__spaAnimFirst) {
+      animDone = spaAnimate(kind, oldScreen, newScreen, targetFile, fromFile, rect);
+      await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    }
+
     // il montaggio vero e proprio: uno script creato di fresco esegue lo stesso codice di un caricamento vero
     var s = document.createElement('script');
     s.textContent = view.pageScript + '\n//# sourceURL=' + targetFile.replace('.html', '') + '-spa-' + gen + '.js';
@@ -852,7 +861,8 @@
       restore();
     }
 
-    await spaAnimate(kind, oldScreen, newScreen, targetFile, fromFile, rect);
+    if (!animDone) animDone = spaAnimate(kind, oldScreen, newScreen, targetFile, fromFile, rect);
+    await animDone;
     spaBusy = false;
   }
 
@@ -2831,7 +2841,9 @@
       navigator.serviceWorker.addEventListener('message', function (e) {
         var d = e.data || {};
         if (d.type === 'seeva-navigate' && d.url && d.url.indexOf(location.origin) === 0) {
-          location.href = d.url;
+          var rel = d.url.slice(location.origin.length).replace(/^\//, '');
+          if (/^(evento|index|eventi|notifiche|profilo|amici|crea|passati)\.html/.test(rel) && window.SeevaNav) window.SeevaNav.go(rel);
+          else location.href = d.url;
         }
       });
       if (navigator.serviceWorker.startMessages) navigator.serviceWorker.startMessages();
