@@ -1862,6 +1862,7 @@
       }
 
       function render() {
+        if (window.__seevaDeleting) return; // sto eliminando l'evento: non ridisegnare la pagina (mostrava per un attimo un layout a meta')
         var info = SeevaData.computeEventStatus(event);
         var isConfirmedSimple = (info.status === 'done' || info.status === 'passato') && !!info.bestOption;
 
@@ -4153,9 +4154,11 @@
 
             var originalText = deleteBtn.textContent;
             deleteBtn.textContent = 'Elimino...';
+            window.__seevaDeleting = true;
             try {
               await SeevaData.deleteEvent(event.id);
             } catch (err) {
+              window.__seevaDeleting = false;
               deleteBtn.textContent = originalText;
               SeevaUI.alert('Non sono riuscito a eliminare l\'evento (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
               return;
@@ -4165,6 +4168,7 @@
             // l'evento appena rimosso/eliminato non ha più una categoria
             // sensata da cui ripartire. Home.
             if (window.SeevaNav) SeevaNav.back('index.html'); else window.location.href = 'index.html';
+            window.setTimeout(function () { window.__seevaDeleting = false; }, 1500);
           });
         }
       }
