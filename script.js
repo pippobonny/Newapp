@@ -149,7 +149,7 @@
      vecchia (CSS @view-transition in style.css), con il titolo
      dell'evento che "vola" dalla card all'intestazione. Altrove resta il
      comportamento di prima. */
-  var XDOC_VT = !!(window.PageRevealEvent && window.CSS && CSS.supports && CSS.supports('view-transition-name: none'));
+  var XDOC_VT = false; // dal 2026-12-30 le pagine dell'app si scambiano senza ricaricare (SPA): le transizioni tra documenti non servono piu'
   var vtIncomingDirection = null;
   try { vtIncomingDirection = sessionStorage.getItem(STORAGE_KEY); } catch (err) { /* ignora */ }
   if (XDOC_VT) {
@@ -336,7 +336,7 @@
   };
 
   function initTabbar() {
-    if (TAB_ORDER.indexOf(currentFile()) === -1) return;
+    if (!isSpaFile(currentFile())) return;
     var phone = document.querySelector('.phone');
     if (!phone || phone.querySelector('.navbar')) return;
     var nav = document.createElement('nav');
@@ -357,7 +357,7 @@
     var nav = document.querySelector('.navbar.seeva-tabbar');
     if (!phone || !nav) return;
     var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
-    var off = file === 'profilo.html' || file === 'notifiche.html' || file === 'passati.html' || !hasAcc;
+    var off = file === 'profilo.html' || file === 'notifiche.html' || file === 'passati.html' || file === 'evento.html' || !hasAcc;
     phone.classList.toggle('tabbar-compact', file === 'crea.html'); // in Crea la barra e' piu' piccola ma c'e' sempre
     var tabFile = file === 'eventi.html' ? 'index.html' : file; // l'Agenda sta sotto Home
     phone.classList.add('has-tabbar');
@@ -473,6 +473,13 @@
         var destIdx = TAB_ORDER.indexOf(base);
         var isBack = link.classList.contains('back-btn');
 
+        // Indietro: se prima di questa pagina c'e' una pagina nostra, si usa la cronologia vera
+        // (stessa animazione del gesto indietro di Android, e si torna davvero da dove si era partiti)
+        if (isBack && isSpaFile(current) && spaDepth() > 0) {
+          history.back();
+          return;
+        }
+
         var direction;
         if (isBack) {
           direction = 'backward';
@@ -490,17 +497,19 @@
           if (navbarEl) moveNavIndicatorToItem(navbarEl, link, true);
         }
 
-        // Tra le 5 tab principali (barra in basso), niente più ricarica
-        // vera: solo lo scambio di contenuto via spaNavigate qui sotto
-        // (Fil, 2026-07-22). Qualunque altro link (verso evento.html,
-        // amico.html, o comunque da/verso una pagina fuori dalle 5 tab)
-        // resta una navigazione vera, invariata.
-        if (curIdx !== -1 && destIdx !== -1) {
-          // href intero (non "base"): un eventuale "?..." (es.
-          // profilo.html?mode=login) deve restare nell'URL e restare
-          // leggibile a window.location.search dentro lo script appena
-          // montato, esattamente come su una navigazione vera.
-          spaNavigate(href, base, direction);
+        // Pagine dell'app (schede, Evento, Profilo...): niente ricarica, scambio SPA con la transizione giusta.
+        // href intero (non "base"): una "?..." (es. profilo.html?mode=login) deve restare nell'URL.
+        if (isSpaFile(current) && isSpaFile(base)) {
+          if (base === 'evento.html') {
+            var cardEl = link.closest('.my-card, .hm-act, .hm-row, .card') || link;
+            try {
+              var rc = cardEl.getBoundingClientRect();
+              spaTapRect = (rc.width > 40 && rc.height > 24) ? { x: rc.left, y: rc.top, w: rc.width, h: rc.height } : null;
+            } catch (err2) { spaTapRect = null; }
+          } else {
+            spaTapRect = null;
+          }
+          spaNavigate(href, base, spaKind(current, base, isBack));
           return;
         }
 
@@ -553,23 +562,59 @@
     screen.__seevaModalObserver = observer;
   }
 
-  /* ---------- 1a-bis. SPA leggera tra le 5 tab principali (Fil, 2026-07-22) ----------
-     Passare da una tab all'altra della barra in basso non ricarica più la
-     pagina per intero: si scambia solo il contenuto di .screen, riusando lo
-     stesso file .html di sempre preso al volo via fetch (nessun duplicato
-     da mantenere) — se apri un link diretto o ricarichi la pagina, tutto
-     resta identico a prima: questo entra in gioco SOLO navigando da dentro
-     l'app tra le 5 tab principali (vedi il branch nel click handler qui
-     sopra e initTabSwipeNavigation più sotto, che ci passa attraverso
-     simulando il click sulla tab giusta).
-
-     Ogni pagina espone la pulizia di cui ha bisogno (fermare il refresh
-     automatico, spegnere un microfono acceso a metà registrazione...) su
-     window.__seevaUnmount, richiamata prima di cambiare tab — vedi
-     index.html/eventi.html/crea.html. Le pagine senza nulla da pulire
-     (amici.html, profilo.html) semplicemente non la impostano. */
+  /* ---------- 1a-bis. SPA: nessun ricaricamento tra le pagine dell'app ----------
+     (2026-07-22 le 5 tab; 2026-12-30 anche l'Evento e tutto il resto con le
+     transizioni nuove). Passare da una pagina all'altra non ricarica niente:
+     si prende al volo l'HTML (e lo script) della pagina di destinazione, si
+     monta in un nuovo .screen e lo si anima sopra/sotto quello vecchio.
+       - 'fade' : cambio tra le schede della barra (Home/Crea/Amici): dissolvenza
+       - 'push' : si va "dentro" (Home -> Evento, Profilo -> Passati...): la pagina
+                  nuova scorre da destra, quella vecchia arretra; se si arriva da una
+                  scheda evento questa si allarga fino a riempire lo schermo
+       - 'pop'  : si torna indietro: la pagina scorre via a destra (o si rimpicciolisce
+                  dentro la scheda da cui era partita)
+     Ogni pagina espone la sua pulizia su window.__seevaUnmount. Il tasto
+     Indietro usa la cronologia vera (history.back) quando c'e' una pagina
+     nostra prima di questa, quindi anche il gesto indietro di Android fa
+     la stessa animazione. */
   var spaCache = {};
   var spaBusy = false;
+  var spaAssets = {};
+  var spaGen = 0;
+  var spaScroll = {};     // url -> scrollTop della pagina lasciata
+  var spaCardRect = {};   // url -> rettangolo della scheda toccata (per riallargarla/rimpicciolirla)
+  var spaTapRect = null;
+  var SPA_STATIC = ['data.js', 'script.js', 'i18n.js', 'i18n-en.js'];
+  var EASE_PUSH = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  var REDUCE_MOTION = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function isSpaFile(f) { return TAB_ORDER.indexOf(f) !== -1 || f === 'evento.html'; }
+  function spaDepth() { return (history.state && typeof history.state.seevaD === 'number') ? history.state.seevaD : 0; }
+  function spaUrlNow() { return window.location.pathname + window.location.search; }
+
+  function spaLoadScript(src) {
+    if (spaAssets[src]) return spaAssets[src];
+    if (document.querySelector('script[src="' + src + '"]')) return (spaAssets[src] = Promise.resolve());
+    spaAssets[src] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src; s.async = false;
+      s.onload = function () { resolve(); };
+      s.onerror = function () { delete spaAssets[src]; reject(new Error('script ' + src)); };
+      document.body.appendChild(s);
+    });
+    return spaAssets[src];
+  }
+  function spaLoadCss(href) {
+    if (spaAssets[href]) return spaAssets[href];
+    if (document.querySelector('link[rel="stylesheet"][href="' + href + '"]')) return (spaAssets[href] = Promise.resolve());
+    spaAssets[href] = new Promise(function (resolve) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet'; l.href = href;
+      l.onload = l.onerror = function () { resolve(); };
+      document.head.appendChild(l);
+    });
+    return spaAssets[href];
+  }
 
   async function spaFetchView(file) {
     if (spaCache[file]) return spaCache[file];
@@ -578,184 +623,271 @@
     var html = await res.text();
     var doc = new DOMParser().parseFromString(html, 'text/html');
     var screenEl = doc.querySelector('.screen');
-    // Lo script della pagina (quello che fa gate+dati+render, l'equivalente
-    // di un "mount"): l'ultimo <script> senza src, figlio diretto di body
-    // (esclude sia data.js/script.js, che hanno un src, sia un eventuale
-    // script inline nell'<head>, es. il fix altezza PWA). Su index.html
-    // scarta così anche il piccolo script dello splash screen (che vive
-    // prima nel body ma non è l'ultimo) — corretto, quello deve girare
-    // solo al primissimo caricamento vero, mai su un rimontaggio SPA.
-    var scripts = Array.prototype.slice.call(doc.querySelectorAll('body > script:not([src])'));
-    var pageScript = scripts.length ? scripts[scripts.length - 1].textContent : '';
+    // Lo script della pagina: l'ultimo <script> senza src, figlio diretto di body (esclude data.js/script.js e lo
+    // splash di index.html). Se non c'e' (evento.html) e' l'ultimo script con src che non sia uno dei comuni.
+    var inline = Array.prototype.slice.call(doc.querySelectorAll('body > script:not([src])'));
+    var pageScript = inline.length ? inline[inline.length - 1].textContent : '';
+    var srcs = Array.prototype.slice.call(doc.querySelectorAll('body > script[src]')).map(function (s) { return s.getAttribute('src'); })
+      .filter(function (s) { return !/^(https?:)?\/\//.test(s) && SPA_STATIC.indexOf(s) === -1; });
+    if (!pageScript && srcs.length) {
+      var psrc = srcs.pop();
+      var pr = await fetch(psrc, { credentials: 'same-origin' });
+      if (!pr.ok) throw new Error('HTTP ' + pr.status);
+      pageScript = await pr.text();
+    }
+    var styles = Array.prototype.slice.call(doc.querySelectorAll('head link[rel="stylesheet"]')).map(function (l) { return l.getAttribute('href'); })
+      .filter(function (h) { return h && h !== 'style.css' && !/^(https?:)?\/\//.test(h); });
+    var extras = '';
+    if (file === 'evento.html') {
+      Array.prototype.slice.call(doc.body.children).forEach(function (el) {
+        if (el.classList.contains('phone') || /^(SCRIPT|STYLE|NAV)$/.test(el.tagName)) return;
+        extras += el.outerHTML;
+      });
+    }
     var titleEl = doc.querySelector('title');
     var data = {
       screenHTML: screenEl ? screenEl.innerHTML : '',
+      screenClass: screenEl ? screenEl.className : 'screen',
       pageScript: pageScript,
+      shared: srcs,
+      styles: styles,
+      extras: extras,
       title: titleEl ? titleEl.textContent : document.title
     };
     spaCache[file] = data;
     return data;
   }
+  function spaPrepare(file) {
+    return spaFetchView(file).then(function (v) {
+      return Promise.all(v.styles.map(spaLoadCss).concat(v.shared.map(spaLoadScript))).then(function () { return v; });
+    });
+  }
 
-  // Tenuto a parte da window.location apposta (Fil, 2026-07-22, trovato in
-  // review): popstate scatta DOPO che il browser ha già cambiato l'URL,
-  // quindi dentro quel gestore currentFile() restituisce già la tab di
-  // destinazione — un controllo "sei già lì" basato su currentFile() lì
-  // dentro sarebbe sempre stato vero, e il tasto indietro non avrebbe mai
-  // fatto nulla. Questa variabile riflette invece la tab REALMENTE montata
-  // in questo momento, aggiornata solo a swap avvenuto.
+  // Tenuto a parte da window.location apposta: popstate scatta DOPO che il browser ha gia' cambiato l'URL, quindi
+  // dentro il gestore currentFile() sarebbe gia' la destinazione. Qui c'e' la pagina REALMENTE montata.
   var spaTrackedFile = currentFile();
+  var spaTrackedUrl = spaUrlNow();
+  var spaTrackedD = spaDepth();
   try { document.documentElement.setAttribute('data-page', spaTrackedFile); } catch (err) { /* ignora */ }
+  window.__seevaOnReplace = function () { if (currentFile() === spaTrackedFile) spaTrackedUrl = spaUrlNow(); };
 
-  async function spaRenderView(targetFile, historyUrl, direction, updateHistory) {
+  function spaGhostify(el, phone, top) {
+    el.classList.add('spa-ghost');
+    el.style.zIndex = top ? '6' : '2';
+    el.setAttribute('aria-hidden', 'true');
+    try { el.setAttribute('inert', ''); } catch (e) { /* ignora */ }
+  }
+
+  function spaAnimate(kind, oldScreen, newScreen, toFile, fromFile, rect) {
+    var done = function () { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e) { /* ignora */ } oldScreen.remove(); newScreen.style.zIndex = ''; newScreen.style.background = ''; };
+    if (REDUCE_MOTION || !newScreen.animate) { done(); return Promise.resolve(); }
+    var anims = [];
+    var opt = function (d, e) { return { duration: d, easing: e || EASE_PUSH, fill: 'both' }; };
+    if (kind === 'push') {
+      newScreen.style.zIndex = '4'; newScreen.style.background = 'var(--bg)';
+      if (rect && toFile === 'evento.html') {
+        var W = newScreen.offsetWidth, H = newScreen.offsetHeight;
+        var pr = newScreen.getBoundingClientRect();
+        var t = Math.max(0, rect.y - pr.top), l = Math.max(0, rect.x - pr.left);
+        var r = Math.max(0, W - (rect.x - pr.left) - rect.w), b = Math.max(0, H - (rect.y - pr.top) - rect.h);
+        anims.push(newScreen.animate([
+          { clipPath: 'inset(' + t + 'px ' + r + 'px ' + b + 'px ' + l + 'px round 22px)', opacity: 1 },
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 }
+        ], opt(380, 'cubic-bezier(0.2, 0.8, 0.2, 1)')));
+        anims.push(oldScreen.animate([{ filter: 'brightness(1)', transform: 'scale(1)' }, { filter: 'brightness(0.94)', transform: 'scale(0.985)' }], opt(380, 'cubic-bezier(0.2, 0.8, 0.2, 1)')));
+      } else {
+        anims.push(newScreen.animate([
+          { transform: 'translateX(100%)', boxShadow: '-10px 0 28px rgba(16,20,17,0)' },
+          { transform: 'translateX(0)', boxShadow: '-10px 0 28px rgba(16,20,17,0.14)' }
+        ], opt(340)));
+        anims.push(oldScreen.animate([{ transform: 'translateX(0)', filter: 'brightness(1)' }, { transform: 'translateX(-24%)', filter: 'brightness(0.93)' }], opt(340)));
+      }
+    } else if (kind === 'pop') {
+      spaGhostify(oldScreen, null, true); newScreen.style.zIndex = '2'; oldScreen.style.background = 'var(--bg)';
+      if (rect && fromFile === 'evento.html') {
+        var W2 = oldScreen.offsetWidth, H2 = oldScreen.offsetHeight;
+        var pr2 = newScreen.getBoundingClientRect();
+        var t2 = Math.max(0, rect.y - pr2.top), l2 = Math.max(0, rect.x - pr2.left);
+        var r2 = Math.max(0, W2 - (rect.x - pr2.left) - rect.w), b2 = Math.max(0, H2 - (rect.y - pr2.top) - rect.h);
+        anims.push(oldScreen.animate([
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+          { clipPath: 'inset(' + t2 + 'px ' + r2 + 'px ' + b2 + 'px ' + l2 + 'px round 22px)', opacity: 0 }
+        ], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
+        anims.push(newScreen.animate([{ filter: 'brightness(0.94)', transform: 'scale(0.985)' }, { filter: 'brightness(1)', transform: 'scale(1)' }], opt(340, 'cubic-bezier(0.4, 0, 0.2, 1)')));
+      } else {
+        anims.push(oldScreen.animate([
+          { transform: 'translateX(0)', boxShadow: '-10px 0 28px rgba(16,20,17,0.14)' },
+          { transform: 'translateX(100%)', boxShadow: '-10px 0 28px rgba(16,20,17,0)' }
+        ], opt(320)));
+        anims.push(newScreen.animate([{ transform: 'translateX(-24%)', filter: 'brightness(0.93)' }, { transform: 'translateX(0)', filter: 'brightness(1)' }], opt(320)));
+      }
+    } else { // fade
+      newScreen.style.zIndex = '4';
+      anims.push(newScreen.animate([{ opacity: 0 }, { opacity: 1 }], opt(180, 'cubic-bezier(0.2, 0, 0, 1)')));
+      anims.push(oldScreen.animate([{ opacity: 1 }, { opacity: 0 }], opt(140, 'ease-in')));
+    }
+    return Promise.all(anims.map(function (a) { return a.finished.catch(function () { /* annullata */ }); })).then(function () {
+      anims.forEach(function (a) { try { a.cancel(); } catch (e) { /* ignora */ } });
+      done();
+    });
+  }
+
+  async function spaRenderView(targetFile, historyUrl, kind, updateHistory) {
     if (spaBusy) return;
     spaBusy = true;
 
-    var screen = document.querySelector('.screen');
-    if (!screen) { spaBusy = false; window.location.href = historyUrl; return; }
+    var oldScreen = document.querySelector('.screen');
+    var phone = document.querySelector('.phone');
+    if (!oldScreen || !phone) { spaBusy = false; window.location.href = historyUrl; return; }
 
     var view;
     try {
-      view = await spaFetchView(targetFile);
+      view = await spaPrepare(targetFile);
     } catch (err) {
-      // rete assente/errore nel fetch: meglio una navigazione vera che
-      // restare bloccati a metà con la tab vecchia ancora in vista
       spaBusy = false;
-      window.location.href = historyUrl;
+      window.location.href = historyUrl; // rete assente: meglio una navigazione vera che restare a meta'
       return;
     }
 
+    var fromFile = spaTrackedFile, fromUrl = spaTrackedUrl;
+    // ricordo dove ero scorso e quale scheda avevo toccato (serve a tornare nello stesso punto)
+    var oldContent = oldScreen.querySelector('.content');
+    if (oldContent) spaScroll[fromUrl] = oldContent.scrollTop;
+    if (kind === 'push' && spaTapRect) spaCardRect[fromUrl] = spaTapRect;
+    var rect = kind === 'push' ? spaTapRect : (kind === 'pop' ? spaCardRect[historyUrl] : null);
+    spaTapRect = null;
+
     try { if (window.__seevaUnmount) window.__seevaUnmount(); } catch (err) { /* ignora */ }
     window.__seevaUnmount = null;
+    var oldExtras = document.getElementById('spa-extras');
+    if (oldExtras) oldExtras.remove();
 
-    screen.classList.remove('slide-in-active');
-    // cambio scheda in basso: dissolvenza (Material 3 "top level"), niente scorrimento laterale
-    screen.classList.add('fade-out');
+    // pagina nuova: un nuovo .screen messo PRIMA di quello vecchio (cosi' getElementById/querySelector trovano il nuovo)
+    var newScreen = document.createElement('div');
+    newScreen.className = view.screenClass.replace(/\b(slide-[a-z-]+|fade-[a-z-]+|spa-ghost)\b/g, '').trim() || 'screen';
+    newScreen.innerHTML = view.screenHTML;
+    oldScreen.classList.remove('slide-in-active', 'slide-in-from-left', 'slide-in-from-right', 'fade-out', 'fade-in-from');
+    oldScreen.removeAttribute('id');
+    oldScreen.querySelectorAll('[id]').forEach(function (n) { n.setAttribute('data-ghost-id', n.id); n.removeAttribute('id'); });
+    spaGhostify(oldScreen, phone, false);
+    phone.insertBefore(newScreen, oldScreen);
 
-    window.setTimeout(function () {
-      screen.innerHTML = view.screenHTML;
-      document.title = view.title;
-      spaTrackedFile = targetFile;
-      try { document.documentElement.setAttribute('data-page', targetFile); } catch (err) { /* ignora */ }
+    if (view.extras) {
+      var ex = document.createElement('div');
+      ex.id = 'spa-extras';
+      ex.innerHTML = view.extras;
+      document.body.appendChild(ex);
+    }
 
-      // Il .content nuovo appena inserito è un elemento DIVERSO da quello
-      // di prima (rimpiazzato con l'innerHTML qui sopra): il pan-y messo
-      // sul vecchio in initTabSwipeNavigation() non lo segue, va rimesso
-      // ogni volta o lo swipe smetterebbe di funzionare dentro il
-      // contenuto dopo il primo cambio tab (Fil, 2026-07-22).
-      var freshContentEl = screen.querySelector('.content');
-      if (freshContentEl) freshContentEl.style.touchAction = 'pan-y';
+    if (kind === 'pop') {
+      // tornando indietro la pagina riappare com'era: niente effetti d'ingresso (comparsa a puntini, saluto scritto...)
+      document.documentElement.classList.add('spa-restore');
+      window.setTimeout(function () { document.documentElement.classList.remove('spa-restore'); }, 900);
+    }
+    document.title = view.title;
+    spaTrackedFile = targetFile;
+    try { document.documentElement.setAttribute('data-page', targetFile); } catch (err) { /* ignora */ }
+    newScreen.style.touchAction = '';
+    var freshContentEl = newScreen.querySelector('.content');
+    if (freshContentEl) freshContentEl.style.touchAction = 'pan-y';
 
-      if (updateHistory) {
-        // historyUrl, non targetFile: un'eventuale "?..." nel link cliccato
-        // (es. profilo.html?mode=login) deve restare nell'URL vera e
-        // leggibile a window.location.search dentro lo script appena
-        // montato, esattamente come su una navigazione vera.
-        try { history.pushState({ seevaSpa: true }, '', historyUrl); } catch (err) { /* ignora */ }
-      }
+    if (updateHistory) {
+      try { history.pushState({ seevaSpa: true }, '', historyUrl); } catch (err) { /* ignora */ }
+    }
+    spaTrackedUrl = spaUrlNow();
+    spaTrackedD = spaDepth();
 
-      resetScreen(screen);
-      screen.classList.add('fade-in-from');
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          screen.classList.remove('fade-in-from', 'fade-out');
-          screen.classList.add('slide-in-active');
-        });
+    var navbarEl = document.querySelector('.navbar');
+    if (navbarEl) {
+      navbarEl.querySelectorAll('.nav-item').forEach(function (n) {
+        n.classList.toggle('active', n.getAttribute('href') === (targetFile === 'eventi.html' ? 'index.html' : targetFile));
       });
+    }
+    syncTabbar(targetFile);
 
-      var navbarEl = document.querySelector('.navbar');
-      if (navbarEl) {
-        navbarEl.querySelectorAll('.nav-item').forEach(function (n) {
-          n.classList.toggle('active', n.getAttribute('href') === targetFile);
-        });
-      }
-      syncTabbar(targetFile);
+    // Rete di sicurezza: se lo script appena montato lancia un errore non gestito nei primi istanti, si ricarica davvero.
+    // Gli errori di una pagina GIA' lasciata (codice asincrono rimasto in volo) si ignorano.
+    var gen = ++spaGen;
+    window.__seevaViewGen = gen;
+    var mountErrorGuard = function (e) {
+      var st = (e && ((e.error && e.error.stack) || (e.reason && e.reason.stack))) || '';
+      if (gen !== spaGen) return;
+      if (/evento(\.js|-spa)/.test(st) && spaTrackedFile !== 'evento.html') return;
+      var m = st.match(/evento-spa-(\d+)/);
+      if (m && parseInt(m[1], 10) !== spaGen) return;
+      window.location.href = historyUrl;
+    };
+    window.addEventListener('error', mountErrorGuard);
+    window.addEventListener('unhandledrejection', mountErrorGuard);
+    window.setTimeout(function () {
+      window.removeEventListener('error', mountErrorGuard);
+      window.removeEventListener('unhandledrejection', mountErrorGuard);
+    }, 4000);
 
-      // Fil, 2026-07-22: rete di sicurezza dopo un bug reale trovato in
-      // test (una lista smetteva di comparire dopo qualche cambio tab,
-      // tornava solo ricaricando a mano) — se lo script appena montato
-      // lancia un errore non gestito nei primi istanti, quasi certamente
-      // qualcosa è andato storto nel montaggio: invece di lasciare la
-      // schermata rotta in silenzio come capitava, si ricarica DAVVERO da
-      // sola, lo stesso identico effetto di quando lo fai tu a mano.
-      var mountErrorGuard = function () { window.location.href = historyUrl; };
-      window.addEventListener('error', mountErrorGuard, { once: true });
-      window.addEventListener('unhandledrejection', mountErrorGuard, { once: true });
-      window.setTimeout(function () {
-        window.removeEventListener('error', mountErrorGuard);
-        window.removeEventListener('unhandledrejection', mountErrorGuard);
-      }, 4000);
+    // il montaggio vero e proprio: uno script creato di fresco esegue lo stesso codice di un caricamento vero
+    var s = document.createElement('script');
+    s.textContent = view.pageScript + '\n//# sourceURL=' + targetFile.replace('.html', '') + '-spa-' + gen + '.js';
+    document.body.appendChild(s);
+    s.parentNode.removeChild(s);
 
-      // Il vero "montaggio" della vista: uno script creato di fresco esegue
-      // per intero lo stesso IIFE che gira su un caricamento vero (gate,
-      // dati, render, bind eventi) — un <script> inserito via innerHTML non
-      // si esegue mai da solo, va ricreato così apposta.
-      var s = document.createElement('script');
-      s.textContent = view.pageScript;
-      document.body.appendChild(s);
-      s.parentNode.removeChild(s);
+    if (window.SeevaUI) window.SeevaUI.refresh();
+    initTodayDate();
+    initAttendanceBadge();
+    initHomeInstallPrompt();
+    initHomePhotoPrompt();
+    bindInternalLinkNavigation(newScreen);
+    initBackBtnModalGuard(newScreen);
 
-      if (window.SeevaUI) window.SeevaUI.refresh();
+    // tornando indietro si riparte da dove si era scorso (il contenuto arriva anche dopo: si riprova per un attimo)
+    if (kind === 'pop' && spaScroll[historyUrl] > 0) {
+      var want = spaScroll[historyUrl], tries = 0;
+      var restore = function () {
+        var c = newScreen.querySelector('.content');
+        if (c) c.scrollTop = want;
+        if (++tries < 12 && (!c || Math.abs(c.scrollTop - want) > 2)) window.setTimeout(restore, 40);
+      };
+      restore();
+    }
 
-      // Fil, 2026-07-22, trovato in review: queste tre normalmente partono
-      // una volta sola al vero caricamento della pagina (vedi il blocco
-      // DOMContentLoaded più sotto) — su un cambio tab SPA nessuno le
-      // richiamava più, quindi tornando su Home la data "Oggi" e il badge
-      // presenza restavano vuoti/con qualunque cosa fosse scritta nell'HTML
-      // originale. Ognuna si esce da sola in silenzio se l'elemento che le
-      // riguarda non esiste nella vista appena montata (es. su Eventi
-      // initTodayDate non trova #todayDate e non fa nulla): richiamarle
-      // sempre, su ogni tab, è innocuo.
-      initTodayDate();
-      initAttendanceBadge();
-      initHomeInstallPrompt();
-      initHomePhotoPrompt();
-      // Lega i link della vista appena montata (Fil, 2026-08-23): senza
-      // questa, i loro click passavano come navigazione vera invece che SPA
-      // — vedi il commento su bindInternalLinkNavigation più sopra.
-      bindInternalLinkNavigation(screen);
-      initBackBtnModalGuard(screen);
-
-      spaBusy = false;
-    }, 100); // 2026-10-24: era 160, vedi .slide-out-* in style.css
+    await spaAnimate(kind, oldScreen, newScreen, targetFile, fromFile, rect);
+    spaBusy = false;
   }
 
-  /* 2026-10-24 (velocità): le altre tab principali si preparano in
-     sottofondo appena la pagina è ferma, così il primo passaggio a una
-     tab non aspetta di scaricarne l'HTML. Solo HTML, nessun dato. */
-  (function prefetchTabViews() {
-    // solo dalle tab principali: da una pagina di dettaglio si torna alle
-    // tab con una navigazione vera, la cache andrebbe persa comunque
-    if (TAB_ORDER.indexOf(currentFile()) === -1) return;
+  /* le altre pagine si preparano in sottofondo appena la pagina e' ferma: il primo passaggio non aspetta la rete.
+     Solo HTML e script, nessun dato. */
+  (function prefetchViews() {
+    if (!isSpaFile(currentFile())) return;
     var run = function () {
-      TAB_ORDER.forEach(function (f, i) {
+      TAB_ORDER.concat(['evento.html']).forEach(function (f, i) {
         if (f === currentFile() || f === 'crea.html') return;
-        window.setTimeout(function () { spaFetchView(f).catch(function () { /* ignora */ }); }, i * 150);
+        window.setTimeout(function () { spaPrepare(f).catch(function () { /* ignora */ }); }, i * 150);
       });
     };
     if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 });
     else window.setTimeout(run, 1200);
   })();
 
-  function spaNavigate(historyUrl, targetFile, direction) {
-    if (targetFile === spaTrackedFile) return;
-    return spaRenderView(targetFile, historyUrl, direction, true);
+  // pagine "radice": passare tra loro e' una dissolvenza; tutto il resto e' un "vai dentro / torna indietro"
+  var ROOT_TABS = ['index.html', 'crea.html', 'amici.html'];
+  function spaKind(fromFile, toFile, back) {
+    if (ROOT_TABS.indexOf(fromFile) !== -1 && ROOT_TABS.indexOf(toFile) !== -1) return 'fade';
+    return back ? 'pop' : 'push';
   }
 
-  // Tasto "indietro"/"avanti" del browser mentre si è dentro la SPA: l'URL
-  // cambia da sola (l'ha già cambiata il browser, pushState qui sopra serve
-  // solo alle navigazioni "in avanti"), ma il contenuto no finché non lo
-  // facciamo noi — updateHistory:false perché ripubblicare lo stato qui
-  // guasterebbe il tasto indietro/avanti successivo. Se popstate porta su
-  // una delle 5 tab si passa da qui (snap, non un'animazione — tornare
-  // indietro non è un gesto "vai verso destra/sinistra" come tap/swipe);
-  // altrimenti (es. si esce dalla SPA verso una pagina di dettaglio) si
-  // lascia fare al browser, che ricarica quella pagina per intero da solo.
+  function spaNavigate(historyUrl, targetFile, kind) {
+    var url = historyUrl.charAt(0) === '/' ? historyUrl : window.location.pathname.replace(/[^\/]*$/, '') + historyUrl;
+    if (targetFile === spaTrackedFile && url === spaTrackedUrl) return;
+    return spaRenderView(targetFile, historyUrl, kind, true);
+  }
+
+  // Indietro/avanti del browser o gesto di Android: la cronologia e' gia' cambiata, si adegua il contenuto.
   window.addEventListener('popstate', function () {
     var file = currentFile();
-    if (TAB_ORDER.indexOf(file) === -1) return;
-    if (file === spaTrackedFile) return;
-    spaRenderView(file, window.location.pathname + window.location.search, 'backward', false);
+    if (!isSpaFile(file)) return;
+    var url = spaUrlNow();
+    if (file === spaTrackedFile && url === spaTrackedUrl) return;
+    var back = spaDepth() < spaTrackedD;
+    spaRenderView(file, url, spaKind(spaTrackedFile, file, back), false);
   });
 
   /* ---------- 1b. Swipe per cambiare tab (Fil, 2026-07-22) ----------

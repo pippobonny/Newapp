@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Notifiche</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="seeva">
+<script>
+  /* Fix navbar tagliata sull'app installata (PWA a schermo intero): su alcuni
+     Android/Chrome 100dvh non combacia col vero window.innerHeight quando
+     l'app gira standalone, e la navbar finisce a metà, sotto la gesture bar.
+     Misuriamo noi lo spazio vero e lo passiamo a style.css via --app-height.
+     Solo in standalone: in Safari normale (scheda del browser) 100dvh da solo
+     si aggiorna già correttamente quando la barra degli indirizzi si nasconde/
+     mostra, mentre un innerHeight misurato una volta e aggiornato solo su
+     resize/orientationchange restava indietro e lasciava una striscia grigia
+     sotto la tab bar (bug notato da Fil su iPhone il 2026-07-05). */
+  (function () {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', setAppHeight);
+  })();
+</script>
+</head>
+<body>
+
+  <div class="phone">
+   <div class="screen">
+    <div class="header simple">
+      <div class="header-title">Notifiche</div>
+    </div>
+    <!-- Fuori dall'header apposta (Fil, 2026-08-22): vedi lo stesso
+         commento in eventi.html — a.back-btn è position:absolute rispetto
+         a .screen, non all'header (troppo basso). -->
+    <a class="back-btn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 18l-6-6 6-6"></path></svg></a>
+
+    <div class="content" id="notifList">
+      <div id="friendRequestsSection"></div>
+      <!-- Sagome grigie finché non ci sono dati (2026-10-26) -->
+      <div id="notifBody"><div class="sk-wrap" aria-hidden="true"><div class="sk-card sk-notif"><div class="sk-row" style="align-items:flex-start"><span class="sk sk-icon"></span><div class="sk-col"><span class="sk" style="width:88%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:26%;height:10px"></span></div></div></div><div class="sk-card sk-notif"><div class="sk-row" style="align-items:flex-start"><span class="sk sk-icon"></span><div class="sk-col"><span class="sk" style="width:88%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:26%;height:10px"></span></div></div></div><div class="sk-card sk-notif"><div class="sk-row" style="align-items:flex-start"><span class="sk sk-icon"></span><div class="sk-col"><span class="sk" style="width:88%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:26%;height:10px"></span></div></div></div><div class="sk-card sk-notif"><div class="sk-row" style="align-items:flex-start"><span class="sk sk-icon"></span><div class="sk-col"><span class="sk" style="width:88%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:26%;height:10px"></span></div></div></div><div class="sk-card sk-notif"><div class="sk-row" style="align-items:flex-start"><span class="sk sk-icon"></span><div class="sk-col"><span class="sk" style="width:88%"></span><span class="sk" style="width:64%"></span><span class="sk" style="width:26%;height:10px"></span></div></div></div></div></div>
+    </div>
+   </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (async function () {
+      /* Notifiche "vere" ma semplici: niente letto/non letto, si ricalcolano
+         da zero ogni volta che apri questa scheda, guardando lo stato attuale
+         dei tuoi eventi e delle tue liste. Riguardano solo chi ha un account
+         (un ospite non ha nessuna lista/evento "suo" da tracciare). */
+      var listEl = document.getElementById('notifList');
+      var notifBodyEl = document.getElementById('notifBody');
+
+      /* Stessa regola d'accesso di tutta l'app: Notifiche non è mai il "posto
+         giusto" per un ospite bloccato su un invito, quindi qui basta sapere
+         se bisogna rimandarlo altrove o mostrare "serve un profilo". */
+      var gate = SeevaData.checkAccessGate(null);
+      if (gate.action === 'redirect') {
+        window.location.href = gate.url;
+        return;
+      }
+      if (gate.action === 'block') {
+        listEl.innerHTML = SeevaData.accountRequiredBlockHTML(
+          'Per vedere le notifiche dei tuoi eventi e delle tue liste devi prima creare un profilo.'
+        );
+        if (window.SeevaUI) window.SeevaUI.refresh();
+        return;
+      }
+
+      // 2026-10-26: senza await (vedi index.html)
+      SeevaData.renderSessionWarningIfNeeded();
+
+      var myUsername = (SeevaData.getGuestName() || '').toLowerCase();
+
+      // Fil, 2026-07-23: badge delle notifiche in SVG stile navbar invece
+      // delle emoji — n.emoji resta la chiave per scegliere il disegno
+      // giusto (annullato/confermato/quasi fatto/pareggio/nuova
+      // proposta/amico entrato/modificato/data tolta/riapertura/eliminato),
+      // il fallback tiene l'emoji originale se mai ne arrivasse una non
+      // mappata (es. da un evento notice vecchio già salvato nel DB).
+      function notifSvgIcon(inner) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">' + inner + '</svg>';
+      }
+      var NOTIF_EMOJI_SVG = {
+        '🚫': notifSvgIcon('<circle cx="12" cy="12" r="9"></circle><line x1="5.8" y1="18.2" x2="18.2" y2="5.8"></line>'),
+        '✅': notifSvgIcon('<circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path>'),
+        '🎉': notifSvgIcon('<path d="M12 3.5l2.1 4.6 5 .5-3.8 3.4 1.1 5-4.4-2.6-4.4 2.6 1.1-5-3.8-3.4 5-.5z"></path>'),
+        '⚖️': notifSvgIcon('<line x1="12" y1="3" x2="12" y2="21"></line><path d="M7 21h10"></path><path d="M5 8l7-3 7 3"></path><path d="M2 14l3-7 3 7a3 3 0 0 1-6 0z"></path><path d="M16 14l3-7 3 7a3 3 0 0 1-6 0z"></path>'),
+        '📅': notifSvgIcon('<rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line>'),
+        '👋': notifSvgIcon('<circle cx="9" cy="8" r="3.5"></circle><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"></path><line x1="17" y1="8" x2="17" y2="14"></line><line x1="14" y1="11" x2="20" y2="11"></line>'),
+        '✏️': notifSvgIcon('<path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>'),
+        '🗓️': notifSvgIcon('<rect x="3" y="5" width="18" height="16" rx="3"></rect><line x1="16" y1="3" x2="16" y2="7"></line><line x1="8" y1="3" x2="8" y2="7"></line><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="15" x2="14" y2="15"></line>'),
+        '🗳️': notifSvgIcon('<rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M8 12.5l2.5 2.5L16 9.5"></path>'),
+        // 2026-10-14 (giro UX): mancavano le risposte "non ci sarà", "forse"
+        // e "si è ritirato" (arrivano dal database con ❌ 🤔 ⚠️) e
+        // comparivano come emoji in mezzo alle icone disegnate.
+        '❌': notifSvgIcon('<circle cx="12" cy="12" r="9"></circle><line x1="9.5" y1="9.5" x2="14.5" y2="14.5"></line><line x1="14.5" y1="9.5" x2="9.5" y2="14.5"></line>'),
+        '🤔': notifSvgIcon('<circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"></path><line x1="12" y1="17" x2="12" y2="17.01"></line>'),
+        '⚠️': notifSvgIcon('<path d="M10.3 4.2L2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9.5" x2="12" y2="13.5"></line><line x1="12" y1="17" x2="12" y2="17.01"></line>'),
+        '🗑️': notifSvgIcon('<path d="M4 7h16"></path><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"></path><line x1="9" y1="11" x2="9" y2="17"></line><line x1="15" y1="11" x2="15" y2="17"></line>')
+      };
+
+      // Fil, 2026-07-23, trovato in review: confrontare con
+      // section.innerHTML/notifBodyEl.innerHTML (riletti dal browser) non
+      // funzionava mai davvero — il browser normalizza leggermente l'HTML
+      // quando lo riconsegna, quindi il confronto risultava "diverso" quasi
+      // sempre anche a parità di contenuto. Tenendo l'ultimo HTML generato
+      // qui (mai riletto dal DOM) il confronto è esatto.
+      var lastFriendRequestsHTML = null;
+      var lastNotifBodyHTML = null;
+
+      /* "2 ore fa" / "Ieri" / "3 giorni fa" ecc. a partire da un timestamp
+         Postgres (es. event.createdAt o friend.claimedAt). */
+      function timeAgo(dateStr) {
+        if (!dateStr) return '';
+        var diffMs = Date.now() - new Date(dateStr).getTime();
+        var diffMin = Math.floor(diffMs / 60000);
+        if (diffMin < 1) return 'Adesso';
+        if (diffMin < 60) return diffMin === 1 ? t('1 minuto fa') : t('{n} minuti fa', { n: diffMin });
+        var diffH = Math.floor(diffMin / 60);
+        if (diffH < 24) return diffH === 1 ? t('1 ora fa') : t('{n} ore fa', { n: diffH });
+        var diffD = Math.floor(diffH / 24);
+        if (diffD === 1) return 'Ieri';
+        if (diffD < 7) return t('{n} giorni fa', { n: diffD });
+        var diffW = Math.floor(diffD / 7);
+        if (diffW < 5) return diffW === 1 ? t('1 settimana fa') : t('{n} settimane fa', { n: diffW });
+        return new Date(dateStr).toLocaleDateString(window.SeevaI18n ? SeevaI18n.locale() : 'it-IT', { day: 'numeric', month: 'long' });
+      }
+
+      /* Richieste di amicizia vera in attesa (Fil, 2026-07-12): a differenza
+         delle altre notifiche qui sotto (solo testo, ricalcolate ogni volta),
+         queste hanno un'azione vera — accetta/rifiuta — quindi vivono in una
+         sezione a parte, sopra il resto. */
+      async function loadFriendRequests() {
+        var requests = [];
+        try {
+          requests = await SeevaData.getMyPendingFriendRequests();
+        } catch (err) { /* niente richieste mostrate, il resto della pagina non si blocca */ }
+
+        var section = document.getElementById('friendRequestsSection');
+        if (!section) return; // la pagina e' gia' stata lasciata (cambio scheda veloce): niente da aggiornare
+        var newSectionHTML = !requests.length ? '' : '<div class="section-title first" style="margin-bottom:10px;">Richieste di amicizia</div>'
+          + requests.map(function (r) {
+            return ''
+              + '<div class="notif-item notif-req reveal">'
+              + '<div class="notif-icon friend">' + NOTIF_EMOJI_SVG['👋'] + '</div>'
+              + '<div class="notif-req-body">'
+              + '<div class="notif-text"><b>' + SeevaData.escapeHTML(r.ownerUsername) + '</b> vuole aggiungerti alla sua lista amici "' + SeevaData.escapeHTML(r.friendListName) + '".</div>'
+              + '<div class="notif-time">' + timeAgo(r.requestedAt) + '</div>'
+              + '<div class="notif-req-actions">'
+              + '<button type="button" class="primary-btn" data-accept-friend="' + r.friendId + '">Accetta</button>'
+              + '<button type="button" class="primary-btn is-ghost" data-decline-friend="' + r.friendId + '">Rifiuta</button>'
+              + '</div>'
+              + '</div>'
+              + '</div>';
+          }).join('');
+
+        // Fil, 2026-07-23: come su Home/Eventi, salta il ridisegno se il
+        // refresh automatico non ha trovato niente di nuovo — altrimenti
+        // ogni giro rifaceva ripartire l'animazione di comparsa anche
+        // quando non c'era nessuna richiesta nuova davvero.
+        if (newSectionHTML === lastFriendRequestsHTML) return;
+        lastFriendRequestsHTML = newSectionHTML;
+        section.innerHTML = newSectionHTML;
+
+        section.querySelectorAll('[data-accept-friend]').forEach(function (btn) {
+          btn.addEventListener('click', function () { respondToRequest(btn.getAttribute('data-accept-friend'), true, btn); });
+        });
+        section.querySelectorAll('[data-decline-friend]').forEach(function (btn) {
+          btn.addEventListener('click', function () { respondToRequest(btn.getAttribute('data-decline-friend'), false, btn); });
+        });
+        if (window.SeevaUI) window.SeevaUI.refresh();
+      }
+
+      async function respondToRequest(friendId, accept, btn) {
+        var row = btn.closest('.notif-item');
+        var buttons = row ? row.querySelectorAll('button') : [];
+        buttons.forEach(function (b) { b.disabled = true; });
+        try {
+          await SeevaData.respondFriendRequest(friendId, accept);
+        } catch (err) {
+          SeevaUI.alert('Non sono riuscito a rispondere (' + SeevaData.friendlyErrorMessage(err) + ').');
+          buttons.forEach(function (b) { b.disabled = false; });
+          return;
+        }
+        await loadFriendRequests();
+      }
+
+      // Tutto il caricamento vero e proprio vive qui dentro, richiamata al
+      // primo caricamento e poi da sola ogni tot secondi (Fil, 2026-07-21:
+      // niente più refresh manuale della pagina per vedere una notifica
+      // arrivata mentre questa scheda era già aperta — vedi
+      // SeevaData.startAutoRefresh in data.js). Effetto collaterale
+      // accettato: se avevi aperto l'accordion "Notifiche precedenti", un
+      // refresh in background lo richiude — capita solo se lasci la pagina
+      // aperta per 30s+ senza toccarla.
+      async function refreshNotifications() {
+        await loadFriendRequests();
+
+        var events;
+        try {
+          events = await SeevaData.getEvents();
+          // anche gli annullati, per l'avviso "è stato annullato" (2026-10-05)
+          try {
+            var activeIds = events.map(function (e) { return e.id; });
+            var cancelledEv = await SeevaData.getCancelledEvents();
+            events = events.concat(cancelledEv.filter(function (e) { return activeIds.indexOf(e.id) === -1; }));
+          } catch (err) { /* ignora: solo quegli avvisi in meno */ }
+        } catch (err) {
+          // con le notifiche dell'ultima volta già in pagina, meglio
+          // lasciarle lì che sostituirle con l'errore
+          if (notifBodyEl.__seevaHtml != null) return;
+          notifBodyEl.innerHTML = '<div class="empty-hint">Non riesco a caricare le notifiche (' + SeevaData.escapeHTML(SeevaData.friendlyErrorMessage(err)) + ').</div>';
+          return;
+        }
+
+        /* Avvisi "congelati" per modifiche/eliminazioni di eventi che nel
+           frattempo potrebbero non esistere più (vedi event_notices in
+           data.js): si aggiungono agli altri, stesso formato, prima di
+           ordinare e tagliare a 20. Se questa lettura fallisce, le altre
+           notifiche restano comunque visibili. */
+        var eventNotices = [];
+        try {
+          eventNotices = await SeevaData.getEventNotices(SeevaData.getGuestName());
+        } catch (err) { /* ignora: solo queste notifiche in più si perdono */ }
+
+        // getEvents() torna già solo gli eventi "miei" (organizzatore, invitato
+        // per nome, o già partecipante — vedi isEventVisibleToMe in data.js):
+        // non serve più nessun filtro aggiuntivo via lista amici, dato che le
+        // liste non sono più collegate agli eventi dopo la creazione.
+        //
+        // La costruzione vera (stati evento + avvisi congelati, ordinati per
+        // attività più recente) vive in SeevaData.buildNotifications: unica
+        // fonte di verità, così anche il pallino "hai notifiche nuove?" in Home
+        // usa esattamente la stessa lista, senza duplicare la logica qui
+        // (Fil, 2026-07-17).
+        var notifications = SeevaData.buildNotifications(events, eventNotices, myUsername);
+
+        var newBodyHTML;
+        if (!notifications.length) {
+          newBodyHTML = '<div class="empty-hint">Nessuna notifica per ora.</div>';
+        } else {
+          // Fil, 2026-07-19: dopo mesi d'uso l'elenco diventa lungo e
+          // confusionario. Quelle più vecchie di un paio di giorni E che avevi
+          // già visto (il dispositivo lo sa dal timestamp "vista fino a qui",
+          // lo stesso che spegne il pallino sulla campanella, letto qui PRIMA
+          // che markNotificationsSeen() più sotto lo aggiorni a adesso)
+          // finiscono in un accordion chiuso "Notifiche precedenti" invece di
+          // restare tutte in fila. Una non ancora vista non ci finisce mai,
+          // anche se vecchia: non deve sparire dalla vista prima che tu
+          // l'abbia notata almeno una volta. Riuso lo stesso accordion già
+          // usato per le spese (expense-accordion in style.css), stesso
+          // comportamento, contenuto diverso.
+          var previousSeenAt = SeevaData.getNotificationsSeenAt();
+          var previousSeenTime = previousSeenAt ? new Date(previousSeenAt).getTime() : null;
+          var OLD_NOTIF_THRESHOLD_MS = 2 * 24 * 60 * 60 * 1000; // due giorni
+          var now = Date.now();
+
+          var recentNotifs = [];
+          var olderReadNotifs = [];
+          notifications.forEach(function (n) {
+            var notifTime = new Date(n.time).getTime();
+            var isRead = previousSeenTime !== null && notifTime <= previousSeenTime;
+            var isOld = (now - notifTime) > OLD_NOTIF_THRESHOLD_MS;
+            (isRead && isOld ? olderReadNotifs : recentNotifs).push(n);
+          });
+
+          // Cliccabile solo se sappiamo A QUALE evento si riferisce (Fil,
+          // 2026-08-23: "non posso aprirla per andare a vedere cosa sia") —
+          // vero per tutte le notifiche costruite da un evento vero qui
+          // sopra (eventId aggiunto in buildNotifications, data.js), non
+          // ancora per gli avvisi "congelati" di event_notices (quelli non
+          // portano con sé l'id — vedi getEventNotices in data.js).
+          var notifItemHTML = function (n) {
+            var tag = n.eventId ? 'a' : 'div';
+            var hrefAttr = n.eventId ? ' href="evento.html?id=' + encodeURIComponent(n.eventId) + '"' : '';
+            return ''
+              + '<' + tag + ' class="notif-item reveal"' + hrefAttr + '>'
+              + '<div class="notif-icon ' + n.icon + '">' + (NOTIF_EMOJI_SVG[n.emoji] || n.emoji) + '</div>'
+              + '<div>'
+              + '<div class="notif-text">' + n.text + '</div>'
+              + '<div class="notif-time">' + timeAgo(n.time) + '</div>'
+              + '</div>'
+              + '</' + tag + '>';
+          };
+
+          var recentHTML = recentNotifs.length
+            ? '<div class="notif-sec">' + t('Recenti') + '</div>' + recentNotifs.map(notifItemHTML).join('')
+            : '<div class="empty-hint">Nessuna notifica recente.</div>';
+
+          var olderAccordionHTML = olderReadNotifs.length
+            ? ''
+              + '<div class="expense-accordion" style="margin-top:14px;">'
+              + '<div class="expense-accordion-header" id="olderNotifHeader">'
+              + '<div class="expense-accordion-titles">'
+              + '<div class="expense-accordion-title">Prima</div>'
+              + '<div class="expense-accordion-subtitle">' + (olderReadNotifs.length === 1 ? t('1 già letta') : t('{n} già lette', { n: olderReadNotifs.length })) + '</div>'
+              + '</div>'
+              + '<div class="expense-accordion-chevron" id="olderNotifChevron">&#9662;</div>'
+              + '</div>'
+              + '<div class="expense-accordion-body" id="olderNotifBody">'
+              + '<div class="expense-accordion-inner">'
+              + olderReadNotifs.map(notifItemHTML).join('')
+              + '</div>'
+              + '</div>'
+              + '</div>'
+            : '';
+
+          newBodyHTML = recentHTML + olderAccordionHTML;
+        }
+
+        // Fil, 2026-07-23: come su Home/Eventi, salta il ridisegno (e quindi
+        // riapre-l'accordion-da-solo) se il refresh automatico non ha
+        // trovato niente di nuovo davvero — il caso più comune, dato che
+        // gira ogni 30s. L'effetto collaterale di prima (un refresh in
+        // background richiude l'accordion se l'avevi aperto) resta solo per
+        // quando è cambiato QUALCOSA di vero, non più ad ogni singolo giro.
+        // 2026-10-26: swapHTML (data.js) + copia sul telefono per il
+        // prossimo ingresso istantaneo (vedi in fondo).
+        if (SeevaData.swapHTML(notifBodyEl, newBodyHTML)) {
+          lastNotifBodyHTML = newBodyHTML;
+          bindNotifBody();
+          if (window.SeevaUI) window.SeevaUI.refresh();
+        }
+        SeevaData.saveNotifInstant(newBodyHTML);
+
+        // Segna "vista fino a qui" solo ora che la pagina è davvero disegnata
+        // (notifiche vere + richieste amicizia): è quello che spegne il
+        // pallino sulla campanella in Home (Fil, 2026-07-17).
+        SeevaData.markNotificationsSeen();
+      }
+
+      function bindNotifBody() {
+        var olderNotifHeader = document.getElementById('olderNotifHeader');
+        if (olderNotifHeader) {
+          olderNotifHeader.addEventListener('click', function () {
+            document.getElementById('olderNotifBody').classList.toggle('open');
+            document.getElementById('olderNotifChevron').classList.toggle('open');
+          });
+        }
+      }
+
+      // Ingresso istantaneo (2026-10-26, come Home/Amici/Profilo): le
+      // notifiche dell'ultima volta subito, mentre la scheda scorre dentro;
+      // quelle vere le sostituiscono appena arrivano. Senza copia salvata
+      // restano le sagome grigie.
+      var instantNotif = SeevaData.getNotifInstant ? SeevaData.getNotifInstant() : null;
+      if (instantNotif) {
+        SeevaData.swapHTML(notifBodyEl, instantNotif);
+        lastNotifBodyHTML = instantNotif;
+        bindNotifBody();
+        if (window.SeevaUI) window.SeevaUI.refresh();
+      }
+
+      await refreshNotifications();
+      // window.__seevaUnmount (non solo SeevaData.startAutoRefresh senza
+      // catturarlo): letto da script.js prima di cambiare pagina via SPA,
+      // altrimenti questo timer continuerebbe a girare in background anche
+      // dopo essere andati via da qui (Fil, 2026-08-23, in vista di portare
+      // anche questa pagina nel sistema SPA — stesso motivo già commentato
+      // su index.html/eventi.html/amici.html).
+      window.__seevaUnmount = SeevaData.startAutoRefresh(refreshNotifications);
+    })();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

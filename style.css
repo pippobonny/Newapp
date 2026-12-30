@@ -6448,3 +6448,14 @@ a.back-btn { height: 44px; min-width: 44px; }
 .pp-title { flex: 1; text-align: center; }
 .pp-done { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); height: 54px; font-size: 17px; padding: 0 20px; border-radius: 18px; z-index: 3; box-shadow: 0 6px 18px rgba(16,20,17,.18); }
 .pp-list { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Transizioni SPA (2026-12-30) ---------- */
+.screen.spa-ghost { position: absolute; inset: 0; margin: 0; pointer-events: none; overflow: hidden; background: var(--bg); will-change: transform; }
+.screen.spa-ghost * { pointer-events: none !important; }
+/* la barra in basso scivola via/torna invece di sparire di colpo */
+.phone.has-tabbar.tabbar-off .navbar.seeva-tabbar { display: flex; transform: translateY(150%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .34s cubic-bezier(0.32, 0.72, 0, 1), opacity .2s ease, visibility 0s linear .34s; }
+.phone.has-tabbar:not(.tabbar-off) .navbar.seeva-tabbar { transition: transform .34s cubic-bezier(0.32, 0.72, 0, 1), opacity .24s ease .06s, visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .navbar.seeva-tabbar { transition: none !important; } }
+html.spa-restore :is(.header-title, .hm-act, .event-hero-title, .cr-section-title, .hm-swipe, .hm-cal, .hm-rows, .hm-week-title, .reveal, #homeGreeting, .my-card, .hm-row) {
+  animation: none !important; transition: none !important; -webkit-mask-image: none !important; mask-image: none !important; opacity: 1 !important; transform: none !important;
+}

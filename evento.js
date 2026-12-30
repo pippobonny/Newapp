@@ -4,6 +4,13 @@
    spostato qui così com'era, senza cambiare niente di come funziona.
    Viene caricato da evento.html dopo data.js e prima di script.js.
    ========================================================================== */
+    /* Montaggio "a scambio" (2026-12-30): se questa pagina si apre dentro l'app senza ricaricare, quando si esce
+       vanno tolti i listener su document/window registrati qui sotto (vedi SeevaListeners in data.js). */
+    if (window.SeevaListeners) SeevaListeners.start();
+    window.__seevaUnmount = function () {
+      try { if (window.SeevaListeners) SeevaListeners.stop(); } catch (e) { /* ignora */ }
+      try { document.querySelectorAll('.toast').forEach(function (t) { t.remove(); }); } catch (e) { /* ignora */ }
+    };
     (async function () {
       /* La freccia "indietro" deve tornare davvero alla schermata da cui sei
          arrivato (Home, Eventi, una notifica, ecc.), non sempre a "Eventi" a

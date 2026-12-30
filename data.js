@@ -5635,3 +5635,56 @@
   });
 
 })(window);
+
+/* ---------- Pulizia di una pagina montata "a scambio" (2026-12-30) ----------
+   Quando l'app passa da una pagina all'altra senza ricaricare (script.js,
+   router SPA), il codice della pagina che si lascia non muore: i listener su
+   document/window restano attivi e si sommerebbero a ogni apertura. Qui si
+   tengono da parte SOLO quelli registrati direttamente da evento.js
+   (riconosciuto dalla riga dello stack), per toglierli quando si esce. */
+(function (global) {
+  var orig = EventTarget.prototype.addEventListener;
+  var scope = null;
+  EventTarget.prototype.addEventListener = function (type, fn, opts) {
+    if (scope && (this === document || this === global || this === document.body || this === document.documentElement)) {
+      try {
+        var line = ((new Error()).stack || '').split('\n')[2] || '';
+        if (/evento(\.js|-spa)/.test(line)) scope.push([this, type, fn, opts]);
+      } catch (e) { /* ignora */ }
+    }
+    return orig.call(this, type, fn, opts);
+  };
+  global.SeevaListeners = {
+    start: function () { this.stop(); scope = []; },
+    stop: function () {
+      var s = scope; scope = null;
+      if (!s) return;
+      s.forEach(function (r) { try { r[0].removeEventListener(r[1], r[2], r[3]); } catch (e) { /* ignora */ } });
+    }
+  };
+  /* profondita' nella cronologia dell'app: serve al tasto Indietro per sapere se c'e' una pagina nostra prima di questa */
+  try {
+    if (!history.state || typeof history.state.seevaD !== 'number') history.replaceState(Object.assign({}, history.state || {}, { seevaD: 0 }), '');
+  } catch (e) { /* ignora */ }
+  var origPush = history.pushState;
+  history.pushState = function (state, title, url) {
+    try {
+      if (state && typeof state === 'object' && typeof state.seevaD !== 'number') {
+        var cur = history.state && typeof history.state.seevaD === 'number' ? history.state.seevaD : 0;
+        state = Object.assign({}, state, { seevaD: cur + 1 });
+      }
+    } catch (e) { /* ignora */ }
+    return origPush.call(history, state, title, url);
+  };
+  var origRepl = history.replaceState;
+  history.replaceState = function (state, title, url) {
+    try {
+      if (state && typeof state === 'object' && typeof state.seevaD !== 'number' && history.state && typeof history.state.seevaD === 'number') {
+        state = Object.assign({}, state, { seevaD: history.state.seevaD });
+      }
+    } catch (e) { /* ignora */ }
+    var r = origRepl.call(history, state, title, url);
+    try { if (global.__seevaOnReplace) global.__seevaOnReplace(); } catch (e) { /* ignora */ }
+    return r;
+  };
+})(window);

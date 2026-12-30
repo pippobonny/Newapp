@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<!-- Niente traduzione automatica di Chrome: l'app ha già italiano/inglese suoi. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Organizza uscite con gli amici, senza il caos dei gruppi</title>
+<meta name="description" content="Proponi le date, gli amici rispondono, seeva sceglie quella giusta e tiene il conto di chi viene e di chi deve cosa. Gratis.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="seeva">
+<meta property="og:url" content="https://seeva.it/">
+<meta property="og:title" content="seeva — Organizza uscite con gli amici, senza il caos dei gruppi">
+<meta property="og:description" content="Proponi le date, gli amici rispondono, seeva sceglie quella giusta e tiene il conto di chi viene e di chi deve cosa. Gratis.">
+<meta property="og:image" content="https://seeva.it/img/og.jpg">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<style>
+  /* Pagina di presentazione (seeva.it): mobile first, minimal pastello.
+     Riusa i colori/font di style.css. Tutto sotto il prefisso .land-. */
+  body.land-body { display: block; padding: 0; background: var(--bg); align-items: initial; color: var(--ink); }
+  .land-wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  .land-section { padding: 44px 20px; max-width: 1040px; margin: 0 auto; }
+
+  /* Animazioni stile Apple: solo transform/opacity (+ blur sui titoli), curva morbida */
+  :root { --ease: cubic-bezier(.16, 1, .3, 1); }
+  html.land-js .land-reveal { opacity: 0; transform: translate3d(0, 28px, 0); will-change: opacity, transform;
+    transition: opacity .9s var(--ease), transform 1.1s var(--ease), filter .9s var(--ease); transition-delay: var(--d, 0s); }
+  html.land-js .land-reveal.in { opacity: 1; transform: none; will-change: auto; }
+  /* Titoli: fade + blur + salita */
+  html.land-js .land-title { filter: blur(10px); transform: translate3d(0, 34px, 0) scale(.985); }
+  html.land-js .land-title.in { filter: none; transform: none; }
+  /* Numeri e icone: compaiono dopo la scheda, in sequenza */
+  html.land-js .land-step-num, html.land-js .land-feature-icon { opacity: 0; transform: scale(.4);
+    transition: opacity .5s var(--ease), transform .8s cubic-bezier(.34, 1.56, .64, 1); transition-delay: calc(var(--d, 0s) + .28s); }
+  html.land-js .in .land-step-num, html.land-js .in .land-feature-icon { opacity: 1; transform: none; }
+  /* Telefoni: seguono lo scorrimento (--p / --e li imposta lo script) */
+  .land-hero .land-phone { --p: 0; will-change: transform;
+    transform: translate3d(0, calc(var(--p) * -36px), 0) rotate(calc(-3deg * (1 - var(--p)))) scale(calc(1 - var(--p) * .1)); }
+  html.land-js .land-step .land-phone { --e: 0; will-change: transform;
+    transform: translate3d(0, calc((1 - var(--e)) * 56px), 0) scale(calc(.92 + var(--e) * .08)); transform-origin: 50% 100%; }
+  /* Bottoni fluidi */
+  .land-store, .land-btn, .land-nav-login { transition: transform .45s var(--ease), box-shadow .45s var(--ease), background-color .3s ease; }
+  @media (hover: hover) {
+    .land-store:not(.is-soon):hover, .land-btn:hover, .land-nav-login:hover { transform: translate3d(0, -2px, 0) scale(1.03); }
+    .land-feature:hover .land-feature-icon { transform: scale(1.1) rotate(-4deg); }
+  }
+  .land-store:not(.is-soon):active, .land-btn:active, .land-nav-login:active { transform: scale(.96); transition-duration: .12s; }
+  @media (prefers-reduced-motion: reduce) {
+    html.land-js .land-reveal, html.land-js .land-title, html.land-js .land-step-num, html.land-js .land-feature-icon { opacity: 1; transform: none; filter: none; transition: none; }
+    .land-hero .land-phone { transform: rotate(-3deg); }
+    html.land-js .land-step .land-phone { transform: none; }
+    .land-store, .land-btn, .land-nav-login { transition: none; }
+  }
+
+  /* Nav */
+  .land-nav { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; padding: 14px max(20px, calc((100% - 1000px) / 2)); }
+  .land-nav::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s ease;
+    background: var(--bg); background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(14px); backdrop-filter: saturate(180%) blur(14px); box-shadow: 0 1px 0 rgba(16, 20, 17,.08); }
+  .land-nav.scrolled::before { opacity: 1; }
+  .land-logo { display: flex; align-items: center; gap: 10px; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 19px; color: var(--ink); }
+  .land-logo-mark { width: 34px; height: 34px; border-radius: 11px; display: block; object-fit: cover; flex-shrink: 0; background: #fff; box-shadow: 0 4px 12px rgba(16, 20, 17,.15); }
+  .land-nav-login { font-weight: 600; font-size: 14px; color: var(--ink); padding: 9px 16px; border-radius: 999px; background: var(--card); box-shadow: 0 2px 10px rgba(16, 20, 17,.08); }
+
+  /* Hero */
+  .land-hero { display: grid; grid-template-columns: 1fr; gap: 28px; padding: 18px 20px 36px; max-width: 1040px; margin: 0 auto; text-align: center; }
+  .land-hero h1 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 36px; line-height: 1.1; letter-spacing: -.5px; margin: 0 0 14px; }
+  .land-hero h1 em { font-style: normal; color: var(--peach); }
+  .land-sub { font-size: 16.5px; line-height: 1.55; color: var(--ink-soft); max-width: 420px; margin: 0 auto 24px; }
+  .land-stores { display: flex; flex-direction: column; gap: 10px; max-width: 320px; margin: 0 auto; }
+  .land-store { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 18px; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 2px 10px rgba(16, 20, 17,.08); text-align: left; min-height: 56px; }
+  .land-store svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .land-store small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-soft); line-height: 1.2; }
+  .land-store b { display: block; font-size: 16px; font-weight: 700; line-height: 1.2; }
+  .land-store.is-soon { opacity: .75; cursor: default; }
+  .land-store.is-soon small { color: var(--accent-text); font-weight: 700; }
+  /* Su iPhone evidenzia App Store, su Android Google Play */
+  .land-store.is-main { background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(63, 125, 92,.32); opacity: 1; }
+  .land-store.is-main small { color: rgba(255,255,255,.9); }
+  .land-store.is-main.is-soon { opacity: .92; }
+  body.is-ios #storeApple, body.is-android #storePlay { order: -1; }
+  .land-browser { margin-top: 16px; font-size: 13.5px; color: var(--ink-soft); }
+  .land-browser a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Telefono */
+  .land-phone { width: 230px; margin: 0 auto; border-radius: 34px; border: 7px solid var(--surface-dark); background: var(--bg); overflow: hidden; box-shadow: 0 24px 50px rgba(16, 20, 17,.22); position: relative; }
+  .land-phone img { display: block; width: 100%; height: auto; aspect-ratio: 420 / 747; }
+  .land-hero .land-phone { width: 248px; }
+
+  /* Titoli sezione */
+  .land-head { text-align: center; max-width: 520px; margin: 0 auto 28px; }
+  .land-head h2 { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 27px; line-height: 1.15; margin: 0 0 8px; }
+  .land-head p { font-size: 15px; color: var(--ink-soft); line-height: 1.5; margin: 0; }
+
+  /* 3 passaggi: scorrimento orizzontale su mobile */
+  .land-steps { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 20px 18px; margin: 0 -20px; scrollbar-width: none; }
+  .land-steps::-webkit-scrollbar { display: none; }
+  .land-step { flex: 0 0 74%; max-width: 300px; scroll-snap-align: center; background: var(--card); border-radius: 24px; padding: 22px 18px 0; box-shadow: 0 2px 10px rgba(16, 20, 17,.06); text-align: center; overflow: hidden; }
+  .land-step-num { width: 32px; height: 32px; border-radius: 11px; background: var(--peach); color: #fff; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+  .land-step h3 { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 18px; margin: 0 0 6px; }
+  .land-step p { font-size: 14px; line-height: 1.5; color: var(--ink-soft); margin: 0 0 18px; }
+  .land-step { display: flex; flex-direction: column; }
+  .land-step .land-phone { margin-top: auto; width: 82%; border-bottom: none; border-radius: 26px 26px 0 0; box-shadow: none; height: 230px; }
+  .land-step .land-phone img { aspect-ratio: auto; }
+
+  /* Funzioni */
+  .land-features { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 640px; margin: 0 auto; }
+  .land-feature { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 18px; padding: 14px 16px; box-shadow: 0 2px 10px rgba(16, 20, 17,.06); }
+  .land-feature-icon { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .land-feature-icon svg { width: 20px; height: 20px; }
+  .land-feature h3 { font-size: 15px; font-weight: 700; margin: 0 0 2px; }
+  .land-feature p { font-size: 13.5px; line-height: 1.4; color: var(--ink-soft); margin: 0; }
+
+  /* WhatsApp */
+  .land-vs { display: grid; grid-template-columns: 1fr; gap: 12px; max-width: 640px; margin: 0 auto; }
+  .land-vs-col { border-radius: 22px; padding: 20px 20px; }
+  .land-vs-col h3 { font-family: 'Inter', sans-serif; font-size: 17px; margin: 0 0 10px; }
+  .land-vs-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; line-height: 1.4; }
+  .land-vs-col li { padding-left: 22px; position: relative; }
+  .land-vs-col li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+  .land-vs-no { background: var(--past-soft); color: var(--ink); }
+  .land-vs-no li::before { content: "\2715"; color: var(--cancel-ink); }
+  .land-vs-yes { background: var(--peach-soft); color: #101411; }
+  .land-vs-yes li::before { content: "\2713"; color: var(--confirmed); }
+
+  /* Scrivici */
+  .land-contact { text-align: center; background: var(--lavender-soft); border-radius: 26px; padding: 34px 20px; max-width: 640px; margin: 0 auto; }
+  .land-contact h2 { font-family: 'Inter', sans-serif; font-size: 24px; margin: 0 0 8px; color: #101411; }
+  .land-contact p { font-size: 14.5px; color: #5A4760; margin: 0 0 18px; line-height: 1.5; }
+  .land-btn { display: inline-block; font-weight: 600; font-size: 15px; padding: 14px 24px; border-radius: 16px; background: var(--peach); color: #fff; box-shadow: 0 10px 24px rgba(63, 125, 92,.28); word-break: break-all; }
+  .land-contact-sub { margin: 16px 0 0; font-size: 13.5px; }
+  .land-contact-sub a { color: #2B5E44; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Footer */
+  .land-footer { padding: 26px 20px 40px; max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .land-footer-note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.8; }
+  .land-footer-note a { text-decoration: underline; text-underline-offset: 2px; }
+  .land-footer-note button { background: none; border: none; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .land-footer-note button.on { font-weight: 700; color: var(--ink); text-decoration: none; }
+
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+
+  /* Desktop */
+  @media (min-width: 860px) {
+    .land-hero { grid-template-columns: 1.1fr .9fr; align-items: center; text-align: left; gap: 40px; padding: 40px 20px 56px; }
+    .land-hero h1 { font-size: 50px; }
+    .land-sub { margin-left: 0; margin-right: 0; font-size: 18px; }
+    .land-stores { flex-direction: row; max-width: none; margin: 0; }
+    .land-store { flex: 0 1 220px; }
+    .land-hero .land-phone { width: 290px; }
+    .land-section { padding: 64px 20px; }
+    .land-head h2 { font-size: 34px; }
+    .land-steps { overflow: visible; padding: 0; margin: 0; justify-content: center; gap: 20px; }
+    .land-step { flex: 1 1 0; max-width: 320px; }
+    .land-step .land-phone { height: 270px; }
+    .land-features { grid-template-columns: 1fr 1fr; max-width: 820px; }
+    .land-features .land-feature:last-child { grid-column: 1 / -1; }
+    .land-vs { grid-template-columns: 1fr 1fr; max-width: 820px; }
+    .land-footer { flex-direction: row; justify-content: space-between; }
+  }
+</style>
+</head>
+<body class="land-body">
+
+  <nav class="land-nav">
+    <div class="land-logo">
+      <img class="land-logo-mark" src="icon-192.png" width="34" height="34" alt="seeva">
+      seeva
+    </div>
+    <a class="land-nav-login" href="profilo.html?mode=login">Accedi</a>
+  </nav>
+
+  <header class="land-hero">
+    <div>
+      <h1 class="land-reveal land-title">Organizza le uscite, <em>senza il caos</em> dei gruppi.</h1>
+      <p class="land-sub land-reveal" style="--d:.08s">Proponi le date, gli amici rispondono, seeva sceglie quella giusta e tiene il conto delle spese.</p>
+      <div class="land-stores land-reveal" style="--d:.16s">
+        <span class="land-store is-soon" id="storeApple" role="link" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>
+          <span><small>In arrivo su</small><b>App Store</b></span>
+        </span>
+        <span class="land-store is-soon" id="storePlay" role="link" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>
+          <span><small>In arrivo su</small><b>Google Play</b></span>
+        </span>
+      </div>
+      <p class="land-browser land-reveal" style="--d:.22s">Nell'attesa, <a href="profilo.html">provala subito dal browser</a>. È gratis.</p>
+    </div>
+    <div class="land-reveal" style="--d:.1s">
+      <div class="land-phone"><img data-it="img/land-home-it.webp" data-en="img/land-home-en.webp" width="420" height="747" alt="La Home di seeva con gli eventi della settimana" fetchpriority="high"></div>
+    </div>
+  </header>
+
+  <section class="land-section">
+    <div class="land-head land-reveal land-title">
+      <h2>Tre passaggi, non venti messaggi</h2>
+      <p>Dalla proposta alla serata organizzata.</p>
+    </div>
+    <div class="land-steps">
+      <div class="land-step land-reveal">
+        <div class="land-step-num">1</div>
+        <h3>Proponi</h3>
+        <p>Crei l'evento e proponi una o più date.</p>
+        <div class="land-phone"><img loading="lazy" data-it="img/land-proponi-it.webp" data-en="img/land-proponi-en.webp" width="420" height="747" alt="Schermata per creare un nuovo evento"></div>
+      </div>
+      <div class="land-step land-reveal" style="--d:.1s">
+        <div class="land-step-num">2</div>
+        <h3>Gli amici rispondono</h3>
+        <p>Ognuno vota le date in cui c'è, con un tocco.</p>
+        <div class="land-phone"><img loading="lazy" data-it="img/land-rispondi-it.webp" data-en="img/land-rispondi-en.webp" width="420" height="747" alt="Schermata con il voto delle date"></div>
+      </div>
+      <div class="land-step land-reveal" style="--d:.2s">
+        <div class="land-step-num">3</div>
+        <h3>Vi organizzate</h3>
+        <p>Vince la data migliore: tutto è confermato.</p>
+        <div class="land-phone"><img loading="lazy" data-it="img/land-organizza-it.webp" data-en="img/land-organizza-en.webp" width="420" height="747" alt="Schermata di un evento confermato"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-top:8px">
+    <div class="land-head land-reveal land-title">
+      <h2>Tutto quello che serve</h2>
+    </div>
+    <div class="land-features">
+      <div class="land-feature land-reveal">
+        <div class="land-feature-icon" style="background:var(--peach);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M3 10h18"></path><path d="M8 3v4M16 3v4"></path></svg>
+        </div>
+        <div><h3>Trova la data giusta</h3><p>Gli amici votano, vince la più comoda.</p></div>
+      </div>
+      <div class="land-feature land-reveal" style="--d:.05s">
+        <div class="land-feature-icon" style="background:var(--confirmed);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+        </div>
+        <div><h3>Sai sempre chi viene</h3><p>Lo stato di ogni evento, a colpo d'occhio.</p></div>
+      </div>
+      <div class="land-feature land-reveal" style="--d:.1s">
+        <div class="land-feature-icon" style="background:var(--lavender);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M14.5 9.2c-.6-.7-1.5-1-2.5-1-1.4 0-2.4.7-2.4 1.8 0 2.5 5 1.1 5 3.8 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.1M12 6.5v1.7M12 15.7v1.8"></path></svg>
+        </div>
+        <div><h3>Spese condivise</h3><p>Chi ha pagato cosa: le quote le calcola seeva.</p></div>
+      </div>
+      <div class="land-feature land-reveal" style="--d:.15s">
+        <div class="land-feature-icon" style="background:var(--sky);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"></path><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"></path></svg>
+        </div>
+        <div><h3>Invita con un link</h3><p>Chi lo apre risponde subito, anche senza registrarsi.</p></div>
+      </div>
+      <div class="land-feature land-reveal" style="--d:.2s">
+        <div class="land-feature-icon" style="background:var(--butter);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v3.2c0 .87-.35 1.7-.97 2.32L4 15.5h16l-1.03-1.98A3.28 3.28 0 0 1 18 11.2V9a6 6 0 0 0-6-6z"></path><path d="M9.5 18.5a2.5 2.5 0 0 0 5 0"></path></svg>
+        </div>
+        <div><h3>Notifiche</h3><p>Sai subito quando qualcuno risponde.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-top:8px">
+    <div class="land-head land-reveal land-title">
+      <h2>Perché non un gruppo WhatsApp</h2>
+    </div>
+    <div class="land-vs">
+      <div class="land-vs-col land-vs-no land-reveal">
+        <h3>Nel gruppo</h3>
+        <ul>
+          <li>La data si perde tra i messaggi</li>
+          <li>Chi viene? Lo deduci dallo scroll</li>
+          <li>Le spese le ricorda qualcuno a mente</li>
+        </ul>
+      </div>
+      <div class="land-vs-col land-vs-yes land-reveal" style="--d:.1s">
+        <h3>Con seeva</h3>
+        <ul>
+          <li>Una risposta a persona, in un tocco</li>
+          <li>Chi viene si vede subito</li>
+          <li>Le spese restano scritte</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="land-section" style="padding-top:8px">
+    <div class="land-contact land-reveal">
+      <h2>Scrivici</h2>
+      <p>Domande, idee o un problema? Rispondiamo volentieri.</p>
+      <a class="land-btn" href="mailto:seeva.app@gmail.com">seeva.app@gmail.com</a>
+      <p class="land-contact-sub">Oppure vai alla <a href="supporto.html">pagina di supporto</a>.</p>
+    </div>
+  </section>
+
+  <footer class="land-footer">
+    <div class="land-logo">
+      <img class="land-logo-mark" src="icon-192.png" width="34" height="34" alt="seeva">
+      seeva
+    </div>
+    <div class="land-footer-note">
+      <a href="profilo.html?mode=login">Accedi</a> · <a href="supporto.html">Supporto</a> · <a href="privacy">Privacy</a><br>
+      <span data-no-i18n><button type="button" id="langIt">Italiano</button> · <button type="button" id="langEn">English</button></span>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  'use strict';
+  /* ===== DA CAMBIARE QUANDO I NEGOZI SONO ONLINE =====
+     App Store: metti APP_STORE_LIVE = true (stesso flag di script.js, riga ~68).
+     Google Play: incolla il link in GOOGLE_PLAY_URL (es. https://play.google.com/store/apps/details?id=it.seeva.app). */
+  var APP_STORE_LIVE = true;
+  var APP_STORE_URL = 'https://apps.apple.com/it/app/id6839325334';
+  var GOOGLE_PLAY_URL = '';
+
+  var ua = navigator.userAgent || '';
+  var ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var android = /android/i.test(ua);
+  document.body.classList.add(ios ? 'is-ios' : android ? 'is-android' : 'is-desktop');
+
+  var en = window.SeevaI18n && window.SeevaI18n.isEnglish;
+  var tr = function (s) { return window.SeevaI18n ? window.SeevaI18n.t(s) : s; };
+
+  // Bottoni negozi: link vero solo se esiste, altrimenti "In arrivo" (mai link morti).
+  function setStore(id, live, url, name) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var main = (id === 'storeApple' && ios) || (id === 'storePlay' && android);
+    if (live && url) {
+      var a = document.createElement('a');
+      a.id = id; a.href = url; a.rel = 'noopener';
+      a.className = 'land-store' + (main ? ' is-main' : '');
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg><span><small></small><b></b></span>';
+      a.querySelector('small').textContent = tr('Scarica su');
+      a.querySelector('b').textContent = name;
+      el.parentNode.replaceChild(a, el);
+    } else if (main) {
+      el.classList.add('is-main');
+    }
+  }
+  setStore('storeApple', APP_STORE_LIVE, APP_STORE_URL, 'App Store');
+  setStore('storePlay', !!GOOGLE_PLAY_URL, GOOGLE_PLAY_URL, 'Google Play');
+
+  // Screenshot nella lingua giusta (un solo file scaricato per immagine).
+  var imgs = document.querySelectorAll('img[data-it]');
+  for (var i = 0; i < imgs.length; i++) {
+    imgs[i].src = en ? imgs[i].getAttribute('data-en') : imgs[i].getAttribute('data-it');
+  }
+
+  // Titolo e meta in inglese.
+  if (en) {
+    var T = tr('seeva — Organizza uscite con gli amici, senza il caos dei gruppi');
+    var D = tr('Proponi le date, gli amici rispondono, seeva sceglie quella giusta e tiene il conto di chi viene e di chi deve cosa. Gratis.');
+    document.title = T;
+    var set = function (sel, v) { var m = document.querySelector(sel); if (m) m.setAttribute('content', v); };
+    set('meta[name="description"]', D); set('meta[property="og:title"]', T); set('meta[property="og:description"]', D);
+    set('meta[property="og:locale"]', 'en_GB');
+  }
+
+  // Scelta manuale della lingua (stessa chiave del Profilo).
+  var bIt = document.getElementById('langIt'), bEn = document.getElementById('langEn');
+  (en ? bEn : bIt).className = 'on';
+  bIt.onclick = function () { if (en) window.SeevaI18n.setLang('it'); };
+  bEn.onclick = function () { if (!en) window.SeevaI18n.setLang('en'); };
+
+  // Elementi che compaiono scorrendo.
+  var els = document.querySelectorAll('.land-reveal');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!still && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('land-js');
+    var io = new IntersectionObserver(function (list) {
+      list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    for (var j = 0; j < els.length; j++) io.observe(els[j]);
+
+    // Scorrimento: header che sfuma, telefono hero e telefoni dei passaggi (un solo rAF, solo transform).
+    var nav = document.querySelector('.land-nav');
+    var heroPhone = document.querySelector('.land-hero .land-phone');
+    var stepPhones = document.querySelectorAll('.land-step .land-phone');
+    var ticking = false;
+    var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    function frame() {
+      ticking = false;
+      var y = window.pageYOffset || 0, vh = window.innerHeight;
+      nav.classList.toggle('scrolled', y > 8);
+      if (heroPhone) heroPhone.style.setProperty('--p', clamp(y / (vh * 0.9)).toFixed(3));
+      for (var k = 0; k < stepPhones.length; k++) {
+        var r = stepPhones[k].getBoundingClientRect();
+        if (r.top > vh + 80 || r.bottom < -80) continue;
+        stepPhones[k].style.setProperty('--e', clamp((vh - r.top) / (vh * 0.55)).toFixed(3));
+      }
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    frame();
+  }
+})();
+</script>
+</body>
+</html>

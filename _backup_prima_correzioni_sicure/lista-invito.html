@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Sei nella lista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="seeva">
+<script>
+  /* Fix navbar tagliata sull'app installata (PWA a schermo intero): su alcuni
+     Android/Chrome 100dvh non combacia col vero window.innerHeight quando
+     l'app gira standalone, e la navbar finisce a metà, sotto la gesture bar.
+     Misuriamo noi lo spazio vero e lo passiamo a style.css via --app-height.
+     Solo in standalone: in Safari normale (scheda del browser) 100dvh da solo
+     si aggiorna già correttamente quando la barra degli indirizzi si nasconde/
+     mostra, mentre un innerHeight misurato una volta e aggiornato solo su
+     resize/orientationchange restava indietro e lasciava una striscia grigia
+     sotto la tab bar (bug notato da Fil su iPhone il 2026-07-05). */
+  (function () {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', setAppHeight);
+  })();
+</script>
+</head>
+<body>
+
+  <div class="phone">
+   <div class="screen">
+    <div class="header simple">
+      <div class="header-title">seeva</div>
+    </div>
+
+    <!-- Unica vista per un ospite (senza account) invitato solo a una lista
+         amici, senza nessun evento collegato: niente freccia indietro, niente
+         navbar in fondo alla pagina — l'unico modo di andare avanti da qui è
+         crearsi un profilo (o accedere a uno già esistente). Se scopre di
+         avere già un account, o se il lock non c'è più per qualche motivo,
+         questa pagina si fa da parte da sola (vedi script sotto). -->
+    <div class="content" id="pageContent">
+      <div class="empty-hint"><div class="px-wave" role="status" aria-label="Caricamento"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i></div></div>
+    </div>
+   </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      var pageContent = document.getElementById('pageContent');
+
+      if (SeevaData.hasAccount()) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      var lock = SeevaData.getGuestLock();
+      if (!lock || lock.type !== 'list') {
+        // niente da mostrare qui: o non sei mai stato bloccato su una lista,
+        // o il lock è scaduto/è stato tolto — la strada giusta resta comunque
+        // creare un profilo, quindi si va dritti lì.
+        window.location.href = 'profilo.html';
+        return;
+      }
+
+      var guestName = SeevaData.getGuestName() || '';
+
+      pageContent.innerHTML = ''
+        + '<div style="text-align:center; padding: 30px 12px;">'
+        + '<div class="signup-modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="34" height="34"><path d="M12 3.5l2.1 4.6 5 .5-3.8 3.4 1.1 5-4.4-2.6-4.4 2.6 1.1-5-3.8-3.4 5-.5z"></path></svg></div>'
+        + '<div class="signup-modal-title">Sei entrato nella lista</div>'
+        + '<div class="signup-modal-text">Sei stato aggiunto come <b>' + SeevaData.escapeHTML(guestName) + '</b> alla lista'
+        + (lock.name ? ' "' + SeevaData.escapeHTML(lock.name) + '"' : '')
+        + (lock.ownerName ? ' di <b>' + SeevaData.escapeHTML(lock.ownerName) + '</b>' : '')
+        + '. Per vedere gli eventi, rispondere agli inviti e usare tutto seeva ti basta creare un profilo: si fa in un minuto.</div>'
+        + '<a class="primary-btn" href="profilo.html" style="display:block; text-decoration:none;">Crea il tuo profilo →</a>'
+        + '<a class="signup-skip-link" href="profilo.html?mode=login" style="text-decoration:underline;">Hai già un account? Accedi</a>'
+        + '</div>';
+    })();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

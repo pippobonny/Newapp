@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<script>
+  /* Chiusura dell'evento in stile Apple (2026-12-28): se si torna da una pagina evento, la pagina si rimpicciolisce
+     dentro la scheda toccata. Qui si preparano le misure (vedi style.css, html.vt-return). */
+  try {
+    var vtl = parseInt(sessionStorage.getItem('seeva:vt-leaving') || '0', 10);
+    sessionStorage.removeItem('seeva:vt-leaving');
+    var vtr = JSON.parse(sessionStorage.getItem('seeva:vt-rect') || 'null');
+    if (vtl && Date.now() - vtl < 4000 && vtr) {
+      var vtRoot = document.documentElement;
+      vtRoot.style.setProperty('--vt-x', vtr.x + 'px'); vtRoot.style.setProperty('--vt-y', vtr.y + 'px');
+      vtRoot.style.setProperty('--vt-w', vtr.w + 'px'); vtRoot.style.setProperty('--vt-h', vtr.h + 'px');
+      vtRoot.classList.add('vt-return');
+      setTimeout(function () { vtRoot.classList.remove('vt-return'); }, 1200);
+    }
+  } catch (e) { /* ignora */ }
+</script>
+<!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Home</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<!-- Pagine vicine precaricate in background (Fil, 2026-07-22): quando tocchi la barra in basso il browser le ha gia' scaricate, il salto si sente piu' veloce. Solo un suggerimento (il browser decide lui se/quando farlo, in base a rete e batteria) -- niente da rompere se lo ignora, es. Safari iOS lo supporta poco. -->
+<link rel="prefetch" href="eventi.html">
+<link rel="prefetch" href="crea.html">
+<link rel="prefetch" href="amici.html">
+<link rel="prefetch" href="profilo.html">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="seeva">
+<script>
+  /* Fix navbar tagliata sull'app installata (PWA a schermo intero): su alcuni
+     Android/Chrome 100dvh non combacia col vero window.innerHeight quando
+     l'app gira standalone, e la navbar finisce a metà, sotto la gesture bar.
+     Misuriamo noi lo spazio vero e lo passiamo a style.css via --app-height.
+     Solo in standalone: in Safari normale (scheda del browser) 100dvh da solo
+     si aggiorna già correttamente quando la barra degli indirizzi si nasconde/
+     mostra, mentre un innerHeight misurato una volta e aggiornato solo su
+     resize/orientationchange restava indietro e lasciava una striscia grigia
+     sotto la tab bar (bug notato da Fil su iPhone il 2026-07-05). */
+  (function () {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', setAppHeight);
+  })();
+</script>
+</head>
+<body>
+
+  <!-- Splash "veramente breve" solo in Home, solo se sono passate alcune ore
+       dall'ultima volta (non a ogni apertura/navigazione): questo script
+       inline, sincrono, decide SUBITO se nasconderla, prima che il resto
+       della pagina venga dipinto, per non avere nessun flash. La vera
+       animazione di uscita (fade + timestamp aggiornato) la fa
+       initSplashScreen() in script.js, solo quando resta visibile qui. -->
+  <div class="splash-screen" id="splashScreen"><img class="splash-logo" src="splash-logo.png" alt="seeva"></div>
+  <script>
+    (function () {
+      try {
+        var SPLASH_MIN_GAP_MS = 3 * 60 * 60 * 1000; // 3 ore: quanto deve passare prima di rivederla
+        var last = parseInt(localStorage.getItem('seeva:splashLastShown'), 10);
+        if (last && (Date.now() - last) < SPLASH_MIN_GAP_MS) {
+          document.getElementById('splashScreen').style.display = 'none';
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <div class="phone">
+   <div class="screen">
+    <div class="header simple home-header">
+      <div class="home-brand" aria-hidden="true"><svg class="px-grid" viewBox="0 0 5 5" width="26" height="26" style="overflow:visible"><circle cx="0.5" cy="0.5" r="0.3" fill="currentColor"/><circle cx="1.5" cy="0.5" r="0.3" fill="currentColor"/><circle cx="2.5" cy="0.5" r="0.3" fill="currentColor"/><circle cx="3.5" cy="0.5" r="0.3" fill="currentColor"/><circle cx="4.5" cy="0.5" r="0.3" fill="currentColor"/><circle cx="0.5" cy="1.5" r="0.3" fill="currentColor"/><circle cx="1.5" cy="1.5" r="0.47" fill="#FFC700"/><circle cx="2.5" cy="1.5" r="0.3" fill="currentColor"/><circle cx="3.5" cy="1.5" r="0.3" fill="currentColor"/><circle cx="4.5" cy="1.5" r="0.3" fill="currentColor"/><circle cx="0.5" cy="2.5" r="0.3" fill="currentColor"/><circle cx="1.5" cy="2.5" r="0.3" fill="currentColor"/><circle cx="2.5" cy="2.5" r="0.3" fill="currentColor"/><circle cx="3.5" cy="2.5" r="0.47" fill="#6DB88E"/><circle cx="4.5" cy="2.5" r="0.3" fill="currentColor"/><circle cx="0.5" cy="3.5" r="0.3" fill="currentColor"/><circle cx="1.5" cy="3.5" r="0.3" fill="currentColor"/><circle cx="2.5" cy="3.5" r="0.3" fill="currentColor"/><circle cx="3.5" cy="3.5" r="0.3" fill="currentColor"/><circle cx="4.5" cy="3.5" r="0.3" fill="currentColor"/><circle cx="0.5" cy="4.5" r="0.3" fill="currentColor"/><circle cx="1.5" cy="4.5" r="0.3" fill="currentColor"/><circle cx="2.5" cy="4.5" r="0.3" fill="currentColor"/><circle cx="3.5" cy="4.5" r="0.3" fill="currentColor"/><circle cx="4.5" cy="4.5" r="0.3" fill="currentColor"/></svg><span>seeva</span></div>
+      <div class="profile">
+        <a class="avatar" id="homeAvatar" href="profilo.html">?</a>
+        <div class="greeting">
+          <div class="name" id="homeGreeting">Ciao</div>
+          <div class="date" id="todayDate">Oggi</div>
+        </div>
+      </div>
+      <a class="bell" href="notifiche.html" id="homeBell">
+        <svg viewBox="0 0 9 9" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="4.5" cy="0.5" r="0.44"></circle><circle cx="3.5" cy="1.5" r="0.44"></circle><circle cx="4.5" cy="1.5" r="0.44"></circle><circle cx="5.5" cy="1.5" r="0.44"></circle><circle cx="2.5" cy="2.5" r="0.44"></circle><circle cx="6.5" cy="2.5" r="0.44"></circle><circle cx="2.5" cy="3.5" r="0.44"></circle><circle cx="6.5" cy="3.5" r="0.44"></circle><circle cx="2.5" cy="4.5" r="0.44"></circle><circle cx="6.5" cy="4.5" r="0.44"></circle><circle cx="1.5" cy="5.5" r="0.44"></circle><circle cx="7.5" cy="5.5" r="0.44"></circle><circle cx="0.5" cy="6.5" r="0.44"></circle><circle cx="1.5" cy="6.5" r="0.44"></circle><circle cx="2.5" cy="6.5" r="0.44"></circle><circle cx="3.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="6.5" r="0.44"></circle><circle cx="5.5" cy="6.5" r="0.44"></circle><circle cx="6.5" cy="6.5" r="0.44"></circle><circle cx="7.5" cy="6.5" r="0.44"></circle><circle cx="8.5" cy="6.5" r="0.44"></circle><circle cx="4.5" cy="8.5" r="0.44"></circle></svg>
+        <span class="bell-badge" id="bellBadge" style="display:none;"></span>
+      </a>
+    </div>
+
+    <div class="top-badge-wrap">
+      <div class="attendance-badge" id="attendanceBadge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><path d="M12 21c4 0 7-2.7 7-6.8 0-3-1.8-4.9-3.1-7-1 1.6-1.9 1.9-2.5 1.4.6-2.7-.6-5.4-3.1-7-.3 2.6-1.6 4.4-3.4 6.1C5.3 9.2 5 11.2 5 12.9 5 17.6 8 21 12 21z"></path><path d="M12 21c1.8 0 3-1.3 3-3.1 0-1.5-1-2.6-1.9-3.5-.5.8-.9.9-1.2.7.2-1.2-.3-2.4-1.4-3.1-.1 1.1-.8 1.9-1.5 2.6-.7.7-1 1.7-1 2.5 0 2.2 1.4 3.9 4 3.9z"></path></svg> Presente a tutti gli ultimi eventi</div>
+    </div>
+
+    <div class="content">
+      <!-- Home nuova (Fil + Virgi, 2026-10-25): niente più riquadri
+           colorati da aprire, gli eventi stanno direttamente qui (vedi
+           renderFeed sotto). Crea e Amici sono nella barra in basso. -->
+      <!-- Sagome grigie finché non ci sono dati (2026-10-26, vedi .sk in style.css) -->
+      <div id="homeFeed"><div class="sk-wrap" aria-hidden="true"><span class="sk sk-title"></span><div class="sk-card sk-act"><div class="sk-col"><span class="sk" style="width:34%"></span><span class="sk" style="width:78%;height:22px"></span><span class="sk" style="width:52%"></span></div><div class="sk-btns"><span class="sk"></span><span class="sk"></span><span class="sk"></span></div></div><span class="sk sk-subtitle"></span><div class="sk-card sk-rows"><div class="sk-row"><span class="sk" style="width:48px"></span><span class="sk" style="flex:1"></span><span class="sk sk-pill" style="width:52px;height:20px"></span></div><div class="sk-row"><span class="sk" style="width:48px"></span><span class="sk" style="flex:1"></span><span class="sk sk-pill" style="width:52px;height:20px"></span></div><div class="sk-row"><span class="sk" style="width:48px"></span><span class="sk" style="flex:1"></span><span class="sk sk-pill" style="width:52px;height:20px"></span></div></div></div></div>
+    </div>
+   </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (async function () {
+      /* Entrare qui "dal nulla" (indirizzo diretto, non da un link di invito)
+         richiede un account: niente più "continua senza registrazione" fuori
+         dal flusso di invito (vedi amico.html). Un ospite bloccato su un
+         evento o su una lista viene rimandato lì; chi non ha proprio nessun
+         account e nessun invito attivo va sulla pagina di presentazione
+         invece della vecchia schermata "serve un profilo" (Fil, 2026-08-25,
+         bug segnalato dall'app: "aggiungere una pagina di benvenuto la
+         prima volta che uno entra sul sito, spiegando cosa è l'app") — chi
+         invece è già loggato continua giù, dritto sulla vera Home. */
+      var gate = SeevaData.checkAccessGate(null);
+      if (gate.action === 'redirect') {
+        window.location.href = gate.url;
+        return;
+      }
+      if (gate.action === 'block') {
+        /* App nativa (iPhone/Android): niente landing del sito. Si va a
+           Accedi/Registrati; la prima volta script.js (SeevaOnboarding)
+           mostra prima la presentazione a slide. */
+        window.location.replace(SeevaData.isNativeApp() ? 'profilo.html' : 'presentazione.html');
+        return;
+      }
+
+      // 2026-10-26 (scattini cambiando scheda): non si aspetta più questo
+      // controllo prima di disegnare — la Home coi dati salvati deve essere
+      // già pronta mentre la scheda scorre dentro. L'eventuale avviso
+      // compare in cima appena il controllo finisce.
+      SeevaData.renderSessionWarningIfNeeded();
+
+      var guestName = SeevaData.getGuestName();
+      document.getElementById('homeGreeting').textContent = 'Ciao,\n' + (guestName || 'Ospite');
+      if (window.SeevaPixel) SeevaPixel.typeIn(document.getElementById('homeGreeting'));
+
+      var homeAvatarEl = document.getElementById('homeAvatar');
+      var homeAcc = SeevaData.getAccount();
+      if (homeAcc && homeAcc.avatarUrl) {
+        homeAvatarEl.innerHTML = '';
+        var homeAvatarImg = document.createElement('img');
+        homeAvatarImg.src = homeAcc.avatarUrl;
+        homeAvatarImg.style.width = '100%';
+        homeAvatarImg.style.height = '100%';
+        homeAvatarImg.style.objectFit = 'cover';
+        homeAvatarImg.style.borderRadius = '50%';
+        homeAvatarEl.appendChild(homeAvatarImg);
+      } else {
+        if (guestName) {
+          homeAvatarEl.textContent = guestName.trim().charAt(0).toUpperCase();
+        } else {
+          homeAvatarEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="24" height="24"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg>';
+        }
+      }
+
+      // swipeToRemove: true solo qui in Home (Fil, 2026-07-20) — vedi il
+      var bellBadge = document.getElementById('bellBadge');
+      var homeBellEl = document.getElementById('homeBell');
+      var lastNotifKey = null;
+      var notifBellInitialized = false;
+
+      /* ---------- Home nuova (Fil + Virgi, 2026-10-25) ----------
+         1) "Da rispondere": le card con i pulsanti Ci sono/Forse/Non ci
+            sono (le stesse della lista in eventi.html, stessa risposta
+            rapida qui sotto) — le prime 4, poi "Vedi tutti".
+         2) "In programma": data da decidere + agenda, i prossimi 5.
+         3) In fondo, piccolo, il link agli annullati (se ce ne sono).
+         Niente in programma e niente da rispondere -> invito a creare. */
+      var homeFeed = document.getElementById('homeFeed');
+      var homeEvents = [];
+      var lastFeedHTML = null;
+      var homeSaving = false;
+      var TO_ANSWER_MAX = 4;
+      var AGENDA_MAX = 5;
+      var HOME_TARGET = 5;   // 2026-11-25: la home mostra sempre circa 5 eventi (i più vicini)
+
+      function sectionHead(title, count, moreHref, moreLabel) {
+        return '<div class="hm-section-head"><div class="hm-section-title">' + SeevaData.escapeHTML(title)
+          + (count ? ' <span class="hm-count">' + count + '</span>' : '') + '</div>'
+          + (moreHref ? '<a class="hm-more" href="' + moreHref + '">' + SeevaData.escapeHTML(moreLabel) + '</a>' : '') + '</div>';
+      }
+
+      /* "Sei gia' stato invitato?" (28/12, doppioni): inviti solo-nome con il tuo nome, da confermare con un tocco. */
+      var pendingInvites = [];
+      var lastFeedArgs = null;
+      function piDismissed() { try { return JSON.parse(localStorage.getItem('seeva:piDismissed') || '[]'); } catch (err) { return []; } }
+      function pendingInvitesHTML() {
+        if (!pendingInvites.length) return '';
+        var esc = SeevaData.escapeHTML;
+        return pendingInvites.slice(0, 2).map(function (p) {
+          return '<div class="pi-card" data-pi-id="' + esc(p.inviteeId) + '">'
+            + '<div class="pi-title">' + esc(t('C\'è un invito a nome «{n}»', { n: p.inviteeName })) + '</div>'
+            + '<div class="pi-text" data-no-i18n>' + esc(p.organizerName || '') + ' · «' + esc(p.eventName) + '»</div>'
+            + '<div class="pi-q">' + esc(t('Sei tu?')) + '</div>'
+            + '<div class="pi-btns"><button type="button" class="pi-yes" data-pi-yes>' + esc(t('Sì, sono io')) + '</button><button type="button" class="pi-no" data-pi-no>' + esc(t('No')) + '</button></div>'
+            + '</div>';
+        }).join('');
+      }
+      function loadPendingInvites() {
+        if (!SeevaData.suggestPendingInvites || !SeevaData.hasAccount()) return;
+        SeevaData.suggestPendingInvites().then(function (list) {
+          var dis = piDismissed();
+          pendingInvites = (list || []).filter(function (p) { return dis.indexOf(p.inviteeId) < 0; });
+          if (pendingInvites.length && lastFeedArgs) renderFeed(lastFeedArgs[0], lastFeedArgs[1]);
+        });
+      }
+
+      function renderFeed(mine, cancelledCount) {
+        /* Home "solo cose da fare" (Fil, 2026-10-25, scelta tra 3 bozze):
+           - in cima "Hai N cose da fare": schede grandi e pulite, una alla
+             volta, da scorrere di lato (pallini sotto);
+           - poi "In programma questa settimana" a righe di una sola linea
+             (se questa settimana non c'è niente: "Il prossimo");
+           - in fondo "Apri l'agenda". Niente più "Hai risposto a tutti". */
+        lastFeedArgs = [mine, cancelledCount];
+        var esc = SeevaData.escapeHTML;
+        var html = pendingInvitesHTML();
+        var todo = mine.toAnswer;
+        if (todo.length) {
+          html += (todo.length > 1 ? '<div class="hm-todo-title">' + esc(t('Hai {n} cose da fare', { n: todo.length })) + '</div>' : '')
+            + '<div class="hm-swipe" id="hmSwipe" data-keep-scroll="1">' + todo.map(actionCardHTML).join('') + '</div>'
+            + (todo.length > 1 ? '<div class="hm-dots" id="hmDots">' + todo.map(function (x, i) { return '<i' + (i === 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' : '');
+        }
+
+        var upcoming = mine.agenda.slice().sort(function (a, b) { return a.dateISO < b.dateISO ? -1 : 1; });
+        var heroNext = (!todo.length && upcoming.length) ? upcoming[0] : null;
+        var rest = heroNext ? upcoming.slice(1) : upcoming;
+        if (heroNext) html += nextHeroHTML(heroNext);
+        if (todo.length || upcoming.length) html += weekStripHTML(upcoming, todo);
+        var weekEnd = new Date(); weekEnd.setDate(weekEnd.getDate() + 7);
+        var weekEndISO = weekEnd.getFullYear() + '-' + ('0' + (weekEnd.getMonth() + 1)).slice(-2) + '-' + ('0' + weekEnd.getDate()).slice(-2);
+        var thisWeek = rest.filter(function (i) { return i.dateISO && i.dateISO <= weekEndISO; });
+        var later = rest.filter(function (i) { return thisWeek.indexOf(i) === -1; });
+        // 2026-11-27: widget iPhone "Il prossimo evento" (lo ascolta ios-nativo.js, solo nell'app)
+        try { window.dispatchEvent(new CustomEvent('seeva:next-event', { detail: upcoming[0] || null })); } catch (err) { /* ignora */ }
+        /* Home semplificata (Fil 29/12): sotto restano solo il prossimo evento e il calendario; gli elenchi "prossimi eventi" e
+           "da decidere" sono sostituiti dal calendario. Gli eventi senza data ancora decisa non spariscono: una riga sola. */
+        if (mine.undecided.length) {
+          html += '<a class="hm-undec" href="eventi.html?only=agenda"><span class="hm-undec-n" data-no-i18n>' + mine.undecided.length + '</span><span>'
+            + esc(mine.undecided.length === 1 ? t('evento con la data da decidere') : t('eventi con la data da decidere')) + '</span><span class="hm-undec-go">›</span></a>';
+        }
+
+        // Primo minuto (2026-12-28, ramo "primo-minuto"): chi non ha ancora nessun evento
+        // (appena iscritto) vede UNA sola strada: creare il primo evento.
+        if (!todo.length && !upcoming.length && !mine.undecided.length && !homeEvents.length && !cancelledCount) {
+          try { SeevaData.trackStep('home_first_shown', true); } catch (err) { /* contatore anonimo */ }
+          html += '<div class="hm-section">'
+            + '<a href="crea.html?primo=1" onclick="SeevaData.trackStep(\'home_first_create_tap\')" style="display:block; text-decoration:none; color:var(--ink); background:var(--card); border-radius:22px; padding:22px 20px; margin-top:12px; box-shadow:0 2px 12px rgba(16, 20, 17,0.07); text-align:center;">'
+            + '<span style="display:block; margin:0 auto 10px; width:46px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</span>'
+            + '<b style="font-size:18px; display:block;">Organizza il tuo primo evento</b>'
+            + '<span style="display:block; font-size:14px; color:var(--ink-soft); margin:6px 0 14px; line-height:1.5;">Scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</span>'
+            + '<span class="primary-btn" style="display:block; margin:0;">Crea un evento</span>'
+            + '</a>'
+            + '<div style="text-align:center; font-size:13px; color:var(--ink-soft); margin-top:14px; line-height:1.5;">Hai ricevuto un invito? Tocca il link che ti hanno mandato: l\'evento comparirà qui.</div>'
+            + '</div>';
+        } else if (!todo.length && !upcoming.length && !mine.undecided.length) {
+          html += '<div class="hm-section"><div class="hm-empty">'
+            + '<div class="hm-empty-emoji" style="width:46px;margin:0 auto 10px;">' + (window.SeevaPixel ? SeevaPixel.gridSVG(46) : '') + '</div>'
+            + '<div class="hm-empty-title">Niente in programma</div>'
+            + '<div class="hm-empty-text">Proponi una serata, una cena o un weekend: scegli il giorno, manda il link nel gruppo e gli amici rispondono con un tocco.</div>'
+            + '<a class="primary-btn" href="crea.html" style="display:block; text-decoration:none; margin-bottom:0;">Crea un evento</a>'
+            + '</div></div>';
+        } else {
+          html += '<a class="hm-agenda-btn" href="eventi.html?only=agenda">Apri il calendario del mese ›</a>';
+        }
+        if (cancelledCount > 0) {
+          html += '<div class="hm-foot hm-foot-cancelled"><a href="eventi.html?only=annullati">' + esc(cancelledCount === 1 ? t('Annullati e non ci vai: 1 evento ›') : t('Annullati e non ci vai: {n} eventi ›', { n: cancelledCount })) + '</a></div>';
+        }
+        // 2026-10-26: swapHTML (data.js) — la prima volta sostituisce le
+        // sagome con l'animazione di entrata, dopo aggiorna in silenzio e
+        // lascia la striscia "cose da fare" sulla scheda dove eri.
+        if (!SeevaData.swapHTML(homeFeed, html)) return;
+        lastFeedHTML = html;
+        bindSwipeDots();
+        if (window.SeevaUI) window.SeevaUI.refresh();
+      }
+
+      /* Nuovo stile: quante persone hanno detto che ci sono per la data decisa. */
+      function goingCount(ev, optId) {
+        if (!optId) return 0;
+        return (ev.participants || []).filter(function (p) { return (p.availableDateOptionIds || []).indexOf(optId) !== -1; }).length;
+      }
+      function goingLine(n) {
+        return n ? '<div class="hm-act-going">' + SeevaData.escapeHTML(n === 1 ? t('1 ci sarà') : t('{n} ci saranno', { n: n })) + '</div>' : '';
+      }
+      /* Senza inviti da rispondere, il riquadro grande e' il prossimo evento (disegno concordato con Fil). */
+      /* Calendario della settimana in Home (Fil: il calendario era troppo nascosto): 7 giorni da oggi, un puntino sui giorni con eventi;
+         tocchi e si apre il calendario del mese. */
+      var calSel = null;      // giorno scelto nel calendario della settimana (null = oggi)
+      var calDayData = {};    // iso -> [{name,time,href,ask}]
+      function isoOf(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+      function calPanelHTML(iso) {
+        var esc = SeevaData.escapeHTML;
+        var lang = (document.documentElement.lang || 'it').slice(0, 2) === 'en' ? 'en-GB' : 'it-IT';
+        var list = calDayData[iso] || [];
+        var d = new Date(iso + 'T00:00:00');
+        var label = isoOf(new Date()) === iso ? t('Oggi') : (function () { var x = d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }); return x.charAt(0).toUpperCase() + x.slice(1); })();
+        var body = list.length ? list.map(function (it) {
+          return '<a class="hm-cal-ev" href="' + it.href + '">' + (it.time ? '<span class="hm-cal-ev-t">' + esc(it.time) + '</span>' : '') + '<span class="hm-cal-ev-n" data-no-i18n>' + esc(it.name) + '</span>'
+            + (it.ask ? '<span class="hm-cal-ev-ask">' + esc(t('Da rispondere')) + '</span>' : '') + '<span class="hm-cal-ev-go">›</span></a>';
+        }).join('') : '<div class="hm-cal-none">' + esc(t('Niente in programma')) + '</div>';
+        return '<div class="hm-cal-day">' + esc(label) + '</div>' + body;
+      }
+      /* Calendario della settimana in Home: 7 giorni da oggi, un puntino sui giorni con eventi. Tocchi un giorno e sotto compaiono
+         gli eventi di quel giorno (all'inizio: oggi). Il mese intero si apre da "Dicembre ›". */
+      function weekStripHTML(upcoming, todo) {
+        var esc = SeevaData.escapeHTML;
+        var lang = (document.documentElement.lang || 'it').slice(0, 2) === 'en' ? 'en-GB' : 'it-IT';
+        calDayData = {};
+        function add(i, ask) {
+          if (!i.dateISO) return;
+          var ev = i.event || {};
+          (calDayData[i.dateISO] = calDayData[i.dateISO] || []).push({ name: ev.name || '', time: ev.eventTime ? String(ev.eventTime).slice(0, 5) : '', href: 'evento.html?id=' + encodeURIComponent(ev.id), ask: ask });
+        }
+        upcoming.forEach(function (i) { add(i, false); });
+        todo.forEach(function (i) { add(i, true); });
+        var now = new Date(), todayISO = isoOf(now), month = now.toLocaleDateString(lang, { month: 'long' });
+        var valid = false, cells = '';
+        for (var k = 0; k < 7; k++) { if (isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() + k)) === calSel) valid = true; }
+        if (!valid) calSel = todayISO;
+        for (var n = 0; n < 7; n++) {
+          var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n), iso = isoOf(d);
+          var list = calDayData[iso] || [], hasAsk = list.some(function (x) { return x.ask; }), hasYes = list.some(function (x) { return !x.ask; });
+          cells += '<button type="button" class="hm-cal-d' + (iso === todayISO ? ' is-today' : '') + (iso === calSel ? ' is-sel' : '') + (hasYes ? ' has-yes' : '') + (hasAsk ? ' has-ask' : '') + '" data-iso="' + iso + '">'
+            + '<i>' + esc(d.toLocaleDateString(lang, { weekday: 'short' }).replace('.', '').slice(0, 3)) + '</i>'
+            + '<b>' + d.getDate() + '</b><em></em></button>';
+        }
+        return '<div class="hm-cal" id="hmCal">'
+          + '<div class="hm-cal-head"><span class="hm-cal-title">' + esc(t('Il tuo calendario')) + '</span><a class="hm-cal-more" href="eventi.html?only=agenda">' + esc(month.charAt(0).toUpperCase() + month.slice(1)) + ' ›</a></div>'
+          + '<div class="hm-cal-days">' + cells + '</div>'
+          + '<div class="hm-cal-panel" id="hmCalPanel">' + calPanelHTML(calSel) + '</div></div>';
+      }
+      homeFeed.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.hm-cal-d') : null;
+        if (!b) return;
+        calSel = b.getAttribute('data-iso');
+        document.querySelectorAll('#hmCal .hm-cal-d').forEach(function (x) { x.classList.toggle('is-sel', x === b); });
+        var panel = document.getElementById('hmCalPanel');
+        if (panel) { panel.innerHTML = calPanelHTML(calSel); panel.classList.remove('pop'); void panel.offsetWidth; panel.classList.add('pop'); }
+        if (navigator.vibrate) { try { navigator.vibrate(6); } catch (err) { /* ignora */ } }
+      });
+
+      function nextHeroHTML(item) {
+        var esc = SeevaData.escapeHTML, ev = item.event;
+        var href = 'evento.html?id=' + encodeURIComponent(ev.id);
+        var when = item.dateISO ? SeevaData.formatDateTimeLabel(item.dateISO, ev.eventTime) : '';
+        var place = '';
+        try { place = SeevaData.resolveEventLocation(ev).address || ''; } catch (err) { place = ''; }
+        var optId = (item.info && item.info.bestOption && item.info.bestOption.id) || ((ev.dateOptions || [])[0] || {}).id;
+        return '<div class="hm-swipe" data-keep-scroll="1"><div class="hm-act my-card is-next">'
+          + '<a class="hm-act-top" href="' + href + '">'
+          + '<div class="hm-act-who">' + esc(t('Il tuo prossimo evento')) + '</div>'
+          + '<div class="hm-act-name" data-no-i18n>' + esc(ev.name) + '</div>'
+          + '<div class="hm-act-when">' + esc(when) + (place ? '<span class="hm-act-place" data-no-i18n> · ' + esc(place) + '</span>' : '') + '</div>'
+          + goingLine(goingCount(ev, optId))
+          + '</a>'
+          + '</div></div>';
+      }
+
+      function actionCardHTML(item) {
+        var esc = SeevaData.escapeHTML;
+        var ev = item.event;
+        var href = 'evento.html?id=' + encodeURIComponent(ev.id);
+        var who, when, body;
+        if (item.kind === 'pickDate') {
+          who = 'Organizzi tu';
+          when = (item.info && item.info.noVotes) ? 'Nessuno ha votato: scegli tu la data' : 'Pareggio: scegli tu la data';
+          body = '<a class="hm-act-btn is-dark" href="' + href + '">Scegli la data</a>';
+        } else if (item.kind === 'vote') {
+          var n = (ev.dateOptions || []).length;
+          who = t('{who} propone {n} date', { who: ev.createdBy || 'Qualcuno', n: n });
+          when = (item.info && item.info.voteDeadlineLabel) ? t('Si vota fino a {when}', { when: item.info.voteDeadlineLabel }) : 'Scegli quando puoi';
+          body = '<a class="hm-act-btn is-dark" href="' + href + '">Vota le date</a>';
+        } else {
+          who = t('{who} ti invita', { who: ev.createdBy || 'Qualcuno' });
+          when = item.dateISO ? SeevaData.formatDateTimeLabel(item.dateISO, ev.eventTime) : '';
+          body = '<div class="my-card-actions hm-act-row" data-event-id="' + esc(ev.id) + '" data-option-id="' + esc(item.optionId || '') + '" data-date-iso="' + esc(item.dateISO || '') + '">'
+            + '<button type="button" class="hm-act-btn is-yes" data-quick="yes">Ci sono</button>'
+            + '<button type="button" class="hm-act-btn" data-quick="maybe">Forse</button>'
+            + '<button type="button" class="hm-act-btn" data-quick="no">Non ci sono</button>'
+            + '</div>';
+        }
+        var place = '';
+        try { place = SeevaData.resolveEventLocation(ev).address || ''; } catch (err) { place = ''; }
+        return '<div class="hm-act my-card">'
+          + '<a class="hm-act-top" href="' + href + '">'
+          + '<div class="hm-act-who" data-no-i18n>' + esc(who) + '</div>'
+          + '<div class="hm-act-name" data-no-i18n>' + esc(ev.name) + '</div>'
+          + '<div class="hm-act-when">' + esc(when) + (place ? '<span class="hm-act-place" data-no-i18n> · ' + esc(place) + '</span>' : '') + '</div>'
+          + (item.kind === 'fixed' || item.kind === 'open' ? goingLine(goingCount(ev, item.optionId)) : '')
+          + '</a>'
+          + body
+          + '</div>';
+      }
+
+      function rowHTML(item) {
+        var esc = SeevaData.escapeHTML;
+        var ev = item.event;
+        var dp = SeevaData.dayParts(item.dateISO);
+        var rel = SeevaData.relativeDayWord(item.dateISO);
+        // nuovo stile: lo stato "Ci sei" e' il caso normale, si mostra solo se e' diverso
+        var status = item.myKey === 'maybe' ? '<span class="hm-row-st is-maybe">Forse</span>'
+          : item.myKey === 'organizer' ? '<span class="hm-row-st is-org">Organizzi</span>'
+          : '';
+        var dateCell = rel
+          ? '<span class="hm-row-date is-soon is-rel">' + esc(rel) + '</span>'
+          : '<span class="hm-row-date"><i class="wd">' + esc(dp.dow) + '</i><b class="dn">' + esc(dp.day) + '</b><i class="wd">' + esc(dp.mon) + '</i></span>';
+        var timeTxt = '';
+        try { timeTxt = SeevaData.formatTimeLabel(ev.eventTime) || ''; } catch (err) { timeTxt = ''; }
+        return '<a class="hm-row" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
+          + dateCell
+          + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + (timeTxt ? '<span class="hm-row-sub">' + esc(t('Alle {t}', { t: timeTxt })) + '</span>' : '') + '</span>'
+          + status + '</a>';
+      }
+
+      function undecidedRowHTML(item) {
+        var esc = SeevaData.escapeHTML;
+        var ev = item.event;
+        // nuovo stile: mese in alto e giorno a pixel, come le altre righe (niente "dal 3 gen")
+        var dateCell = '<span class="hm-row-date"></span>';
+        if (item.dateISO) {
+          var dp = SeevaData.dayParts(item.dateISO);
+          dateCell = '<span class="hm-row-date"><i class="wd">' + esc(dp.mon) + '</i><b class="dn">' + esc(dp.day) + '</b></span>';
+        }
+        return '<a class="hm-row is-undecided" href="evento.html?id=' + encodeURIComponent(ev.id) + '">'
+          + dateCell
+          + '<span class="hm-row-main"><span class="hm-row-name" data-no-i18n>' + esc(ev.name) + '</span>'
+          + '<span class="hm-row-sub">' + esc(t('Data da decidere')) + '</span></span>'
+          + '</a>'; // niente badge "Da decidere": e' gia il titolo della sezione e mangiava lo spazio al nome (Fil, 2026-12-07)
+      }
+
+      function bindSwipeDots() {
+        var sw = document.getElementById('hmSwipe');
+        var dots = document.getElementById('hmDots');
+        if (!sw || !dots) return;
+        var sync = function () {
+          var w = sw.clientWidth || 1;
+          var idx = Math.round(sw.scrollLeft / (w * 0.88));
+          Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === idx); });
+        };
+        sw.addEventListener('scroll', sync, { passive: true });
+        // dopo un aggiornamento silenzioso la striscia resta dov'era: i
+        // pallini vanno subito sulla scheda giusta, non sulla prima
+        if (sw.scrollLeft) sync();
+      }
+
+      // Risposta rapida dalle card "Da rispondere" (stessa logica di eventi.html).
+      var homeBusyMap = null;
+      homeFeed.addEventListener('click', async function (e) {
+        var piCard = e.target.closest && e.target.closest('.pi-card');
+        if (piCard) {
+          var piId = piCard.getAttribute('data-pi-id');
+          if (e.target.closest('[data-pi-no]')) {
+            var dis = piDismissed(); dis.push(piId);
+            try { localStorage.setItem('seeva:piDismissed', JSON.stringify(dis)); } catch (err) { /* ignora */ }
+            pendingInvites = pendingInvites.filter(function (p) { return p.inviteeId !== piId; });
+            if (lastFeedArgs) renderFeed(lastFeedArgs[0], lastFeedArgs[1]);
+          } else if (e.target.closest('[data-pi-yes]')) {
+            var yesBtn = e.target.closest('[data-pi-yes]'); yesBtn.disabled = true;
+            try {
+              var r = await SeevaData.claimMyInvitee(piId);
+              window.location.href = 'evento.html?id=' + encodeURIComponent(r.eventId);
+            } catch (err) {
+              yesBtn.disabled = false;
+              SeevaUI.alert(t('Non sono riuscito a collegarti') + ' (' + SeevaData.friendlyErrorMessage(err) + ').');
+            }
+          }
+          return;
+        }
+        var btn = e.target.closest && e.target.closest('[data-quick]');
+        if (!btn || homeSaving) return;
+        e.preventDefault();
+        var box = btn.closest('.my-card-actions');
+        var card = btn.closest('.my-card');
+        var eventId = box.getAttribute('data-event-id');
+        var optionId = box.getAttribute('data-option-id');
+        var dateISO = box.getAttribute('data-date-iso');
+        var key = btn.getAttribute('data-quick');
+        var ev = homeEvents.filter(function (x) { return x.id === eventId; })[0];
+        if (!ev) return;
+        if (key === 'yes' && dateISO) {
+          try {
+            if (!homeBusyMap) homeBusyMap = await SeevaData.getMyBusyDates(null);
+            var others = (homeBusyMap[dateISO] || []).filter(function (b) { return b.eventId !== eventId; });
+            var b = SeevaData.classifyBusy(others, SeevaData.formatTimeLabel(ev.eventTime));
+            var unlockKey = 'seeva:busyUnlock:' + eventId + ':' + dateISO;
+            var unlocked = false;
+            try { unlocked = localStorage.getItem(unlockKey) === '1'; } catch (err) { /* ignora */ }
+            if (b.hard.length && !unlocked) {
+              if (!await SeevaUI.ask('Quel giorno hai già ' + b.hard.map(SeevaData.busyLabel).join(', ') + '.\n\nVuoi rispondere "Ci sono" lo stesso?')) return;
+              try { localStorage.setItem(unlockKey, '1'); } catch (err) { /* ignora */ }
+            }
+          } catch (err) { /* nel dubbio non blocchiamo */ }
+        }
+        homeSaving = true;
+        var buttons = box.querySelectorAll('button');
+        buttons.forEach(function (x) { x.disabled = true; });
+        var original = btn.textContent;
+        if (key === 'yes' && window.SeevaPixel) { SeevaPixel.markDone(btn, t('Ci sei')); } else { btn.textContent = 'Salvo...'; }
+        try {
+          await SeevaData.upsertParticipant(eventId, SeevaData.getGuestName(), key === 'yes' ? [optionId] : [], [], undefined, key === 'maybe');
+        } catch (err) {
+          homeSaving = false;
+          buttons.forEach(function (x) { x.disabled = false; });
+          btn.textContent = original;
+          SeevaUI.alert('Non sono riuscito a salvare la tua risposta (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
+          return;
+        }
+        if (window.SeevaMotion) await SeevaMotion.success(btn); // ✓ sul pulsante (2026-11-02)
+        if (window.SeevaUI && window.SeevaUI.toast) {
+          window.SeevaUI.toast(key === 'yes' ? 'Ci sono ✓ — lo trovi in agenda' : key === 'maybe' ? 'Forse 🤔 — lo trovi in agenda' : 'Non ci sono');
+        }
+        if (card) card.classList.add('is-leaving');
+        window.setTimeout(async function () {
+          homeSaving = false;
+          await refreshHome();
+        }, 260);
+      });
+
+      var cancelledExtra = 0;
+      async function refreshHome(preloaded) {
+        var events;
+        if (homeSaving) return;
+        if (preloaded) {
+          events = preloaded;
+        } else {
+          try {
+            events = await SeevaData.getEvents();
+          } catch (err) {
+            // silenzioso: resta quello che c'era già in pagina — ma se c'erano
+            // ancora le sagome (nessun dato salvato) meglio dirlo; il
+            // refresh automatico riprova da solo tra poco.
+            if (homeFeed.__seevaHtml == null) {
+              homeFeed.innerHTML = '<div class="empty-hint">Non riesco a caricare i tuoi eventi. Controlla la connessione: riprovo da solo tra poco.</div>';
+            }
+            return;
+          }
+        }
+
+        // Stessa suddivisione di sempre (vedi eventi.html per la versione
+        // gemella usata lì): "waiting" = da confermare (include il pareggio,
+        // "tie", che aspetta comunque una scelta dell'organizzatore),
+        // "done" = confermati, "cancelled" = annullati. Gli eventi "passato"
+        // non contano in nessun riquadro: restano solo nell'archivio del
+        // Profilo.
+        // Nuova Home (2026-10-04): stessa funzione che usano le liste
+        // aperte dai riquadri, quindi i numeri coincidono sempre.
+        // Primo minuto (2026-12-28): con dati FRESCHI (non la cache), se l'account non ha
+        // nessun evento e non ne ha mai creato uno, la prima volta si va dritti a crearlo.
+        if (!preloaded && !events.length && !cancelledExtra) {
+          try {
+            if (SeevaData.hasAccount() && !localStorage.getItem('seeva:primoVisto') && !localStorage.getItem('seeva:haCreato') && !localStorage.getItem('seeva:guestLock')) {
+              localStorage.setItem('seeva:primoVisto', '1');
+              location.replace('crea.html?primo=1');
+              return;
+            }
+          } catch (err) { /* ignora */ }
+        }
+        homeEvents = events;
+        var mine = SeevaData.classifyMyEvents(events);
+        // Gli annullati a mano non si scaricano con la lista (2026-10-05):
+        // qui se ne chiede solo il numero, in sottofondo.
+        renderFeed(mine, mine.notGoing.length + cancelledExtra);
+        if (!preloaded) loadPendingInvites();
+        // Sincronizza calendario (solo app, solo se acceso in Profilo): allinea il calendario del telefono.
+        if (!preloaded && SeevaData.calSyncRun) { try { SeevaData.calSyncRun(events).then(function () {}, function () {}); } catch (err) { /* ignora */ } }
+        if (!preloaded && SeevaData.getCancelledCount) {
+          var activeIds = events.map(function (e) { return e.id; });
+          SeevaData.getCancelledCount(activeIds).then(function (n) {
+            if (n === cancelledExtra) return;
+            cancelledExtra = n;
+            renderFeed(SeevaData.classifyMyEvents(homeEvents), mine.notGoing.length + n);
+          }, function () { /* ignora */ });
+        }
+
+        // Pallino "hai notifiche nuove?" sulla campanella (Fil, 2026-07-17):
+        // stessa lista costruita da notifiche.html (SeevaData.buildNotifications,
+        // unica fonte di verità), confrontata con l'ultima visita salvata su
+        // questo dispositivo. Tutto "best effort": se una delle due letture in
+        // più fallisce, il pallino semplicemente non si accende, non deve mai
+        // rompere il resto della Home.
+        try {
+          var myUsernameForBell = (guestName || '').toLowerCase();
+          var eventNoticesForBell = [];
+          var pendingFriendRequestsForBell = [];
+          try { eventNoticesForBell = await SeevaData.getEventNotices(guestName); } catch (err) { /* ignora */ }
+          try { pendingFriendRequestsForBell = await SeevaData.getMyPendingFriendRequests(); } catch (err) { /* ignora */ }
+
+          var notificationsForBell = SeevaData.buildNotifications(events, eventNoticesForBell, myUsernameForBell);
+          // Fil, 2026-07-19: prima solo un pallino vuoto ("hai qualcosa"), ora
+          // il numero vero di non lette dentro — più visibile e fa capire
+          // subito quanto c'è da vedere, non solo che c'è qualcosa.
+          var unreadCount = SeevaData.countUnreadNotifications(notificationsForBell, pendingFriendRequestsForBell);
+          if (bellBadge) {
+            if (unreadCount > 0) {
+              bellBadge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+              bellBadge.style.display = '';
+            } else {
+              bellBadge.style.display = 'none';
+            }
+          }
+          // Fil, 2026-07-23: piccolo tocco in più ora che la campanella è
+          // un'icona vera (non più l'emoji 🔔) — trema leggermente quando
+          // c'è qualcosa di non letto, si ferma da sola appena letta.
+          if (homeBellEl) homeBellEl.classList.toggle('has-unread', unreadCount > 0);
+          if (window.SeevaMotion) SeevaMotion.bell(homeBellEl, unreadCount); // oscilla se ne arrivano di nuove (2026-11-02)
+
+          // Notifica arrivata proprio ora, mentre sei sulla Home (Fil,
+          // 2026-08-24): il badge presenza la mostra un attimo. Al primo
+          // giro (pagina appena aperta, notificationsForBell contiene tutta
+          // la storia pregressa) memorizziamo solo la più recente, senza far
+          // scattare l'animazione — altrimenti "lampeggerebbe" ad ogni
+          // apertura della Home anche per notifiche vecchie.
+          var newestNotif = notificationsForBell[0];
+          var newestKey = newestNotif ? [newestNotif.time, newestNotif.eventId, newestNotif.icon].join('|') : null;
+          if (!notifBellInitialized) {
+            notifBellInitialized = true;
+            lastNotifKey = newestKey;
+          } else if (newestKey && newestKey !== lastNotifKey) {
+            lastNotifKey = newestKey;
+            if (window.SeevaUI && window.SeevaUI.flashAttendanceBadge) {
+              window.SeevaUI.flashAttendanceBadge(newestNotif.text);
+            }
+          }
+        } catch (err) { /* ignora: il pallino resta semplicemente com'era */ }
+      }
+
+      // Avvio istantaneo (2026-10-05): prima disegno con l'ultima lista vista
+      // su questo telefono (zero attese), poi subito i dati freschi.
+      var instantEvents = SeevaData.getEventsInstant ? SeevaData.getEventsInstant() : null;
+      if (instantEvents) {
+        refreshHome(instantEvents);
+        refreshHome();
+      } else {
+        await refreshHome();
+      }
+      // Fil, 2026-07-22: catturato lo stop (startAutoRefresh lo ritorna già
+      // da prima) su window.__seevaUnmount, richiamato dal router SPA in
+      // script.js prima di cambiare tab — altrimenti questo timer
+      // continuerebbe a girare in background anche dopo essere andati via
+      // da Home, dato che ora cambiare tab non ricarica più la pagina.
+      window.__seevaUnmount = SeevaData.startAutoRefresh(refreshHome);
+    })();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

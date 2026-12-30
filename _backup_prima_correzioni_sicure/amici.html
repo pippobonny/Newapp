@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Amici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<!-- Pagine vicine precaricate in background (Fil, 2026-07-22): quando tocchi la barra in basso il browser le ha gia' scaricate, il salto si sente piu' veloce. Solo un suggerimento (il browser decide lui se/quando farlo, in base a rete e batteria) -- niente da rompere se lo ignora, es. Safari iOS lo supporta poco. -->
+<link rel="prefetch" href="index.html">
+<link rel="prefetch" href="eventi.html">
+<link rel="prefetch" href="crea.html">
+<link rel="prefetch" href="profilo.html">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="seeva">
+<script>
+  /* Fix navbar tagliata sull'app installata (PWA a schermo intero): su alcuni
+     Android/Chrome 100dvh non combacia col vero window.innerHeight quando
+     l'app gira standalone, e la navbar finisce a metà, sotto la gesture bar.
+     Misuriamo noi lo spazio vero e lo passiamo a style.css via --app-height.
+     Solo in standalone: in Safari normale (scheda del browser) 100dvh da solo
+     si aggiorna già correttamente quando la barra degli indirizzi si nasconde/
+     mostra, mentre un innerHeight misurato una volta e aggiornato solo su
+     resize/orientationchange restava indietro e lasciava una striscia grigia
+     sotto la tab bar (bug notato da Fil su iPhone il 2026-07-05). */
+  (function () {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', setAppHeight);
+  })();
+</script>
+</head>
+<body>
+
+  <div class="phone">
+   <div class="screen">
+    <div class="header simple">
+      <div class="header-title">I tuoi amici</div>
+    </div>
+    <!-- Fuori dall'header apposta (Fil, 2026-08-22): vedi lo stesso
+         commento in eventi.html — a.back-btn è position:absolute rispetto
+         a .screen, non all'header (troppo basso). -->
+    <a class="back-btn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 18l-6-6 6-6"></path></svg></a>
+
+    <div class="content" id="pageContent">
+      <!-- Il contenuto qui sotto viene sostituito con un messaggio bloccante
+           da questo stesso script se non hai ancora un profilo: solo chi ha
+           un account può creare liste amici (vedi commento più sotto). -->
+
+      <!-- Visibile solo se sei arrivato qui da "+ Crea una lista amici" nel
+           form di un evento (crea.html): resta finché non premi tu, così puoi
+           anche aggiungere amici alla lista prima di tornare indietro. -->
+      <div id="returnToEventBanner" style="display:none; margin-bottom:16px;">
+        <div class="share-box" style="text-align:center;">
+          <div class="share-label" style="margin-bottom:10px;">Stai creando un evento</div>
+          <div class="add-date-btn" id="returnToEventBtn" style="margin-bottom:0;">← Torna a creare l'evento</div>
+        </div>
+      </div>
+
+      <!-- Amici nuova (Fil + Virgi, 2026-10-25): prima solo liste. Ora in
+           cima la ricerca (schermata stile Instagram, SeevaUI.openPeoplePicker),
+           sotto tutti i tuoi amici e chi hai già invitato, ognuno con
+           "Invita" che apre Crea con quella persona già spuntata. Le liste
+           restano più in basso, come gruppi. -->
+      <button type="button" class="cr-search-btn" id="amSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>Cerca persone su seeva</button>
+      <div class="am-head"><span></span><button type="button" class="am-share" id="amShareBtn">+ Invita su seeva</button></div>
+      <div id="amFriends"><div class="sk-wrap" aria-hidden="true"><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div></div></div>
+
+      <div class="am-head" style="margin-top:26px;"><div class="section-title" style="margin:6px 4px 10px;">Le tue liste</div><button type="button" class="am-share" id="amNewListBtn">+ Nuova lista</button></div>
+
+      <div id="newListWrap" style="display:none;">
+      <div class="field">
+        <label>Nome della lista</label>
+        <input type="text" id="newListInput" placeholder="Es. Amici stretti">
+      </div>
+      <div class="add-date-btn" id="addListBtn">+ Crea lista</div>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+
+      <div id="listsContainer" style="margin-top:14px;"><div class="sk-wrap" aria-hidden="true"><div class="sk-card" style="padding:16px"><div class="sk-col" style="gap:12px"><span class="sk" style="width:46%;height:16px"></span><div class="sk-row" style="gap:6px"><span class="sk sk-circle" style="width:30px;height:30px"></span><span class="sk sk-circle" style="width:30px;height:30px"></span><span class="sk sk-circle" style="width:30px;height:30px"></span></div><span class="sk" style="width:30%"></span></div></div><div class="sk-card" style="padding:16px"><div class="sk-col" style="gap:12px"><span class="sk" style="width:46%;height:16px"></span><div class="sk-row" style="gap:6px"><span class="sk sk-circle" style="width:30px;height:30px"></span><span class="sk sk-circle" style="width:30px;height:30px"></span><span class="sk sk-circle" style="width:30px;height:30px"></span></div><span class="sk" style="width:30%"></span></div></div></div></div>
+    </div>
+
+    <!-- Popup di gestione di UNA lista amici: si apre cliccando "Gestisci amici" su
+         una card. Evita di dover fare una pagina html separata per ogni lista.
+         Solo un elenco di nomi ad uso tuo (Fil + Virgi, 2026-07-05): niente più
+         link di invito né conferma da parte di chi ci sta dentro.
+         Dentro .screen apposta (Fil, 2026-08-22, trovato mentre toglievo la
+         navbar): un tempo stava fuori, come sibling di .screen dentro
+         .phone — su una navigazione SPA (spaRenderView in script.js) solo
+         .screen viene rimontato, quindi arrivando qui da Home invece che
+         con un caricamento vero questo popup semplicemente non esisteva nel
+         DOM, e il primo tap su "Gestisci amici" lanciava un errore
+         (friendModalCloseBtn.addEventListener su null) — recuperato solo
+         dalla rete di sicurezza di spaRenderView, che ricaricava la pagina
+         da capo per intero, con un flash visibile. -->
+    <div class="signup-overlay" id="friendListModal" style="display:none;">
+      <div class="signup-modal" style="text-align:left; max-height:74vh; overflow-y:auto;">
+        <div class="list-header" style="margin-bottom:14px;">
+          <div class="card-title" id="friendModalTitle">Lista</div>
+          <div class="list-delete" id="friendModalCloseBtn">Chiudi ✕</div>
+        </div>
+
+        <!-- Campo di ricerca in cima al modal (Fil, 2026-07-10): con la lista
+             amici sotto, il menu a tendina dei suggerimenti account ha sempre
+             spazio libero per aprirsi, invece di restare tagliato dallo
+             scroll del modal quando il campo era in fondo, vicino alla
+             tastiera. -->
+        <div class="inline-add-row">
+          <input type="text" id="friendModalInput" placeholder="Aggiungi amico...">
+          <button type="button" id="friendModalAddBtn">+</button>
+        </div>
+        <div class="form-error" id="friendModalError"></div>
+        <div id="friendModalList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+   </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (async function () {
+      // Fil, 2026-07-22, trovato in review dopo un bug reale in test (la
+      // lista smetteva di comparire dopo qualche cambio tab, tornava solo
+      // ricaricando a mano): se te ne vai da questa tab mentre una
+      // richiesta di rete di questa pagina è ancora in corso (es. le foto
+      // profilo degli amici, più sotto), quando arriva la risposta questo
+      // script scriveva comunque sugli elementi di questa vecchia
+      // schermata — ormai spariti dal DOM (rimpiazzati da quella nuova),
+      // quindi la scrittura non si vedeva da nessuna parte, ma la vecchia
+      // richiesta restava comunque "appesa" a girare in background.
+      // "mounted" fa sì che quelle risposte tardive, quando arrivano dopo
+      // che te ne sei andato, non tocchino più nulla.
+      var mounted = true;
+      window.__seevaUnmount = function () { mounted = false; };
+
+      var pageContent = document.getElementById('pageContent');
+
+      /* Solo chi ha un profilo può creare liste amici: senza, sostituiamo il
+         form + le liste con un messaggio bloccante che invita a crearne uno.
+         Un ospite bloccato da un invito (checkAccessGate) viene invece
+         rimandato al suo evento/lista, dato che Amici non è mai un posto
+         consentito per lui. */
+      var gate = SeevaData.checkAccessGate(null);
+      if (gate.action === 'redirect') {
+        window.location.href = gate.url;
+        return;
+      }
+      if (gate.action === 'block') {
+        pageContent.innerHTML = SeevaData.accountRequiredBlockHTML(
+          'Per creare liste amici devi prima creare un profilo.'
+        );
+        return;
+      }
+
+      // 2026-10-26: senza await, amici e liste salvati si disegnano subito
+      SeevaData.renderSessionWarningIfNeeded(pageContent);
+
+
+      /* ---------- I tuoi amici + ricerca (2026-10-25) ---------- */
+      var amFriendsEl = document.getElementById('amFriends');
+      var amMe = (SeevaData.getGuestName() || '').trim().toLowerCase();
+      var amAvatars = {};
+      try { amAvatars = SeevaData.getAvatarsInstant() || {}; } catch (err) { amAvatars = {}; }
+      var amPeople = [];
+      var AM_DEFAULT_LIST = 'I miei amici';
+
+      function amBuild(lists) {
+        var map = {}, order = [];
+        function add(name, accountId, w, ev) {
+          name = (name || '').trim(); if (!name) return;
+          var k = accountId ? 'a:' + accountId : 'n:' + name.toLowerCase();
+          if (name.toLowerCase() === amMe) return;
+          if (!map[k]) { map[k] = { name: name, accountId: accountId || null, score: 0, events: 0 }; order.push(k); }
+          map[k].score += w; if (ev) map[k].events++;
+        }
+        (lists || []).forEach(function (l) { (l.friends || []).forEach(function (f) { add(f.name, f.accountId, 3); }); });
+        var evs = [];
+        try { evs = (SeevaData.getEventsInstant() || []).concat(SeevaData.getArchivedEventsInstant() || []); } catch (err) { evs = []; }
+        evs.forEach(function (ev) {
+          var seen = {};
+          (ev.invitees || []).concat(ev.participants || []).forEach(function (f) {
+            var k = (f.accountId || '') + '|' + (f.name || '').toLowerCase();
+            if (seen[k]) return; seen[k] = true;
+            if (f.accountId) add(f.name, f.accountId, 1, true);
+          });
+          if (ev.createdByAccountId) add(ev.createdBy, ev.createdByAccountId, 1, true);
+        });
+        amPeople = order.map(function (k) { return map[k]; }).sort(function (a, b) { return b.score - a.score || a.name.localeCompare(b.name); });
+      }
+
+      function amRender() {
+        if (!amFriendsEl) return;
+        // 2026-10-26: swapHTML (data.js) — al posto delle sagome la prima
+        // volta, poi aggiornamenti silenziosi (es. quando arrivano le foto)
+        // senza far rientrare di nuovo tutte le righe.
+        if (!amPeople.length) {
+          SeevaData.swapHTML(amFriendsEl, '<div class="empty-hint" style="padding:10px 0 4px;">Ancora nessuno qui. Cerca i tuoi amici qui sopra, o mandagli il link di seeva.</div>');
+          return;
+        }
+        var amChanged = SeevaData.swapHTML(amFriendsEl, '<div class="am-list">' + amPeople.slice(0, 60).map(function (p, i) {
+          var url = p.accountId ? amAvatars[p.accountId] : null;
+          var av = url ? '<img src="' + SeevaData.escapeHTML(url) + '" alt="" loading="lazy">' : SeevaData.escapeHTML((p.name.charAt(0) || '?').toUpperCase());
+          var sub = p.accountId ? '' : 'Non è ancora su seeva'; // nuovo stile: niente '4 eventi insieme', solo chi non ha ancora seeva
+          return '<div class="am-row">'
+            + '<div class="pp-av">' + av + '</div>'
+            + '<div class="pp-txt"><div class="pp-name" data-no-i18n>' + SeevaData.escapeHTML(p.name) + '</div>' + (sub ? '<div class="pp-sub">' + SeevaData.escapeHTML(sub) + '</div>' : '') + '</div>'
+            // Fil, 2026-10-25: "Invita" su chi ha già seeva confondeva. Ora
+            // chi ce l'ha -> "+ Evento" (apre Crea con lui già scelto); chi
+            // non ce l'ha -> "Invita su seeva" (manda il link dell'app).
+            + (p.accountId
+                ? '<a class="am-invite" href="crea.html?nome=' + encodeURIComponent(p.name) + '&invita=' + encodeURIComponent(p.accountId) + '">+ Evento</a>'
+                : '<button type="button" class="am-invite is-soft" data-am-share="1">Invita su seeva</button>')
+            + '</div>';
+        }).join('') + '</div>');
+        if (amChanged && window.SeevaUI) SeevaUI.refresh();
+        var need = amPeople.filter(function (p) { return p.accountId && !Object.prototype.hasOwnProperty.call(amAvatars, p.accountId); }).map(function (p) { return p.accountId; });
+        if (need.length && SeevaData.getAvatarsForAccountIds) {
+          SeevaData.getAvatarsForAccountIds(need).then(function (m) {
+            if (!mounted) return;
+            need.forEach(function (id) { amAvatars[id] = (m[id] && m[id].avatarUrl) || null; });
+            amRender();
+          }).catch(function () { /* restano le iniziali */ });
+        }
+      }
+
+      async function amRefresh() {
+        var lists = null;
+        try { lists = SeevaData.getFriendListsInstant ? SeevaData.getFriendListsInstant() : null; } catch (err) { lists = null; }
+        if (lists) { amBuild(lists); amRender(); }
+        try { lists = await SeevaData.getFriendLists(); } catch (err) { if (!lists) { amBuild([]); amRender(); } return lists; }
+        if (!mounted) return lists;
+        amBuild(lists); amRender();
+        return lists;
+      }
+      amRefresh();
+
+      document.getElementById('amSearchBtn').addEventListener('click', function () {
+        SeevaUI.openPeoplePicker({
+          title: 'Aggiungi amici',
+          known: amPeople.filter(function (p) { return p.accountId; }).map(function (p) { return { name: p.name, accountId: p.accountId, avatarUrl: amAvatars[p.accountId] || null, sub: '' }; }),
+          selected: [],
+          allowFreeName: false,
+          doneLabel: 'Aggiungi',
+          onDone: async function (sel) {
+            sel = sel.filter(function (p) { return p.accountId; });
+            if (!sel.length) return;
+            try {
+              var lists = await SeevaData.getFriendLists();
+              var target = lists.filter(function (l) { return l.name === AM_DEFAULT_LIST; })[0];
+              if (!target) target = await SeevaData.createFriendList(AM_DEFAULT_LIST);
+              var have = {};
+              (target.friends || []).forEach(function (f) { if (f.accountId) have[f.accountId] = true; });
+              for (var i = 0; i < sel.length; i++) {
+                if (have[sel[i].accountId]) continue;
+                await SeevaData.addFriendToList(target.id, sel[i].name, sel[i].accountId);
+                if (sel[i].avatarUrl) amAvatars[sel[i].accountId] = sel[i].avatarUrl;
+              }
+              if (window.SeevaUI && SeevaUI.toast) SeevaUI.toast(sel.length === 1 ? t('{name} aggiunto ai tuoi amici ✓', { name: sel[0].name }) : t('{n} amici aggiunti ✓', { n: sel.length }));
+            } catch (err) {
+              SeevaUI.alert('Non sono riuscito ad aggiungere (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.');
+            }
+            await amRefresh();
+            renderLists();
+          }
+        });
+      });
+
+      function amShare() {
+        var text = t('Organizziamo le uscite su seeva: si risponde con un tocco, senza mille messaggi nel gruppo. {url}', { url: SeevaData.SITE_URL });
+        if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { SeevaUI.toast('Messaggio copiato ✓'); });
+      }
+      document.getElementById('amShareBtn').addEventListener('click', amShare);
+      amFriendsEl.addEventListener('click', function (e) { if (e.target.closest('[data-am-share]')) amShare(); });
+
+      var listsContainer = document.getElementById('listsContainer');
+      var newListInput = document.getElementById('newListInput');
+      // nuovo stile: il modulo "nuova lista" compare solo toccando "+ Nuova lista"
+      document.getElementById('amNewListBtn').addEventListener('click', function () {
+        var w = document.getElementById('newListWrap');
+        w.style.display = w.style.display === 'none' ? '' : 'none';
+        if (w.style.display !== 'none') newListInput.focus();
+      });
+      var addListBtn = document.getElementById('addListBtn');
+      var formError = document.getElementById('formError');
+
+      /* ---------- ritorno a crea.html dopo "+ Crea una lista amici" ---------- */
+      var RETURN_FLAG_KEY = 'seeva:returnToEventCreation';
+      var JUST_CREATED_LIST_KEY = 'seeva:justCreatedListId';
+      var returningToEvent = false;
+      try { returningToEvent = sessionStorage.getItem(RETURN_FLAG_KEY) === '1'; } catch (err) { /* ignora */ }
+
+      if (returningToEvent) {
+        document.getElementById('returnToEventBanner').style.display = '';
+        document.getElementById('returnToEventBtn').addEventListener('click', function () {
+          try { sessionStorage.removeItem(RETURN_FLAG_KEY); } catch (err) { /* ignora */ }
+          try { sessionStorage.setItem('cs-nav-direction', 'backward'); } catch (err) { /* ignora */ }
+          var screen = document.querySelector('.screen');
+          if (screen) screen.classList.add('slide-out-right');
+          window.setTimeout(function () { window.location.href = 'crea.html'; }, 160);
+        });
+      }
+
+      var friendListModal = document.getElementById('friendListModal');
+      var friendModalTitle = document.getElementById('friendModalTitle');
+      var friendModalList = document.getElementById('friendModalList');
+      var friendModalInput = document.getElementById('friendModalInput');
+      var friendModalAddBtn = document.getElementById('friendModalAddBtn');
+      var friendModalError = document.getElementById('friendModalError');
+      var friendModalCloseBtn = document.getElementById('friendModalCloseBtn');
+
+      // Suggerimenti username+foto mentre scrivi (documento "ci-siamo-omonimi.pdf",
+      // Opzione A, Fil 2026-07-07): se scegli un suggerimento, il collegamento
+      // resta per sempre su questo amico (vedi addFriendFromInput più sotto).
+      // Cliccare un suggerimento aggiunge subito l'amico (Fil, 2026-07-10),
+      // niente più "+" da premere dopo.
+      var friendModalSearch = null;
+      if (window.SeevaUI && SeevaUI.attachAccountSearch) {
+        friendModalSearch = SeevaUI.attachAccountSearch(friendModalInput, function () { addFriendFromInput(); });
+      }
+
+      var currentLists = [];
+      var listsLoadedOnce = false; // 2026-10-24: vedi renderLists
+      var openListId = null;
+
+      function friendsSummary(friends) {
+        if (!friends.length) return 'Nessun amico ancora';
+        return friends.length === 1 ? t('1 amico') : t('{n} amici', { n: friends.length });
+      }
+
+      // Stessa palette di evento.html/attendee-bubble, qui ruotata per
+      // posizione dentro la card invece che fissa: due liste non hanno mai
+      // gli stessi colori nella stessa combinazione (Fil, 2026-07-19 — prima
+      // c'era una sola iconcina grigia uguale per tutte le liste, "sembrava
+      // vuoto/asettico"). Colori pieni, non più gradienti (Fil, 2026-08-23,
+      // trovato in un giro di controllo generale: era rimasto un sistema di
+      // 4 gradienti scritto qui a mano, mai toccato dal restyling perché non
+      // vive nel CSS — stesso principio "colore pieno, niente sfumature"
+      // applicato dappertutto in giro per l'app).
+      var AVATAR_COLORS = ['#3F7D5C', '#2B5E44', '#6DB88E', '#E3A82B'];
+
+      // Foto vera solo per amici "collegati" (linkStatus accepted + account_id,
+      // stesso criterio di renderModalContent/friendAvatarCache qui sotto);
+      // per tutti gli altri, cerchio con l'iniziale su sfondo a colore pieno.
+      function friendAvatarBubbleHTML(friend, colorIndex, extraClass) {
+        var initial = (friend.name || '?').trim().charAt(0).toUpperCase() || '?';
+        var avatarUrl = (friend.linkStatus === 'accepted' && friend.accountId) ? friendAvatarCache[friend.accountId] : null;
+        var color = AVATAR_COLORS[colorIndex % AVATAR_COLORS.length];
+        var inner = avatarUrl
+          ? '<img src="' + SeevaData.escapeHTML(avatarUrl) + '" alt="" loading="lazy">'
+          : SeevaData.escapeHTML(initial);
+        var bgStyle = avatarUrl ? '' : ' style="background:' + color + ';"';
+        return '<div class="friend-list-avatar' + (extraClass ? ' ' + extraClass : '') + '"' + bgStyle + '>' + inner + '</div>';
+      }
+
+      function friendListCardHTML(list, listIndex) {
+        var friends = list.friends || [];
+        var shown = friends.slice(0, 3);
+        var extra = friends.length - shown.length;
+        var avatarsHTML = shown.map(function (f, fi) { return friendAvatarBubbleHTML(f, listIndex + fi); }).join('')
+          + (extra > 0 ? '<div class="friend-list-avatar friend-list-avatar-more">+' + extra + '</div>' : '');
+
+        return ''
+          + '<div class="card reveal friend-list-card" data-manage-list="' + list.id + '">'
+          + '<div class="friend-list-card-top">'
+          + '<div class="friend-list-card-name">' + SeevaData.escapeHTML(list.name) + '</div>'
+          + '<div class="list-delete" data-delete-list="' + list.id + '">✕</div>'
+          + '</div>'
+          + '<div>'
+          + (friends.length ? '<div class="friend-list-avatars">' + avatarsHTML + '</div>' : '')
+          + '<div class="card-date friend-list-card-count">' + friendsSummary(friends) + '</div>'
+          + '</div>'
+          + '</div>';
+      }
+
+      async function renderLists() {
+        formError.textContent = '';
+        // 2026-10-24 (velocità): niente "Caricamento..." se il telefono ha
+        // già le liste dell'ultima volta: si disegnano subito, poi si
+        // aggiornano qui sotto coi dati veri. Solo se la pagina è ancora
+        // vuota (dopo un'aggiunta/rimozione si lascia quello che c'è).
+        var instantLists = (!listsLoadedOnce && SeevaData.getFriendListsInstant) ? SeevaData.getFriendListsInstant() : null;
+        if (instantLists && instantLists.length) {
+          SeevaData.swapHTML(listsContainer, instantLists.map(friendListCardHTML).join(''));
+          if (window.SeevaUI) window.SeevaUI.refresh();
+        }
+        // 2026-10-26: niente più "Caricamento...": senza dati salvati
+        // restano le sagome grigie dell'HTML finché non arrivano le liste.
+
+        var lists;
+        try {
+          lists = await SeevaData.getFriendLists();
+        } catch (err) {
+          listsContainer.__seevaHtml = null;
+          listsContainer.innerHTML = '<div class="empty-hint">Non riesco a caricare le liste (' + SeevaData.escapeHTML(SeevaData.friendlyErrorMessage(err)) + ').</div>';
+          return;
+        }
+
+        currentLists = lists;
+        listsLoadedOnce = true;
+
+        if (!lists.length) {
+          listsContainer.__seevaHtml = null;
+          listsContainer.innerHTML = '<div class="empty-hint">Non hai ancora nessuna lista.<br>Creane una qui sopra.</div>';
+        } else {
+          // 2026-10-24: se è identico a quanto già disegnato coi dati
+          // salvati, non si ridisegna (niente animazione rifatta).
+          var freshHtml = lists.map(friendListCardHTML).join('');
+          SeevaData.swapHTML(listsContainer, freshHtml);
+
+          // Foto degli amici collegati per le card appena disegnate: stesso
+          // friendAvatarCache usato dal popup "Gestisci amici", così se il
+          // popup era già stato aperto una volta non richiediamo di nuovo le
+          // stesse foto. Se una foto arriva dopo il primo giro, si ridisegna
+          // solo la griglia (non tutta la pagina).
+          var neededIds = [];
+          lists.forEach(function (list) {
+            (list.friends || []).forEach(function (f) {
+              if (f.linkStatus === 'accepted' && f.accountId && !(f.accountId in friendAvatarCache) && neededIds.indexOf(f.accountId) === -1) {
+                neededIds.push(f.accountId);
+              }
+            });
+          });
+          if (neededIds.length && window.SeevaData && SeevaData.getAvatarsForAccountIds) {
+            SeevaData.getAvatarsForAccountIds(neededIds).then(function (avatarMap) {
+              if (!mounted) return; // te ne sei già andato da questa tab, vedi sopra
+              neededIds.forEach(function (id) {
+                friendAvatarCache[id] = (avatarMap[id] && avatarMap[id].avatarUrl) || null;
+              });
+              SeevaData.swapHTML(listsContainer, lists.map(friendListCardHTML).join(''));
+              if (window.SeevaUI) window.SeevaUI.refresh();
+            }).catch(function () { /* niente foto, restano le iniziali: non blocca nulla */ });
+          }
+        }
+
+        // se il popup di gestione lista è già aperto, aggiorna anche quello con i dati freschi
+        if (openListId) {
+          var stillOpen = currentLists.filter(function (l) { return l.id === openListId; })[0];
+          if (stillOpen) {
+            renderModalContent(stillOpen);
+          } else {
+            closeFriendModal();
+          }
+        }
+
+        // rianima/rende cliccabile il contenuto appena creato
+        if (window.SeevaUI) window.SeevaUI.refresh();
+      }
+
+      // Cache locale { accountId: avatarUrl|null }, così non richiediamo di
+      // nuovo la stessa foto ogni volta che la lista si ridisegna (succede
+      // spesso: dopo ogni aggiunta/rimozione amico si passa da loadLists()).
+      // 2026-10-24: si parte dalle foto già viste sul telefono (un giorno),
+      // così le bolle compaiono subito con la foto e non con l'iniziale.
+      var friendAvatarCache = (SeevaData.getAvatarsInstant && SeevaData.getAvatarsInstant()) || {};
+
+      function renderModalContent(list) {
+        friendModalTitle.textContent = list.name;
+
+        if (!list.friends.length) {
+          friendModalList.innerHTML = '<div class="empty-hint" style="padding:14px 0;">Nessun amico ancora.<br>Aggiungine uno qui sotto.</div>';
+          return;
+        }
+
+        friendModalList.innerHTML = list.friends.map(function (f) {
+          // "Amicizia vera" (Fil, 2026-07-12): scegliere un account dai
+          // suggerimenti username+foto non collega più subito — parte una
+          // richiesta, il destinatario deve accettarla lui da Notifiche.
+          // Solo dopo (linkStatus 'accepted') si vede la foto vera; mentre è
+          // in attesa si vede un indicatore diverso, non ancora "collegato".
+          var linkedMarker = '';
+          if (f.linkStatus === 'accepted' && f.accountId) {
+            var avatarUrl = friendAvatarCache[f.accountId];
+            var initial = (f.name.trim().charAt(0) || '?').toUpperCase();
+            linkedMarker = avatarUrl
+              ? '<span class="linked-mini-avatar" title="Amicizia confermata"><img src="' + SeevaData.escapeHTML(avatarUrl) + '" alt="" loading="lazy"></span>'
+              : '<span class="linked-mini-avatar" title="Amicizia confermata">' + SeevaData.escapeHTML(initial) + '</span>';
+          } else if (f.linkStatus === 'pending') {
+            linkedMarker = '<span class="linked-mini-avatar" style="background:var(--butter-soft); color:var(--ink);" title="In attesa che confermi lui/lei"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="11" height="11"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg></span>';
+          }
+          return ''
+            + '<div class="settings-row" style="margin-bottom:8px;">'
+            + '<div class="left" style="display:flex; align-items:center; min-width:0;">' + linkedMarker + '<span class="friend-row-name">' + SeevaData.escapeHTML(f.name) + '</span></div>'
+            + '<span class="friend-remove" data-remove-friend="' + f.id + '">✕</span>'
+            + '</div>';
+        }).join('');
+
+        var missingIds = list.friends
+          .filter(function (f) { return f.linkStatus === 'accepted'; })
+          .map(function (f) { return f.accountId; })
+          .filter(function (id) { return id && !(id in friendAvatarCache); });
+        if (missingIds.length && window.SeevaData && SeevaData.getAvatarsForAccountIds) {
+          SeevaData.getAvatarsForAccountIds(missingIds).then(function (avatarMap) {
+            if (!mounted) return; // te ne sei già andato da questa tab, vedi sopra
+            missingIds.forEach(function (id) {
+              friendAvatarCache[id] = (avatarMap[id] && avatarMap[id].avatarUrl) || null;
+            });
+            if (openListId === list.id) renderModalContent(list);
+          }).catch(function () { /* niente foto, resta l'iniziale: non blocca nulla */ });
+        }
+      }
+
+      function openFriendModal(listId) {
+        var list = currentLists.filter(function (l) { return l.id === listId; })[0];
+        if (!list) return;
+        openListId = listId;
+        friendModalInput.value = '';
+        friendModalError.textContent = '';
+        renderModalContent(list);
+        friendListModal.style.display = '';
+      }
+
+      function closeFriendModal() {
+        openListId = null;
+        friendListModal.style.display = 'none';
+      }
+
+      addListBtn.addEventListener('click', async function () {
+        var name = newListInput.value.trim();
+        if (!name) {
+          formError.textContent = 'Scrivi un nome per la lista.';
+          return;
+        }
+        var newList;
+        try {
+          newList = await SeevaData.createFriendList(name);
+        } catch (err) {
+          formError.textContent = 'Non sono riuscito a creare la lista (' + SeevaData.friendlyErrorMessage(err) + ').';
+          return;
+        }
+        // se stai tornando a un evento in bozza, ricorda quale lista hai appena
+        // creato: crea.html la preseleziona da sola quando torni indietro
+        if (returningToEvent && newList) {
+          try { sessionStorage.setItem(JUST_CREATED_LIST_KEY, newList.id); } catch (err) { /* ignora */ }
+        }
+        newListInput.value = '';
+        await renderLists();
+        // Fil, 2026-07-05: appena crei la lista si apre subito il popup per
+        // aggiungere amici, invece di doverlo riaprire tu da "Gestisci amici".
+        if (newList) {
+          openFriendModal(newList.id);
+          // fumetto "una volta sola" (Fil, 2026-07-07): solo qui, appena crei
+          // una lista, è il momento giusto per spiegare cos'è — non prima,
+          // quando la lista ancora non esiste. Sparisce appena tocchi il
+          // campo per aggiungere il primo amico (a quel punto arriva anche
+          // il fumetto di SeevaUI.attachAccountSearch, in sequenza).
+          if (window.SeevaUI && SeevaUI.showOnceHint) {
+            SeevaUI.showOnceHint('friendListConcept', friendModalList.parentElement,
+              'Una lista amici è solo un elenco di nomi pronti da riusare: non invita nessuno adesso, serve solo per compilare più in fretta i prossimi eventi.',
+              friendModalInput, ['focus']);
+          }
+        }
+      });
+
+      listsContainer.addEventListener('click', async function (e) {
+        // closest(), non e.target diretto (Fil, 2026-07-19): ora tutta la
+        // card apre "Gestisci amici", quindi e.target è quasi sempre un
+        // elemento dentro la card (il nome, gli avatar...) e non la card
+        // stessa. La ✕ va controllata per prima e con un return, altrimenti
+        // cliccarla aprirebbe anche il popup di gestione (è annidata dentro
+        // la card che ha data-manage-list).
+        var deleteEl = e.target.closest('[data-delete-list]');
+        if (deleteEl) {
+          var deleteListId = deleteEl.getAttribute('data-delete-list');
+          if (await SeevaUI.ask('Eliminare questa lista di amici?')) {
+            try {
+              await SeevaData.deleteFriendList(deleteListId);
+            } catch (err) {
+              formError.textContent = 'Non sono riuscito a eliminare la lista (' + SeevaData.friendlyErrorMessage(err) + ').';
+              return;
+            }
+            renderLists();
+          }
+          return;
+        }
+
+        var manageEl = e.target.closest('[data-manage-list]');
+        if (manageEl) {
+          openFriendModal(manageEl.getAttribute('data-manage-list'));
+        }
+      });
+
+      friendModalCloseBtn.addEventListener('click', closeFriendModal);
+
+      // click fuori dalla card (sullo sfondo scuro) chiude il popup
+      friendListModal.addEventListener('click', function (e) {
+        if (e.target === friendListModal) closeFriendModal();
+      });
+
+      // Estratta in una funzione a sé (non solo il click del "+") perché la
+      // richiama anche SeevaUI.attachAccountSearch qui sotto: cliccare un
+      // profilo trovato nel menu di ricerca deve aggiungerlo subito, senza
+      // dover premere "+" un'altra volta (Fil, 2026-07-10).
+      async function addFriendFromInput() {
+        var name = friendModalInput.value.trim();
+        if (!name) {
+          friendModalError.textContent = 'Scrivi un nome.';
+          return;
+        }
+        friendModalError.textContent = '';
+
+        // Se il testo combacia ancora con un suggerimento scelto (username+foto),
+        // il collegamento resta sull'amico per sempre (Fil, 2026-07-07) — vedi
+        // SeevaUI.attachAccountSearch: si annulla da solo se modifichi il testo.
+        var linkedAccountId = (friendModalInput.dataset.linkedUsername === name)
+          ? (friendModalInput.dataset.linkedAccountId || null)
+          : null;
+
+        try {
+          await SeevaData.addFriendToList(openListId, name, linkedAccountId);
+        } catch (err) {
+          friendModalError.textContent = 'Non sono riuscito ad aggiungere l\'amico (' + SeevaData.friendlyErrorMessage(err) + ').';
+          return;
+        }
+        friendModalInput.value = '';
+        delete friendModalInput.dataset.linkedAccountId;
+        delete friendModalInput.dataset.linkedUsername;
+        renderLists();
+      }
+
+      // Prima di aggiungere aspetta che la ricerca account per il nome
+      // scritto sia finita (Fil, 2026-07-13): scrivendo veloce e premendo
+      // subito Invio/+, senza questa attesa il suggerimento non fa in tempo
+      // ad arrivare e l'amico finisce aggiunto "a vuoto" anche se quella
+      // persona è già registrata. Il pulsante mostra "···" nel frattempo,
+      // di solito per una frazione di secondo.
+      async function triggerAddFriend() {
+        if (!friendModalSearch) { addFriendFromInput(); return; }
+        var originalLabel = friendModalAddBtn.textContent;
+        friendModalAddBtn.disabled = true;
+        friendModalAddBtn.textContent = '···';
+        try {
+          // La ricerca vera spesso torna in una manciata di decine di
+          // millisecondi: troppo veloce per accorgersi che il pulsante si
+          // è davvero disabilitato (Fil, 2026-07-13, dopo aver provato dal
+          // telefono: "il + rimane sempre cliccabile"). Un minimo di attesa
+          // visibile (non finta: la ricerca corre comunque in parallelo)
+          // rende chiaro che sta succedendo qualcosa.
+          await Promise.all([friendModalSearch.flush(), new Promise(function (r) { window.setTimeout(r, 450); })]);
+        } finally {
+          friendModalAddBtn.disabled = false;
+          friendModalAddBtn.textContent = originalLabel;
+        }
+        addFriendFromInput();
+      }
+
+      friendModalAddBtn.addEventListener('click', triggerAddFriend);
+
+      friendModalInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); triggerAddFriend(); }
+      });
+
+      friendModalList.addEventListener('click', async function (e) {
+        var removeFriendId = e.target.getAttribute('data-remove-friend');
+        if (removeFriendId) {
+          try {
+            await SeevaData.removeFriendFromList(openListId, removeFriendId);
+          } catch (err) {
+            friendModalError.textContent = 'Non sono riuscito a rimuovere l\'amico (' + SeevaData.friendlyErrorMessage(err) + ').';
+            return;
+          }
+          renderLists();
+        }
+      });
+
+      renderLists();
+    })();
+  </script>
+</body>
+</html>
