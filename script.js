@@ -346,6 +346,13 @@
     }
   };
 
+  /* Rete di sicurezza (30/12): se per qualunque motivo il contenitore .phone viene fatto scorrere (scrollIntoView, focus...), si rimette a posto.
+     Sul Samsung l'intera pagina saliva sotto la barra di stato e il banner nero finiva sopra l'ora. */
+  document.addEventListener('scroll', function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains('phone') && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; }
+  }, true);
+
   function initTabbar() {
     if (!isSpaFile(currentFile())) return;
     var phone = document.querySelector('.phone');

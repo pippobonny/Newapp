@@ -155,6 +155,7 @@ a { text-decoration: none; color: inherit; }
   border-radius: 40px;
   box-shadow: var(--shadow);
   overflow: hidden;
+  overflow: clip; /* clip: nemmeno scrollIntoView puo' spostarlo (30/12: l'intera pagina saliva sotto la barra di stato) */
   position: relative;
   border: 8px solid #2b2924;
   display: flex;
@@ -6683,3 +6684,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-colo
 
 /* campo Ora vuoto: dice dove toccare (come la data) */
 .cr-time-hint { position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font: 400 18px/1.2 'Inter', sans-serif; pointer-events: none; }
+
+/* "Non ci sono in nessuna data": non deve toccare la linea tratteggiata sotto (visto sul Samsung) */
+#neverAvailableBtn { display: inline-block; padding: 8px 10px 20px; }
