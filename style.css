@@ -22,9 +22,10 @@
      PRESCINDERE dal tema, non per il testo. */
   --surface-dark: #101411;
   --mint: #3F7D5C;
+  --bar-space: 120px; /* spazio sotto il contenuto per barra in basso + tasto Continua: cambiare solo qui */
   --mint-soft: #E1EFE6;
-  --peach: #3F7D5C;
-  --peach-soft: #E1EFE6;
+  --peach: var(--mint); /* alias di --mint: cambiare solo --mint */
+  --peach-soft: var(--mint-soft);
   /* Arancione scuro per TESTI e pulsanti con scritta (analisi design
      2026-11-05): l'arancione #3F7D5C su crema si leggeva poco (contrasto
      2,5). Stesso tono, più scuro; #3F7D5C resta per sfondi, icone,
@@ -62,7 +63,7 @@
      diventano più chiari, altrimenti viola/rosso scuri su sfondo scuro non
      si leggono (2026-10-04). Per gli sfondi resta --lavender/--cancel. */
   --lavender-ink: #2B5E44;
-  --cancel-ink: #BC4749;
+  --cancel-ink: #A33436; /* era #BC4749: 3,9:1 su --cancel-soft, ora 5,2:1 (AA) */
 }
 
 /* Dark mode (Fil, 2026-07-21): segue il tema di sistema, nessun tasto/opzione
@@ -80,7 +81,7 @@
     --accent-ink: #4A8F6A;
     --accent-text: #7FC49F;
     --mint: #4A8F6A;
-    --peach: #4A8F6A;
+    --peach: var(--mint);
     --track-soft: #2C342E;
     --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
   }
@@ -3863,7 +3864,7 @@ a.notif-item:active { background: var(--track-soft); }
 @media (prefers-color-scheme: dark) {
   :root {
     --mint-soft: #1F3A2B;
-    --peach-soft: #1F3A2B;
+    --peach-soft: var(--mint-soft);
     --butter-soft: #3A3216;
     --lavender-soft: #22302A;
     --sky-soft: #243629;
@@ -6081,7 +6082,7 @@ html[lang="en"] .event-info-row::before { content: 'Where'; }
 .cr-section .field label { color: var(--ink-soft); }
 .cr-extras .cr-sub { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--ink-soft); font-weight: 600; }
 .cr-x { font-size: 14.5px; padding: 9px 14px; }
-#crNextBtn, #createEventBtn { position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
+#crNextBtn, #createEventBtn { position: sticky; bottom: calc(var(--bar-space, 92px) - 28px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
 .phone.has-tabbar #pageTitle { display: none; }
 .cr-section { border-top: 0 !important; padding-top: 0 !important; margin-top: 0 !important; }
 .cr-section + .cr-section { margin-top: 0; }
@@ -6268,7 +6269,7 @@ body:has(input:focus, textarea:focus, select:focus) #createEventBtn { position: 
 .cr-section .date-typed input.date-typed-text.has-error { border-bottom-color: var(--err) !important; color: var(--err); }
 
 /* Crea: i tasti non galleggiano piu' (coprivano righe e chip, Fil 29/12): stanno in fondo ai contenuti, con spazio sopra la barra */
-#crNextBtn, #createEventBtn { position: static !important; box-shadow: none !important; margin-top: 22px; margin-bottom: 120px; }
+#crNextBtn, #createEventBtn { position: static !important; box-shadow: none !important; margin-top: 22px; margin-bottom: calc(var(--bar-space, 92px) + env(safe-area-inset-bottom, 0px)); }
 
 
 /* ===== Apertura/chiusura evento semplice (dal video di Fil: schede sovrapposte, scatti) =====
@@ -6419,3 +6420,13 @@ html[data-page="notifiche.html"] .expense-accordion-title { font: 700 17px 'Inte
 html[data-page="notifiche.html"] .expense-accordion-subtitle { font: 500 14px 'Inter', sans-serif; color: var(--ink-soft); }
 html[data-page="notifiche.html"] .expense-accordion-chevron { font-size: 16px; color: var(--ink-soft); }
 html[data-page="notifiche.html"] .header-title { font-size: 28px; }
+
+/* Correzioni sicure da audit Muse (2026-12-30): tocchi >= 44px, testi >= 11px.
+   Solo misure, nessun cambio di aspetto. */
+.pill { font-size: 13px; padding: 12px 16px; min-height: 44px; display: inline-flex; align-items: center; }
+.cal-nav { width: 44px; height: 44px; }
+a.back-btn { height: 44px; min-width: 44px; }
+.seeva-tabbar .nav-label { font-size: 11.5px; }
+.seeva-tabbar .nav-item { min-height: 44px; }
+.hm-cal-d { min-height: 52px; }
+.cal-day { min-height: 44px; }

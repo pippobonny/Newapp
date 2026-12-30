@@ -82,7 +82,7 @@ await walk(SRC);
 console.log('Build ok: html/js/css da ' + Math.round(before / 1024) + ' KB a ' + Math.round(after / 1024) + ' KB');
 
 /* ---------- 2026-10-26 (Fil: "super veloce") ----------
-   1) Caratteri (Inter, Fraunces) e libreria Supabase serviti dal sito
+   1) Caratteri (Inter) e libreria Supabase serviti dal sito
       stesso, come già nell'app Android: niente più Google Fonts e jsdelivr,
       due collegamenti in meno a ogni prima apertura (chi apre un invito da
       WhatsApp vede la pagina prima).
@@ -93,8 +93,7 @@ const VENDOR = path.join(OUT, 'vendor');
 await fs.mkdir(path.join(VENDOR, 'fonts'), { recursive: true });
 await fs.copyFile(path.join(NM, '@supabase/supabase-js/dist/umd/supabase.js'), path.join(VENDOR, 'supabase.js'));
 const FONTS = [
-  { pkg: '@fontsource/inter', weights: [400, 500, 600, 700] },
-  { pkg: '@fontsource/fraunces', weights: [500, 600, 700] }
+  { pkg: '@fontsource/inter', weights: [400, 500, 600, 700] }
 ];
 let fontCss = '';
 const fontFiles = [];
@@ -112,8 +111,7 @@ for (const f of FONTS) {
   }
 }
 await fs.writeFile(path.join(VENDOR, 'fonts.css'), await minifyCSS(fontCss, 'vendor/fonts.css'));
-const PRELOAD = '<link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>'
-  + '<link rel="preload" href="vendor/fonts/fraunces-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>';
+const PRELOAD = '<link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>';
 
 const pages = (await fs.readdir(OUT)).filter((f) => f.endsWith('.html'));
 for (const f of pages) {
