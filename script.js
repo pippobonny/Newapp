@@ -3398,7 +3398,7 @@
     input.classList.add('has-error');
     input.setAttribute('aria-invalid', 'true');
     var m = document.createElement('div');
-    m.className = 'field-err';
+    m.className = 'field-err'; m.setAttribute('role', 'alert');
     m.setAttribute('role', 'alert');
     m.textContent = (window.t ? window.t(msg) : msg);
     var anchor = input.nextElementSibling && input.nextElementSibling.classList && input.nextElementSibling.classList.contains('field-hint') ? input.nextElementSibling : input;

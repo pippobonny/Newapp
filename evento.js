@@ -1962,7 +1962,7 @@
           + '<div class="info-tile-body">'
           + '<div class="info-tile-label">Dove</div>'
           + '<div class="info-tile-value">' + (hideLeadingLocation ? 'Luogo ancora da decidere' : SeevaData.escapeHTML(resolvedLocation.address)) + '</div>'
-          + (locationNotConfirmedYet && !hideLeadingLocation ? '<div style="font-size:11px; color:var(--ink-soft); margin-top:1px;">Il posto più votato, non ancora confermato</div>' : '')
+          + (locationNotConfirmedYet && !hideLeadingLocation ? '<div style="font-size:12px; color:var(--ink-soft); margin-top:1px;">Il posto più votato, non ancora confermato</div>' : '')
           + '</div>';
         // Riga "Dove" dentro la card unica Quando/Dove (Fil, 2026-10-26).
         var whereRowInner = ''
