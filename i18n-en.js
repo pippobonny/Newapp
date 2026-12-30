@@ -416,6 +416,7 @@
  "Nota per gli altri, es. orario di arrivo (facoltativo)": "Note for the others, e.g. arrival time (optional)",
  "Notifiche": "Notifications",
  "Non sono riuscito ad aggiungere la spesa «{name}»: aggiungila dall'evento": "Couldn't add the expense “{name}”: add it from the event",
+ "Caricamento in corso…": "Loading…",
  "Notifiche attivate ✓": "Notifications on ✓",
  "Ognuno segna cosa spende, seeva fa i conti.": "Everyone logs what they spend, seeva does the maths.",
  "Ognuno sceglie cosa portare.": "Everyone picks what to bring.",

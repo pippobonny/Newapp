@@ -6687,3 +6687,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-colo
 
 /* "Non ci sono in nessuna data": non deve toccare la linea tratteggiata sotto (visto sul Samsung) */
 #neverAvailableBtn { display: inline-block; padding: 8px 10px 20px; }
+
+/* Caricamento della pagina evento: puntini che si muovono + scritta, al centro (30/12). Anche con le animazioni di sistema spente resta un respiro dolce. */
+.ev-loading { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 55vh; color: var(--ink-soft); }
+.ev-loading .px-wave { padding: 6px 0; }
+.ev-loading-text { font: 500 15px 'Inter', sans-serif; letter-spacing: .01em; animation: evPulse 1.6s ease-in-out infinite; }
+@keyframes evPulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ev-loading .px-wave i { animation: evPulse 1.4s ease-in-out infinite; animation-delay: calc(var(--k) * 60ms); } }
