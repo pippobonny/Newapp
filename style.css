@@ -6587,3 +6587,65 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 .pp-addrow { margin-top: 10px; padding-top: 8px; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
 .pp-av-free { font-weight: 700; }
 .pp-book-btn svg { flex: none; }
+
+
+/* Schermata che esce (SPA): perde gli id e con loro le regole #id. Copie con data-ghost-id (specificita alta) cosi non cambia aspetto mentre esce. Generato 2026-12-30. */
+[data-ghost-id="eventPhotoEmoji"][data-ghost-id="eventPhotoEmoji"][data-ghost-id="eventPhotoEmoji"][data-ghost-id="eventPhotoEmoji"][data-ghost-id="eventPhotoEmoji"][data-ghost-id="eventPhotoEmoji"] {
+  font-size: 28px;
+  line-height: 1;
+}
+[data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+[data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"] > .empty-hint {
+  grid-column: 1 / -1;
+}
+.expense-desc-row input[data-ghost-id="expenseDescInput"][data-ghost-id="expenseDescInput"][data-ghost-id="expenseDescInput"][data-ghost-id="expenseDescInput"][data-ghost-id="expenseDescInput"][data-ghost-id="expenseDescInput"] {
+  flex: 1;
+  min-width: 0;
+}
+[data-ghost-id="dateRowList"][data-ghost-id="dateRowList"][data-ghost-id="dateRowList"][data-ghost-id="dateRowList"][data-ghost-id="dateRowList"][data-ghost-id="dateRowList"] .date-row:only-child .remove-date { display: none; }
+html.seeva-native:not(.seeva-google-native) [data-ghost-id="googleSignInBtn"][data-ghost-id="googleSignInBtn"][data-ghost-id="googleSignInBtn"][data-ghost-id="googleSignInBtn"][data-ghost-id="googleSignInBtn"][data-ghost-id="googleSignInBtn"] { display: none !important; }
+html.seeva-native:not(.seeva-ios):not(.seeva-google-native) [data-ghost-id="googleSignInWrap"][data-ghost-id="googleSignInWrap"][data-ghost-id="googleSignInWrap"][data-ghost-id="googleSignInWrap"][data-ghost-id="googleSignInWrap"][data-ghost-id="googleSignInWrap"] { display: none !important; }
+[data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"] { display: none; }
+html.seeva-ios [data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"] {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; margin: 0; background: #000; color: #fff; box-shadow: none;
+}
+[data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"] .option-tile-grid { display: none !important; }
+[data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"][data-ghost-id="crMoreOptions"] > .field { margin-top: 6px; }
+.event-hero [data-ghost-id="eventPhotoImg"][data-ghost-id="eventPhotoImg"][data-ghost-id="eventPhotoImg"][data-ghost-id="eventPhotoImg"][data-ghost-id="eventPhotoImg"][data-ghost-id="eventPhotoImg"] { margin-bottom: 14px !important; height: 180px !important; }
+[data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"] > .sk-wrap { display: contents; }
+[data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"][data-ghost-id="listsContainer"] > .sk-wrap > .sk-card { aspect-ratio: 1; margin-bottom: 0; }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-swipe-wrap { background: var(--card); border-radius: 14px; margin-bottom: 6px; }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-row-card { padding: 11px 12px; border-bottom: none; }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-row-card.is-mine { background: var(--mint-soft); }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-row-meta { font-size: 12px; }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-row-text { flex: 1; min-width: 0; }
+[data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"][data-ghost-id="itemsSheetBody"] .item-row-card { transition: background .25s ease; }
+html.seeva-ios .auth-alt-row [data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"][data-ghost-id="appleSignInBtn"] { width: 58px; height: 58px; min-width: 58px; padding: 0; margin: 0; border-radius: 18px; background: #000; color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+html.cr-first [data-ghost-id="crWhereField"][data-ghost-id="crWhereField"][data-ghost-id="crWhereField"][data-ghost-id="crWhereField"][data-ghost-id="crWhereField"][data-ghost-id="crWhereField"], html.cr-first [data-ghost-id="crTimeField"][data-ghost-id="crTimeField"][data-ghost-id="crTimeField"][data-ghost-id="crTimeField"][data-ghost-id="crTimeField"][data-ghost-id="crTimeField"], html.cr-first [data-ghost-id="crDecideSeg"][data-ghost-id="crDecideSeg"][data-ghost-id="crDecideSeg"][data-ghost-id="crDecideSeg"][data-ghost-id="crDecideSeg"][data-ghost-id="crDecideSeg"], html.cr-first [data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"], html.cr-first [data-ghost-id="addDateBtn"][data-ghost-id="addDateBtn"][data-ghost-id="addDateBtn"][data-ghost-id="addDateBtn"][data-ghost-id="addDateBtn"][data-ghost-id="addDateBtn"], html.cr-first [data-ghost-id="wizardStep2"][data-ghost-id="wizardStep2"][data-ghost-id="wizardStep2"][data-ghost-id="wizardStep2"][data-ghost-id="wizardStep2"][data-ghost-id="wizardStep2"] { display: none !important; }
+html.cr-first [data-ghost-id="step1Error"][data-ghost-id="step1Error"][data-ghost-id="step1Error"][data-ghost-id="step1Error"][data-ghost-id="step1Error"][data-ghost-id="step1Error"] { display: none; }
+html.cr-first [data-ghost-id="wizardStep1"][data-ghost-id="wizardStep1"][data-ghost-id="wizardStep1"][data-ghost-id="wizardStep1"][data-ghost-id="wizardStep1"][data-ghost-id="wizardStep1"] { margin-bottom: 8px; }
+html.vt-leave [data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"] { opacity: 0 !important; transition: none !important; }
+[data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"] { margin-top: 6px; }
+[data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"], [data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"][data-ghost-id="myEventsList"] + .section-title { display: none !important; }
+[data-ghost-id="forgetMeRow"][data-ghost-id="forgetMeRow"][data-ghost-id="forgetMeRow"][data-ghost-id="forgetMeRow"][data-ghost-id="forgetMeRow"][data-ghost-id="forgetMeRow"], [data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"] { color: var(--ink-soft); }
+[data-ghost-id="orgMoreBtn"][data-ghost-id="orgMoreBtn"][data-ghost-id="orgMoreBtn"][data-ghost-id="orgMoreBtn"][data-ghost-id="orgMoreBtn"][data-ghost-id="orgMoreBtn"] { display: none; }
+[data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"][data-ghost-id="eventMenuBtn"] { width: 44px; height: 44px; border-radius: 50%; background: transparent; border: 1.5px solid var(--bar-line); box-shadow: none; font-size: 20px; }
+[data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"], [data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"] { position: sticky; bottom: calc(var(--bar-space, 92px) - 28px + env(safe-area-inset-bottom, 0px)); z-index: 6; }
+.phone.has-tabbar [data-ghost-id="pageTitle"][data-ghost-id="pageTitle"][data-ghost-id="pageTitle"][data-ghost-id="pageTitle"][data-ghost-id="pageTitle"][data-ghost-id="pageTitle"] { display: none; }
+[data-ghost-id="amShareBtn"][data-ghost-id="amShareBtn"][data-ghost-id="amShareBtn"][data-ghost-id="amShareBtn"][data-ghost-id="amShareBtn"][data-ghost-id="amShareBtn"], [data-ghost-id="amNewListBtn"][data-ghost-id="amNewListBtn"][data-ghost-id="amNewListBtn"][data-ghost-id="amNewListBtn"][data-ghost-id="amNewListBtn"][data-ghost-id="amNewListBtn"] { min-height: 44px; }
+.cr-section [data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"][data-ghost-id="dateModeTabs"] { display: none !important; }
+[data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"], [data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"] { box-shadow: 0 0 0 8px var(--bg), 0 -14px 14px 8px var(--bg); }
+select:focus) [data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"], select:focus) [data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"] { position: static; box-shadow: none; }
+[data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"], [data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"][data-ghost-id="createEventBtn"] { position: static !important; box-shadow: none !important; margin-top: 22px; margin-bottom: calc(var(--bar-space, 92px) + env(safe-area-inset-bottom, 0px)); }
+[data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"] .signup-modal { border-radius: 24px; padding: 20px 18px; }
+[data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"][data-ghost-id="whoComingModal"] .section-title { font-size: 17px; margin: 18px 0 4px; }
+[data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"][data-ghost-id="deleteAccountRow"] { color: var(--cancel-ink); }
+[data-ghost-id="homeGreeting"][data-ghost-id="homeGreeting"][data-ghost-id="homeGreeting"][data-ghost-id="homeGreeting"][data-ghost-id="homeGreeting"][data-ghost-id="homeGreeting"] {
+  animation: none !important; transition: none !important; -webkit-mask-image: none !important; mask-image: none !important; opacity: 1 !important; transform: none !important;
+}
+.header.simple:has([data-ghost-id="pageTitle"]) { min-height: 76px; }
