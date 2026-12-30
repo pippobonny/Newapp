@@ -2247,6 +2247,43 @@
   /* Splash (Fil, 2026-12-30): i puntini arrivano e poi "respirano" finche' l'app e' pronta. Intanto si prepara tutto:
      codice di tutte le pagine, liste amici, e si aspetta che la Home abbia disegnato i suoi eventi.
      Minimo ~1,4 s (si vede l'arrivo dei puntini), massimo ~3,2 s (rete lenta: si entra comunque). */
+  /* Numero di telefono per chi e' gia' iscritto (Fil, 2026-12-30): solo app nuova (PHONE_FEATURE), una volta sola, non si puo' chiudere.
+     Se il server non risponde o il numero c'e' gia', non compare niente. */
+  function initPhoneGate() {
+    if (!window.SeevaData || !SeevaData.PHONE_FEATURE) return;
+    window.setTimeout(function () {
+      SeevaData.flushPendingPhone();
+      SeevaData.phoneNeeded().then(function (need) { if (need) openPhoneGate(); }, function () { /* ignora */ });
+    }, 1800);
+  }
+  function openPhoneGate() {
+    if (document.getElementById('phoneGate')) return;
+    var host = document.querySelector('.phone') || document.body;
+    var g = document.createElement('div');
+    g.id = 'phoneGate'; g.className = 'phone-gate'; g.setAttribute('role', 'dialog'); g.setAttribute('aria-modal', 'true');
+    g.innerHTML = '<div class="phone-gate-card">'
+      + '<div class="phone-gate-title">Il tuo numero di cellulare</div>'
+      + '<div class="phone-gate-text">Serve ai tuoi amici per trovarti su seeva e a evitare profili doppi. Nessuno lo vede.</div>'
+      + '<div class="field"><input type="tel" id="phoneGateInput" inputmode="tel" autocomplete="tel" placeholder="333 123 4567" maxlength="20"></div>'
+      + '<div class="form-error" id="phoneGateError"></div>'
+      + '<button type="button" class="primary-btn" id="phoneGateBtn">Continua</button></div>';
+    host.appendChild(g);
+    var input = g.querySelector('#phoneGateInput'), err = g.querySelector('#phoneGateError'), btn = g.querySelector('#phoneGateBtn');
+    btn.addEventListener('click', async function () {
+      err.textContent = '';
+      var r = SeevaData.normalizePhone(input.value);
+      if (!r.ok) { err.textContent = r.error; return; }
+      var sure = await SeevaUI.ask('Il tuo numero è\n' + r.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+      if (!sure) { input.focus(); return; }
+      btn.disabled = true; btn.textContent = 'Salvo...';
+      var res = await SeevaData.setMyPhone(r.e164);
+      if (res.status === 'conflict') {
+        await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (res.maskedEmail ? ' (' + res.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.');
+      }
+      g.remove();
+    });
+  }
+
   function initSplashScreen() {
     var splash = document.getElementById('splashScreen');
     if (!splash) return;
@@ -3634,6 +3671,7 @@
     initKeyboardInsets();
     initBottomOverscrollGuard();
     initSplashScreen();
+    initPhoneGate();
     initHomeInstallPrompt();
     initHomePhotoPrompt();
     initInstallPromptPopup();

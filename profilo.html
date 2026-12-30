@@ -114,6 +114,11 @@
             <label>Email</label>
             <input type="email" id="accEmail" placeholder="latua@email.it">
           </div>
+          <div class="field" id="accPhoneField" style="display:none;">
+            <label>Numero di cellulare</label>
+            <input type="tel" id="accPhone" inputmode="tel" autocomplete="tel" placeholder="333 123 4567" maxlength="20">
+            <div class="field-hint">Serve ai tuoi amici per trovarti. Nessuno lo vede.</div>
+          </div>
           <div class="field">
             <label>Password</label>
             <input type="password" id="accPassword" placeholder="Almeno 8 caratteri" autocomplete="new-password" maxlength="72">
@@ -207,6 +212,11 @@
         <div class="field">
           <label>Data di nascita</label>
           <input type="date" id="googleBirthdate" min="1900-01-01">
+        </div>
+        <div class="field" id="googlePhoneField" style="display:none;">
+          <label>Numero di cellulare</label>
+          <input type="tel" id="googlePhone" inputmode="tel" autocomplete="tel" placeholder="333 123 4567" maxlength="20">
+          <div class="field-hint">Serve ai tuoi amici per trovarti. Nessuno lo vede.</div>
         </div>
         <div class="form-error" id="googleProfileError"></div>
         <button type="button" class="primary-btn" id="googleProfileBtn">Fatto</button>
@@ -351,6 +361,8 @@
       var lastNameInput = document.getElementById('accLastName');
       var usernameInput = document.getElementById('accUsername');
       var emailInput = document.getElementById('accEmail');
+      var phoneInput = document.getElementById('accPhone');
+      var phoneFieldEl = document.getElementById('accPhoneField');
       var passwordInput = document.getElementById('accPassword');
       var birthdateInput = document.getElementById('accBirthdate');
       var createError = document.getElementById('createProfileError');
@@ -858,6 +870,7 @@
       function showCreateView(isEdit, initialAuthMode) {
         if (!isEdit) SeevaData.trackStep('signup_shown', true); // contatore anonimo
         isEditMode = isEdit;
+        if (phoneFieldEl) phoneFieldEl.style.display = (SeevaData.PHONE_FEATURE && !isEdit) ? '' : 'none'; // il numero si chiede solo in registrazione
         if (mascotWrapEl) mascotWrapEl.style.display = isEdit ? 'none' : '';
         hideAllProfileViews();
         createView.style.display = '';
@@ -1117,6 +1130,15 @@
         if (!isEditMode && !password) { SeevaUI.fieldError(passwordInput, 'Scegli una password.'); return; }
         if (password) { var pwProblem = SeevaData.passwordProblem(password, { username: username, email: email }); if (pwProblem) { SeevaUI.fieldError(passwordInput, pwProblem); return; } }
         var bdProblem = SeevaData.birthDateProblem(birthDate, !isEditMode); if (bdProblem) { SeevaUI.fieldError(birthdateInput, bdProblem); return; }
+        // Numero di cellulare (solo app nuova): controllo delle cifre + "e' giusto?" (nessun SMS)
+        var phoneE164 = null;
+        if (!isEditMode && SeevaData.PHONE_FEATURE) {
+          var phCheck = SeevaData.normalizePhone(phoneInput.value);
+          if (!phCheck.ok) { SeevaUI.fieldError(phoneInput, phCheck.error); return; }
+          var phSure = await SeevaUI.ask('Il tuo numero è\n' + phCheck.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+          if (!phSure) { phoneInput.focus(); return; }
+          phoneE164 = phCheck.e164;
+        }
 
         createBtn.disabled = true;
         createBtn.textContent = isEditMode ? 'Salvo...' : 'Creo il profilo...';
@@ -1165,6 +1187,12 @@
         }
 
         createBtn.disabled = false;
+        if (newAccount && phoneE164) {
+          var phRes = await SeevaData.setMyPhone(phoneE164);
+          if (phRes.status === 'conflict') {
+            await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (phRes.maskedEmail ? ' (' + phRes.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.');
+          }
+        }
         if (newAccount) {
           // Registrazione vera appena completata (non modifica, non login):
           // prima un benvenuto, poi si entra nell'app.
@@ -1306,6 +1334,7 @@
         googleUsernameInput.value = '';
         googleBirthdateInput.value = '';
         googleProfileError.textContent = '';
+        var gpf = document.getElementById('googlePhoneField'); if (gpf) gpf.style.display = SeevaData.PHONE_FEATURE ? '' : 'none';
       }
 
       googleProfileBtn.addEventListener('click', async function () {
@@ -1315,6 +1344,14 @@
         if (!username) { googleProfileError.textContent = 'Scegli un nome utente.'; return; }
         var gUnProblem = SeevaData.usernameProblem(username); if (gUnProblem) { googleProfileError.textContent = gUnProblem; return; }
         var gBdProblem = SeevaData.birthDateProblem(birthDate, true); if (gBdProblem) { googleProfileError.textContent = gBdProblem; return; }
+        var gPhoneE164 = null;
+        if (SeevaData.PHONE_FEATURE) {
+          var gPh = SeevaData.normalizePhone(document.getElementById('googlePhone').value);
+          if (!gPh.ok) { googleProfileError.textContent = gPh.error; return; }
+          var gSure = await SeevaUI.ask('Il tuo numero è\n' + gPh.display + '\nÈ giusto?', { okText: 'Sì, è giusto', cancelText: 'Correggi' });
+          if (!gSure) return;
+          gPhoneE164 = gPh.e164;
+        }
 
         googleProfileBtn.disabled = true;
         googleProfileBtn.textContent = 'Salvo...';
@@ -1326,6 +1363,10 @@
             birthDate: birthDate,
             avatarUrl: pendingGoogleSuggestion.avatarUrl || ''
           });
+          if (gPhoneE164) {
+            var gRes = await SeevaData.setMyPhone(gPhoneE164);
+            if (gRes.status === 'conflict') await SeevaUI.alert('Questo numero risulta già usato da un altro profilo' + (gRes.maskedEmail ? ' (' + gRes.maskedEmail + ')' : '') + '.\nSe è un tuo vecchio account, esci e accedi con quello. Se non lo conosci, la segnalazione è già arrivata e la controlliamo noi.');
+          }
           showWelcomeView(newAccount);
         } catch (err) {
           googleProfileError.textContent = SeevaData.friendlyErrorMessage(err);

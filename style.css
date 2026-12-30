@@ -6537,3 +6537,13 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 @keyframes spWord { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-color-scheme: dark) { .splash-screen .sp-dot:not(.sp-h1):not(.sp-h2) { fill: #6DB88E; } .splash-screen .sp-h2 { fill: #A8DCBE; } }
 @media (prefers-reduced-motion: reduce) { .sp-dot, .sp-word { animation: none; } }
+
+/* ---- Numero di telefono richiesto a chi e' gia' iscritto (app nuova) ---- */
+.phone-gate { position: absolute; inset: 0; z-index: 9000; background: var(--bg); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.phone-gate-card { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+.phone-gate-title { font: 800 26px/1.15 'Inter', sans-serif; letter-spacing: -0.02em; color: var(--ink); }
+.phone-gate-text { font-size: 15px; line-height: 1.45; color: var(--ink-soft); margin-bottom: 6px; }
+.phone-gate input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1.5px solid var(--ink); background: transparent; color: var(--ink); font: 600 22px 'Inter', sans-serif; padding: 12px 0; outline: none; border-radius: 0; }
+.phone-gate input:focus { border-bottom-color: var(--accent-ink); }
+.phone-gate .field { margin: 4px 0 2px; }
+.phone-gate .form-error { color: var(--err, #C0392B); font-size: 14px; min-height: 20px; }

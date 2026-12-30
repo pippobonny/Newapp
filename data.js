@@ -637,6 +637,84 @@
     if (RESERVED_USERNAMES.indexOf(u.toLowerCase().replace(/[\s._-]/g, '')) !== -1) return 'Questo nome utente non è disponibile: scegline un altro.';
     return '';
   }
+  /* ---------- Numero di telefono (Fil, 2026-12-30) ----------
+     Serve a collegare le persone ai loro profili e a non avere account doppi. NON si verifica con SMS: si controlla solo che
+     sia scritto giusto (numero di cifre) e l'utente lo conferma. Nessuno vede il numero di un altro.
+     PHONE_FEATURE e' spento finche' il database non ha le nuove tabelle (vedi supabase/pendenti/2026-12-30-telefono.sql)
+     e finche' non esce l'app nuova: la versione vecchia resta online senza. */
+  var PHONE_FEATURE = false;
+  function formatPhone(e164) {
+    var d = String(e164 || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.indexOf('39') === 0 && d.length >= 11) { var n = d.slice(2); return '+39 ' + n.slice(0, 3) + ' ' + n.slice(3, 6) + ' ' + n.slice(6); }
+    var cc = /^[17]/.test(d) ? d.slice(0, 1) : (/^(35|37|38|42)/.test(d) ? d.slice(0, 3) : d.slice(0, 2)), rest = d.slice(cc.length); // prefisso: solo per mostrarlo ben spaziato
+    var parts = rest.match(/\d{1,3}/g) || [];
+    if (parts.length > 1 && parts[parts.length - 1].length === 1) { var last = parts.pop(); parts[parts.length - 1] += last; }
+    return '+' + cc + ' ' + parts.join(' ');
+  }
+  function normalizePhone(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, error: 'Scrivi il tuo numero di cellulare.' };
+    if (/[^\d\s+().\-\/]/.test(s)) return { ok: false, error: 'Nel numero metti solo cifre, spazi e il +.' };
+    var hasPlus = s.charAt(0) === '+';
+    var d = s.replace(/\D/g, '');
+    if (!hasPlus && d.indexOf('00') === 0) { hasPlus = true; d = d.slice(2); }
+    var intl;
+    if (hasPlus) intl = d;
+    else if (d.charAt(0) === '3') intl = '39' + d;
+    else if (d.charAt(0) === '0') return { ok: false, error: 'Serve un numero di cellulare, non di casa o ufficio.' };
+    else return { ok: false, error: 'Il tuo cellulare inizia con 3 (o scrivi il prefisso, es. +44).' };
+    if (intl.indexOf('39') === 0) {
+      var nat = intl.slice(2);
+      if (nat.charAt(0) !== '3') return { ok: false, error: 'Serve un numero di cellulare italiano: inizia con 3.' };
+      if (!/^3\d{8,9}$/.test(nat)) return { ok: false, error: nat.length < 9 ? 'Mancano delle cifre: un cellulare italiano ne ha 9 o 10.' : 'Ci sono troppe cifre: un cellulare italiano ne ha 9 o 10.' };
+    } else if (intl.length < 9 || intl.length > 15) {
+      return { ok: false, error: intl.length < 9 ? 'Mancano delle cifre nel numero.' : 'Ci sono troppe cifre nel numero.' };
+    }
+    return { ok: true, e164: '+' + intl, display: formatPhone('+' + intl) };
+  }
+  var PHONE_OK_KEY = 'seeva:phoneOk';
+  var PHONE_PENDING_KEY = 'seeva:phonePending';
+  async function setMyPhone(e164) {
+    var acc = getAccount();
+    try {
+      var res = await supabase.rpc('set_my_phone', { p_phone: e164 });
+      if (res.error) throw res.error;
+      var out = res.data || {};
+      if (acc && acc.id) { try { localStorage.setItem(PHONE_OK_KEY, acc.id); localStorage.removeItem(PHONE_PENDING_KEY); } catch (err) { /* ignora */ } }
+      return { status: out.status || 'ok', maskedEmail: out.masked_email || '' };
+    } catch (err) {
+      // database non ancora pronto o rete assente: si ricorda il numero e si riprova al prossimo avvio
+      if (acc && acc.id) { try { localStorage.setItem(PHONE_PENDING_KEY, JSON.stringify({ a: acc.id, p: e164 })); } catch (err2) { /* ignora */ } }
+      return { status: 'error' };
+    }
+  }
+  async function flushPendingPhone() {
+    if (!PHONE_FEATURE) return;
+    var acc = getAccount();
+    try {
+      var raw = localStorage.getItem(PHONE_PENDING_KEY);
+      if (!acc || !raw) return;
+      var p = JSON.parse(raw);
+      if (p && p.a === acc.id && p.p) await setMyPhone(p.p);
+    } catch (err) { /* ignora */ }
+  }
+  /* true = l'utente deve ancora dire il suo numero (solo app nuova, solo se manca davvero; se qualcosa non risponde NON blocca) */
+  async function phoneNeeded() {
+    if (!PHONE_FEATURE) return false;
+    var acc = getAccount();
+    if (!acc || !acc.id) return false;
+    try {
+      if (localStorage.getItem(PHONE_OK_KEY) === acc.id) return false;
+      if (localStorage.getItem(PHONE_PENDING_KEY)) return false; // gia' dato, in attesa di salvarlo
+    } catch (err) { /* ignora */ }
+    try {
+      var res = await supabase.rpc('get_my_phone');
+      if (res.error) return false;
+      if (res.data && res.data.phone) { try { localStorage.setItem(PHONE_OK_KEY, acc.id); } catch (err) { /* ignora */ } return false; }
+      return true;
+    } catch (err) { return false; }
+  }
   function birthDateProblem(iso, isNew) {
     if (!iso) return 'Inserisci la tua data di nascita.';
     var d = new Date(String(iso) + 'T12:00:00');
@@ -5445,6 +5523,7 @@
     passwordProblem: passwordProblem,
     usernameProblem: usernameProblem,
     birthDateProblem: birthDateProblem,
+    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
     getAdminOverview: getAdminOverview,
