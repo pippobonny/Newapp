@@ -6496,3 +6496,10 @@ html[data-page="index.html"] #homeFeed { margin-top: auto; }
 .home-news-dot { width: 9px; height: 9px; border-radius: 50%; background: #FFC700; box-shadow: 0 0 0 1.5px var(--accent-text); flex: none; }
 .home-news:active { transform: scale(0.96); }
 @media (prefers-color-scheme: dark) { .home-news { background: #243329; color: #9AD6B3; } .home-news-dot { box-shadow: 0 0 0 1.5px #9AD6B3; } }
+
+/* Barra in basso: ogni voce larga quanto il suo nome (prima 68px fissi: "Crea evento" usciva dal verde e non era centrato; Fil, video 30/12) */
+.seeva-tabbar .nav-item { width: auto; min-width: 62px; padding: 0 12px; box-sizing: border-box; }
+.seeva-tabbar .nav-label { text-align: center; }
+@media (max-width: 350px) { .seeva-tabbar .nav-item { min-width: 54px; padding: 0 8px; } }
+/* data in Home: "Oggi, 30 dicembre" (non "Dicembre" maiuscolo) */
+.home-header .greeting .date { text-transform: none !important; }
