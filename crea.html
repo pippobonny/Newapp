@@ -169,6 +169,7 @@
           <label>Ora <span class="cr-opt">facoltativa</span></label>
           <div style="position:relative;">
             <input type="time" id="eventTimeInput">
+            <span id="crTimeHint" class="cr-time-hint" aria-hidden="true">Tocca per scegliere</span>
             <button type="button" id="crTimeClear" aria-label="Togli l'ora" style="display:none; position:absolute; right:10px; top:50%; transform:translateY(-50%); width:44px; height:44px; border:0; background:transparent; color:var(--ink-soft); font-size:24px; line-height:1; cursor:pointer;">×</button>
           </div>
         </div>
@@ -2736,7 +2737,8 @@
       eventTimeInput.addEventListener('change', updateBusyHints);
       /* tasto × per togliere l'ora e tornare a "facoltativa" (audit video 30/12) */
       var crTimeClear = document.getElementById('crTimeClear');
-      function syncTimeClear() { if (crTimeClear) crTimeClear.style.display = eventTimeInput.value ? 'block' : 'none'; }
+      function syncTimeClear() { if (crTimeClear) crTimeClear.style.display = eventTimeInput.value ? 'block' : 'none'; var th = document.getElementById('crTimeHint'); if (th) th.style.display = eventTimeInput.value ? 'none' : ''; }
+      syncTimeClear();
       eventTimeInput.addEventListener('input', syncTimeClear);
       eventTimeInput.addEventListener('change', syncTimeClear);
       if (crTimeClear) crTimeClear.addEventListener('click', function () { eventTimeInput.value = ''; syncTimeClear(); updateBusyHints(); });

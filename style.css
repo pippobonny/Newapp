@@ -6680,3 +6680,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-colo
 
 /* "+ Evento" accanto all'amico: testo centrato nel tasto (era in alto, il tasto e' piu' alto del testo) */
 .am-invite { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; }
+
+/* campo Ora vuoto: dice dove toccare (come la data) */
+.cr-time-hint { position: absolute; left: 0; top: 50%; transform: translateY(-50%); color: var(--ink-soft); font: 400 18px/1.2 'Inter', sans-serif; pointer-events: none; }
