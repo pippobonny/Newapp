@@ -318,6 +318,16 @@ window.SeevaIco = function (name, size) {
       }
       return '<svg class="px-grid px-anim" viewBox="0 0 5 5" width="' + size + '" height="' + size + '" aria-hidden="true" style="overflow:visible">' + c + '</svg>';
     },
+    /* campana a puntini: si compone e ogni tanto oscilla (7x8 puntini) */
+    bellSVG: function (size) {
+      var B = ['0001000', '0011100', '0111110', '0111110', '0111110', '1111111', '0000000', '0001000'];
+      var c = '', n = 0, clap = '';
+      for (var y = 0; y < 8; y++) for (var x = 0; x < 7; x++) if (B[y].charAt(x) === '1') {
+        var dot = '<circle style="--i:' + (n++) + '" cx="' + (x + 0.5) + '" cy="' + (y + 0.5) + '" r="0.44"></circle>';
+        if (y === 7) clap += dot; else c += dot;
+      }
+      return '<svg class="px-bell" viewBox="0 0 7 8" width="' + size + '" height="' + Math.round(size * 8 / 7) + '" fill="currentColor" aria-hidden="true" style="overflow:visible"><g class="px-bell-body">' + c + '</g><g class="px-bell-clap">' + clap + '</g></svg>';
+    },
     checkAnimSVG: function (size) {
       var h = window.SeevaPixel.checkSVG(size);
       return h.replace('<svg ', '<svg class="px-anim" ').replace(/<circle /g, function () { window.__pxi = (window.__pxi || 0) + 1; return '<circle style="--i:' + (window.__pxi % 16) + '" '; });
@@ -2886,13 +2896,14 @@ window.SeevaIco = function (name, size) {
       overlay.className = 'signup-overlay';
       overlay.innerHTML = ''
         + '<div class="signup-modal">'
-        + '<div class="signup-modal-icon">' + SeevaIco('bell', 30) + '</div>'
+        + '<div class="signup-modal-icon">' + SeevaPixel.bellSVG(34) + '</div>'
         + '<div class="signup-modal-title">Attiva le notifiche</div>'
         + '<div class="signup-modal-text">Ti avvisiamo quando qualcuno ti invita, conferma o cambia un evento — senza dover controllare l\'app di continuo.</div>'
         + '<button type="button" class="primary-btn" id="pushPromptEnableBtn" style="width:100%;">Attiva notifiche</button>'
         + '<a class="signup-skip-link" id="pushPromptSkipLink">Non ora</a>'
         + '</div>';
       screenEl.appendChild(overlay);
+      try { SeevaPixel.assemble(overlay.querySelector('.signup-modal-icon'), 28); } catch (err) { /* ignora */ }
       try { window.SeevaData.trackStep('push_prompt_shown'); } catch (err) { /* contatore anonimo */ }
 
       function close() {

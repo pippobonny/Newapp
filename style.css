@@ -6669,3 +6669,13 @@ select:focus) [data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-
 /* Bordo di selezione dei campi: verde seeva (prima restava l'arancione di Android) */
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline-color: var(--accent-text); }
 .report-problem-textarea:focus { outline: none; border-color: var(--accent-text); }
+
+/* campana a puntini del popup notifiche: dopo che si compone, oscilla ogni tanto */
+.px-bell-body { transform-origin: 3.5px 0.5px; animation: pxBellRing 3.2s ease-in-out 1.2s infinite; }
+.px-bell-clap { transform-origin: 3.5px 0.5px; animation: pxBellClap 3.2s ease-in-out 1.2s infinite; }
+@keyframes pxBellRing { 0%, 34%, 100% { transform: rotate(0); } 4% { transform: rotate(-16deg); } 9% { transform: rotate(13deg); } 14% { transform: rotate(-10deg); } 19% { transform: rotate(7deg); } 24% { transform: rotate(-4deg); } 29% { transform: rotate(2deg); } }
+@keyframes pxBellClap { 0%, 34%, 100% { transform: rotate(0); } 4% { transform: rotate(10deg); } 9% { transform: rotate(-12deg); } 14% { transform: rotate(8deg); } 19% { transform: rotate(-6deg); } 24% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .px-bell-body, .px-bell-clap { animation: none; } }
+
+/* "+ Evento" accanto all'amico: testo centrato nel tasto (era in alto, il tasto e' piu' alto del testo) */
+.am-invite { display: inline-flex; align-items: center; justify-content: center; line-height: 1.2; }
