@@ -65,7 +65,7 @@ Deno.serve(async (req: Request) => {
       if (!ids.length) continue;
       const what = (ex.emoji ? ex.emoji + " " : "") + shorten(ex.description, 50);
       sent += await sendPushToAccounts(admin, ids, {
-        title: "💶 " + event.name,
+        title: event.name,
         body: (who || L(lang, "Qualcuno", "Someone")) + L(lang, " ha segnato una spesa: ", " added an expense: ") + what + " · " + euro(amount, lang)
           + "\n" + L(lang, "La tua parte: ", "Your share: ") + euro(share, lang) + (ex.split_all && !event.confirmed_date_option_id ? L(lang, " (per ora, tra " + n + ")", " (for now, split " + n + " ways)") : ""),
         url, lang, tag: "exp|" + event.id

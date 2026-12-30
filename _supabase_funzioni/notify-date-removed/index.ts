@@ -94,7 +94,7 @@ Deno.serve(async (req: Request) => {
         if (await sendEmail(email, L(lang, 'Una data è stata tolta da "' + eventName + '"', 'A date has been removed from "' + eventName + '"'), html)) sentEmails++;
       }
       sentPush += await sendPushToAccounts(admin, [r.id], {
-        title: L(lang, "Una data è stata tolta 🗓️", "A date has been removed 🗓️"),
+        title: L(lang, "Una data è stata tolta", "A date has been removed"),
         body: L(lang, 'Per "' + eventName + '" è stata tolta la data: ', 'For "' + eventName + '" this date has been removed: ') + labels,
         url: eventUrl,
         lang

@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
       sentEmail = await sendEmail(recipientAccount.email, ownerName + L(lang, " vuole aggiungerti alla sua lista amici", " wants to add you to their friends list"), html);
     }
     const sentPush = await sendPushToAccounts(admin, [friend.account_id], {
-      title: L(lang, "Richiesta di amicizia 👋", "Friend request 👋"),
+      title: L(lang, "Richiesta di amicizia", "Friend request"),
       body: ownerName + L(lang, ' vuole aggiungerti alla sua lista amici "', ' wants to add you to their friends list "') + listName + '"',
       url: siteUrl + "/notifiche.html",
       lang

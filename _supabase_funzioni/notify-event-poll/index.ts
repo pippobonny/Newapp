@@ -75,9 +75,8 @@ Deno.serve(async (req: Request) => {
       for (const lang of ["it", "en"] as Lang[]) {
         if (!groups[lang].length) continue;
         sent += await sendPushToAccounts(admin, groups[lang], {
-          title: "📊 " + event.name,
-          body: (org || L(lang, "Chi organizza", "The organiser")) + L(lang, " ha aperto un sondaggio: ", " started a poll: ") + q
-            + "\n" + L(lang, "👉 Apri per votare", "👉 Open to vote"),
+          title: event.name,
+          body: (org || L(lang, "Chi organizza", "The organiser")) + L(lang, " ha aperto un sondaggio: ", " started a poll: ") + q,
           url, lang, tag: "poll|" + poll.id
         });
       }
@@ -104,7 +103,7 @@ Deno.serve(async (req: Request) => {
     const lang = langs.get(event.created_by_account_id) || "it";
     const who = String(opt.added_by_name || "").trim() || L(lang, "Qualcuno", "Someone");
     const sent = await sendPushToAccounts(admin, [event.created_by_account_id], {
-      title: "📊 " + event.name,
+      title: event.name,
       body: who + L(lang, " ha aggiunto «", " added “") + shorten(opt.text, 60) + L(lang, "» al sondaggio «", "” to the poll “") + shorten(poll.question, 60) + L(lang, "»", "”"),
       url: siteUrl + "/evento.html?id=" + encodeURIComponent(event.id) + "&sondaggio=1",
       lang, tag: "pollopt|" + poll.id

@@ -75,14 +75,13 @@ Deno.serve(async (req: Request) => {
     const gNot = groupByLang(notMineIds, langs);
     let sent = 0;
     for (const lang of ["it", "en"] as Lang[]) {
-      const lines = ["📅 " + whenLabel(String(opt.date_iso), event.event_time || null, lang)];
-      if (locationText) lines.push("📍 " + locationText);
-      lines.push(L(lang, "👉 Apri per vedere chi viene", "👉 Open to see who's coming"));
-      sent += await sendPushToAccounts(admin, gOthers[lang], { title: L(lang, "✅ Si fa! ", "✅ It's on! ") + event.name, body: lines.join("\n"), url, lang });
+      const lines = [whenLabel(String(opt.date_iso), event.event_time || null, lang)];
+      if (locationText) lines.push(locationText);
+      sent += await sendPushToAccounts(admin, gOthers[lang], { title: L(lang, "Si fa! ", "It's on! ") + event.name, body: lines.join("\n"), url, lang });
       sent += await sendPushToAccounts(admin, gNot[lang], {
-        title: "📅 " + event.name + L(lang, ": scelta ", ": chosen date ") + whenLabel(String(opt.date_iso), null, lang),
-        body: L(lang, "Quel giorno non c'eri: l'abbiamo messo tra i tuoi annullati.\n👉 Se invece riesci a esserci, apri e rispondi",
-          "You weren't free that day: we've moved it to your cancelled events.\n👉 If you can make it after all, open it and reply"),
+        title: event.name + L(lang, ": scelta ", ": chosen date ") + whenLabel(String(opt.date_iso), null, lang),
+        body: L(lang, "Quel giorno non c'eri: l'abbiamo messo tra i tuoi annullati. Se invece riesci a esserci, apri e rispondi",
+          "You weren't free that day: we've moved it to your cancelled events. If you can make it after all, open it and reply"),
         url, lang
       });
     }

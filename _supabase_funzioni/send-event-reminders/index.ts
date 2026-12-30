@@ -8,7 +8,7 @@ import { L, Lang, langsOf, groupByLang, dayLabel, sendPushToAccounts } from "./i
    risposto, con pulsanti / forse, con pulsanti). Chi ha detto no: niente.
    2026-10-03: PRIMA dei promemoria, chiusura automatica del voto (scadenza
    = voteDeadline, regola 2026-10-05; cron "votes" ogni 10 minuti):
-   leader unico con almeno un sì -> confermato + "✅ Si fa!"; pareggio o
+   leader unico con almeno un sì -> confermato + "Si fa!"; pareggio o
    nessun sì -> push solo all'organizzatore, una volta. Mai annullato da solo.
    2026-10-07: ogni push nella lingua di chi la riceve (accounts.lang).
    2026-10-26: Forse sollecitato 2 giorni prima (sendMaybeReminders) e
@@ -157,26 +157,26 @@ async function closeDueVotes(admin: any, siteUrl: string): Promise<{ confirmed: 
       )).filter((id: any) => !notMineIds.has(id) && !saidNoIds.has(id)) as string[];
 
       await pushI18n(admin, accountIds, (lang) => {
-        const lines = ["📅 " + whenLabel(winner.iso, event.event_time || null, lang)];
-        if (locationText) lines.push("📍 " + locationText);
-        lines.push(L(lang, "👉 Apri per vedere chi viene", "👉 Open to see who's coming"));
-        return { title: L(lang, "✅ Si fa! ", "✅ It's on! ") + event.name, body: lines.join("\n"), url: eventUrl };
+        const lines = ["" + whenLabel(winner.iso, event.event_time || null, lang)];
+        if (locationText) lines.push("" + locationText);
+        lines.push(L(lang, "Apri per vedere chi viene", "Open to see who's coming"));
+        return { title: L(lang, "Si fa! ", "It's on! ") + event.name, body: lines.join("\n"), url: eventUrl };
       });
       if (notMineIds.size) {
         await pushI18n(admin, Array.from(notMineIds) as string[], (lang) => ({
-          title: "📅 " + event.name + L(lang, ": scelta ", ": chosen date ") + whenLabel(winner.iso, null, lang),
-          body: L(lang, "Quel giorno non c'eri: l'abbiamo messo tra i tuoi annullati.\n👉 Se invece riesci a esserci, apri e rispondi",
-            "You weren't free that day: we've moved it to your cancelled events.\n👉 If you can make it after all, open it and reply"),
+          title: "" + event.name + L(lang, ": scelta ", ": chosen date ") + whenLabel(winner.iso, null, lang),
+          body: L(lang, "Quel giorno non c'eri: l'abbiamo messo tra i tuoi annullati.\nSe invece riesci a esserci, apri e rispondi",
+            "You weren't free that day: we've moved it to your cancelled events.\nIf you can make it after all, open it and reply"),
           url: eventUrl
         }));
       }
     } else if (!event.vote_close_notified_at && event.created_by_account_id) {
       const noVotes = activeNonOrg === 0;
       await pushI18n(admin, [event.created_by_account_id], (lang) => ({
-        title: "🗳️ " + event.name + L(lang, " — scegli tu la data", " — you choose the date"),
+        title: "" + event.name + L(lang, " — scegli tu la data", " — you choose the date"),
         body: noVotes
-          ? L(lang, "Nessun invitato ha indicato una data.\n👉 Scegline una tu, oppure annulla l'evento.", "No guest picked a date.\n👉 Choose one yourself, or cancel the event.")
-          : L(lang, "Pareggio tra " + leaders.length + " date.\n👉 Scegli tu quella giusta.", "It's a tie between " + leaders.length + " dates.\n👉 You pick the right one."),
+          ? L(lang, "Nessun invitato ha indicato una data.\nScegline una tu, oppure annulla l'evento.", "No guest picked a date.\nChoose one yourself, or cancel the event.")
+          : L(lang, "Pareggio tra " + leaders.length + " date.\nScegli tu quella giusta.", "It's a tie between " + leaders.length + " dates.\nYou pick the right one."),
         url: eventUrl
       }));
       await admin.from("events").update({ vote_close_notified_at: new Date().toISOString() }).eq("id", event.id);
@@ -242,16 +242,16 @@ async function sendDayBeforeReminders(admin: any, event: any, optionId: string, 
   const time = ev.event_time ? String(ev.event_time).slice(0, 5) : "";
   const loc = await resolveLocationText(admin, ev);
   const whenLine = (lang: Lang) => L(lang, "Domani", "Tomorrow") + (time ? L(lang, " alle ", " at ") + time : "");
-  const locLine = loc ? "📍 " + loc : "";
+  const locLine = loc ? "" + loc : "";
 
   await pushI18n(admin, yesIds, (lang) => ({
-    title: L(lang, "📅 Domani: ", "📅 Tomorrow: ") + ev.name,
-    body: [whenLine(lang) + L(lang, " · ci sei! 🎉", " · you're in! 🎉"), locLine, L(lang, "👉 Apri per vedere chi viene", "👉 Open to see who's coming")].filter(Boolean).join("\n"),
+    title: L(lang, "Domani: ", "Tomorrow: ") + ev.name,
+    body: [whenLine(lang) + L(lang, " · ci sei! ", " · you're in! "), locLine, L(lang, "Apri per vedere chi viene", "Open to see who's coming")].filter(Boolean).join("\n"),
     url
   }));
   await pushI18n(admin, pendingIds, (lang) => ({
-    title: L(lang, "⏳ Domani c'è ", "⏳ Tomorrow: ") + ev.name,
-    body: [whenLine(lang) + L(lang, " · non hai ancora risposto", " · you haven't replied yet"), locLine, L(lang, "👉 Ci sei? Rispondi in un tap", "👉 Are you in? Reply in one tap")].filter(Boolean).join("\n"),
+    title: L(lang, "Domani c'è ", "Tomorrow: ") + ev.name,
+    body: [whenLine(lang) + L(lang, " · non hai ancora risposto", " · you haven't replied yet"), locLine, L(lang, "Ci sei? Rispondi in un tap", "Are you in? Reply in one tap")].filter(Boolean).join("\n"),
     url, rsvp: true
   }));
   // Forse: niente più promemoria il giorno prima (Fil, 2026-10-26: basta
@@ -294,10 +294,10 @@ async function sendMaybeReminders(admin: any, siteUrl: string): Promise<number> 
     const time = ev.event_time ? String(ev.event_time).slice(0, 5) : "";
     const url = siteUrl + "/evento.html?id=" + encodeURIComponent(ev.id);
     sent += await pushI18n(admin, maybeIds, (lang) => ({
-      title: L(lang, "🤔 Hai detto forse: ", "🤔 You said maybe: ") + ev.name,
+      title: L(lang, "Hai detto forse: ", "You said maybe: ") + ev.name,
       body: [L(lang, "Dopodomani", "The day after tomorrow") + (time ? L(lang, " alle ", " at ") + time : "") + " · " + dayLabel(target, lang),
-        loc ? "📍 " + loc : "",
-        L(lang, "👉 Ci sei? Rispondi in un tap, così chi organizza si regola", "👉 Are you in? Reply in one tap so the organiser can plan")].filter(Boolean).join("\n"),
+        loc ? "" + loc : "",
+        L(lang, "Ci sei? Rispondi in un tap, così chi organizza si regola", "Are you in? Reply in one tap so the organiser can plan")].filter(Boolean).join("\n"),
       url, rsvp: true, tag: "maybe|" + ev.id
     }));
   }
@@ -343,10 +343,10 @@ async function askOutcomes(admin: any, siteUrl: string): Promise<number> {
     const url = siteUrl + "/evento.html?id=" + encodeURIComponent(ev.id);
     const when = String(opt.date_iso) === days[0];
     const n = await pushI18n(admin, [ev.created_by_account_id], (lang) => ({
-      title: L(lang, "🎉 Com'è andata? ", "🎉 How did it go? ") + ev.name,
+      title: L(lang, "Com'è andata? ", "How did it go? ") + ev.name,
       body: when
-        ? L(lang, "Ieri c'era il tuo evento: si è svolto?\n👉 Rispondi in un tap", "Your event was yesterday: did it happen?\n👉 Reply in one tap")
-        : L(lang, "Qualche giorno fa c'era il tuo evento: si è svolto?\n👉 Rispondi in un tap", "Your event was a few days ago: did it happen?\n👉 Reply in one tap"),
+        ? L(lang, "Ieri c'era il tuo evento: si è svolto?\nRispondi in un tap", "Your event was yesterday: did it happen?\nReply in one tap")
+        : L(lang, "Qualche giorno fa c'era il tuo evento: si è svolto?\nRispondi in un tap", "Your event was a few days ago: did it happen?\nReply in one tap"),
       url, outcome: true, tag: "outcome|" + ev.id
     }));
     if (n) asked++;
@@ -415,8 +415,8 @@ async function sendItemReminders(admin: any, siteUrl: string): Promise<number> {
       const lang = langs.get(id) || "it";
       const what = byAcc.get(id)!.join(", ");
       sent += await sendPushToAccounts(admin, [id], {
-        title: L(lang, "🎒 Ricordati di portare: ", "🎒 Remember to bring: ") + what,
-        body: ev.name + (time ? L(lang, " · alle ", " · at ") + time : L(lang, " · oggi", " · today")) + "\n" + L(lang, "👉 Apri per vedere la lista", "👉 Open to see the list"),
+        title: L(lang, "Ricordati di portare: ", "Remember to bring: ") + what,
+        body: ev.name + (time ? L(lang, " · alle ", " · at ") + time : L(lang, " · oggi", " · today")) + "\n" + L(lang, "Apri per vedere la lista", "Open to see the list"),
         url, lang, tag: "items|" + ev.id
       });
     }
@@ -490,10 +490,10 @@ async function sendExpenseSummaries(admin: any, siteUrl: string): Promise<number
       const lines: string[] = [];
       settle.filter((s) => s.from.toLowerCase() === me).forEach((s) => lines.push(L(lang, "Devi dare " + euro(s.amount, lang) + " a " + s.to, "You owe " + s.to + " " + euro(s.amount, lang))));
       settle.filter((s) => s.to.toLowerCase() === me).forEach((s) => lines.push(L(lang, s.from + " ti deve " + euro(s.amount, lang), s.from + " owes you " + euro(s.amount, lang))));
-      if (!lines.length) lines.push(L(lang, "Sei in pari 👍", "You're all square 👍"));
-      lines.push(L(lang, "Totale " + euro(total, lang) + " · 👉 apri per i dettagli", "Total " + euro(total, lang) + " · 👉 open for details"));
+      if (!lines.length) lines.push(L(lang, "Sei in pari ", "You're all square "));
+      lines.push(L(lang, "Totale " + euro(total, lang) + " · apri per i dettagli", "Total " + euro(total, lang) + " · open for details"));
       sent += await sendPushToAccounts(admin, [b.acc!], {
-        title: L(lang, "💶 I conti di ", "💶 Expenses for ") + ev.name,
+        title: L(lang, "I conti di ", "Expenses for ") + ev.name,
         body: lines.join("\n"), url, lang, tag: "expsum|" + ev.id
       });
     }

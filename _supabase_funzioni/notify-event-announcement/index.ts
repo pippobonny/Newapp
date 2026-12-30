@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
         const ids = groups[lang];
         if (!ids.length) continue;
         const organizer = event.created_by || L(lang, "L'organizzatore", "The organiser");
-        sentPush += await sendPushToAccounts(admin, ids, { title: "📣 " + event.name + L(lang, " — avviso da ", " — message from ") + organizer, body: shortMsg, url: eventUrl, lang });
+        sentPush += await sendPushToAccounts(admin, ids, { title: event.name, body: organizer + ": " + shortMsg, url: eventUrl, lang });
         const emails: string[] = [];
         (accounts || []).forEach((a: any) => { if (ids.indexOf(a.id) !== -1 && !pushIds.has(a.id) && a.email && emails.indexOf(a.email) === -1) emails.push(a.email); });
         if (emails.length) {

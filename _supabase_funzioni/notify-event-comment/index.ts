@@ -82,8 +82,8 @@ Deno.serve(async (req: Request) => {
     for (const lang of ["it", "en"] as Lang[]) {
       if (!groups[lang].length) continue;
       sent += await sendPushToAccounts(admin, groups[lang], {
-        title: "💬 " + event.name,
-        body: (author || L(lang, "Qualcuno", "Someone")) + ": " + short + "\n" + L(lang, "👉 Apri per rispondere", "👉 Open to reply"),
+        title: event.name,
+        body: (author || L(lang, "Qualcuno", "Someone")) + ": " + short.replace(/^[\u{1F3A4}\u{1F4F7}]\uFE0F?\s*/u, ""),
         url, lang, tag: "comment|" + event.id
       });
     }

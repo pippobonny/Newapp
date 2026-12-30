@@ -71,9 +71,7 @@ Deno.serve(async (req: Request) => {
       const organizer = event.created_by || L(lang, "Un amico", "A friend");
 
       const pushLines: string[] = [organizer + L(lang, " ti ha invitato", " invited you") + (whenText ? " · " + whenText : "")];
-      if (locationText) pushLines.push("📍 " + locationText);
-      if (descText) pushLines.push("📝 " + descText);
-      pushLines.push(isVote ? L(lang, "👉 Vota la tua data", "👉 Vote for your date") : L(lang, "👉 Ci sei? Rispondi in un tap", "👉 Are you in? Reply in one tap"));
+      if (locationText) pushLines.push(locationText);
 
       const emails: string[] = [];
       (linkedAccounts || []).forEach((a: any) => {
@@ -96,7 +94,7 @@ Deno.serve(async (req: Request) => {
           if (await sendEmail(email, L(lang, 'Sei stato invitato a "', 'You\'re invited to "') + event.name + '"' + whenSuffix, html)) sentEmails++;
         }
       }
-      sentPush += await sendPushToAccounts(admin, ids, { title: "🎉 " + event.name, body: pushLines.join("\n"), url: eventUrl, rsvp: !!confirmedOpt && !isVote, lang });
+      sentPush += await sendPushToAccounts(admin, ids, { title: event.name, body: pushLines.join("\n"), url: eventUrl, rsvp: !!confirmedOpt && !isVote, lang });
     }
     return json({ sentEmails, totalEmails, sentPush });
   } catch (err) {

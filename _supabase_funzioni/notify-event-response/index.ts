@@ -57,7 +57,7 @@ Deno.serve(async (req: Request) => {
 
     const lang = (await langsOf(admin, [organizerAccountId])).get(organizerAccountId) || "it";
     const eventUrl = siteUrl + "/evento.html?id=" + encodeURIComponent(event.id);
-    const icon = available ? "✅ " : maybe ? "🤔 " : "❌ ";
+    const icon = "";
     const bodyText = lang === "en"
       ? responderName + (available ? " is in" : maybe ? " said maybe" : " is out") + ' for "' + event.name + '"'
       : responderName + " ha risposto: " + (available ? "ci sarà" : maybe ? "forse" : "non ci sarà") + ' per "' + event.name + '"';

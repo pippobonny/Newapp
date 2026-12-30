@@ -160,11 +160,9 @@ Deno.serve(async (req: Request) => {
         const locationText = await resolveLocationText(admin, ev, lang);
         const organizer = ev.created_by || L(lang, "Un amico", "A friend");
         const lines = [organizer + L(lang, " aspetta di sapere se ci sei", " is waiting to hear if you're in") + (whenText ? " · " + whenText : "")];
-        if (locationText) lines.push("📍 " + locationText);
-        if (descText) lines.push("📝 " + descText);
-        lines.push(isVote ? L(lang, "👉 Vota la tua data", "👉 Vote for your date") : L(lang, "👉 Rispondi in un tap", "👉 Reply in one tap"));
+        if (locationText) lines.push(locationText);
         sent += await sendPushToAccounts(admin, groups[lang], {
-          title: "⏳ " + ev.name + L(lang, " — manca la tua risposta", " — your reply is missing"),
+          title: ev.name,
           body: lines.join("\n"), url: eventUrl, rsvp: !!fixed, lang, tag: "autonudge|" + ev.id
         });
       }

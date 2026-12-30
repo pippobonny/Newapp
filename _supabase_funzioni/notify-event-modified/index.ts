@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       sentPush += await sendPushToAccounts(admin, gids, {
-        title: L(lang, "Evento modificato ✏️", "Event updated ✏️"),
+        title: L(lang, "Evento modificato", "Event updated"),
         body: summary(lang)
           ? '"' + eventName + '": ' + summary(lang)
           : L(lang, 'L\'organizzatore ha modificato "' + eventName + '"', 'The organiser has updated "' + eventName + '"'),

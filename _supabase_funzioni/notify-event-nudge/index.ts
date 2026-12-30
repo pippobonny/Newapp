@@ -93,9 +93,7 @@ Deno.serve(async (req: Request) => {
       const organizer = event.created_by || L(lang, "Un amico", "A friend");
 
       const pushLines: string[] = [organizer + L(lang, " aspetta di sapere se ci sei", " is waiting to hear if you're in") + (whenText ? " · " + whenText : "")];
-      if (locationText) pushLines.push("📍 " + locationText);
-      if (descText) pushLines.push("📝 " + descText);
-      pushLines.push(isVote ? L(lang, "👉 Vota la tua data", "👉 Vote for your date") : L(lang, "👉 Rispondi in un tap", "👉 Reply in one tap"));
+      if (locationText) pushLines.push(locationText);
 
       const emails: string[] = [];
       (accounts || []).forEach((a: any) => {
@@ -120,7 +118,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       sentPush += await sendPushToAccounts(admin, ids, {
-        title: "⏳ " + event.name + L(lang, " — manca la tua risposta", " — your reply is missing"),
+        title: event.name,
         body: pushLines.join("\n"), url: eventUrl, rsvp: !!fixedOpt, lang
       });
     }
@@ -134,7 +132,7 @@ Deno.serve(async (req: Request) => {
           organizer + L(lang, " vuole sapere se ci sei", " wants to know if you're in"),
           L(lang, "👉 Hai deciso? Rispondi in un tap", "👉 Made up your mind? Reply in one tap")];
         sentPush += await sendPushToAccounts(admin, mg[lang], {
-          title: "🤔 " + event.name + L(lang, " — ci sei?", " — are you in?"),
+          title: event.name,
           body: lines.join("\n"), url: eventUrl, rsvp: !!fixedOpt, lang
         });
       }

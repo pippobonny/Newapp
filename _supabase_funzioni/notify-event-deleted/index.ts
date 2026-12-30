@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
         }
       }
       sentPush += await sendPushToAccounts(admin, gids, {
-        title: L(lang, "Evento eliminato 🗑️", "Event deleted 🗑️"),
+        title: L(lang, "Evento eliminato", "Event deleted"),
         body: L(lang, '"' + eventName + '" è stato eliminato dall\'organizzatore', '"' + eventName + '" has been deleted by the organiser'),
         url: siteUrl + "/index.html",
         lang
