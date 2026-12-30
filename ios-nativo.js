@@ -48,6 +48,7 @@
     contactsAccess: function () { return Promise.resolve({ granted: false, status: 'unavailable' }); },
     requestContactsAccess: function () { return Promise.resolve({ granted: false, status: 'unavailable' }); },
     searchContacts: function () { return Promise.resolve([]); },
+    allContacts: function () { return Promise.resolve(null); },
     matchContacts: function () { return Promise.resolve({ matched: [], others: [] }); },
     haptic: function () {}
   };
@@ -156,6 +157,11 @@
     api.requestContactsAccess = function () {
       return call('SeevaContacts', 'requestAccess', {}).then(function (r) { return { granted: !!(r && r.granted), status: (r && r.status) || 'denied' }; },
         function () { return { granted: false, status: 'unavailable' }; });
+    };
+    api.allContacts = function () {
+      return call('SeevaContacts', 'all', {}).then(function (r) {
+        return ((r && r.contacts) || []).filter(function (c) { return c && c.phones && c.phones.length; });
+      }, function () { return null; });
     };
     api.searchContacts = function (query) {
       return call('SeevaContacts', 'search', { query: String(query || '') }).then(function (r) {

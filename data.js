@@ -642,7 +642,7 @@
      sia scritto giusto (numero di cifre) e l'utente lo conferma. Nessuno vede il numero di un altro.
      PHONE_FEATURE e' spento finche' il database non ha le nuove tabelle (vedi supabase/pendenti/2026-12-30-telefono.sql)
      e finche' non esce l'app nuova: la versione vecchia resta online senza. */
-  var PHONE_FEATURE = false;
+  var PHONE_FEATURE = true; // acceso (2026-12-30) solo sul ramo nuovo-stile; main resta senza finche' esce l'app nuova
   function formatPhone(e164) {
     var d = String(e164 || '').replace(/\D/g, '');
     if (!d) return '';
@@ -683,6 +683,16 @@
     var res = await supabase.rpc('admin_set_phone', { p_account: accountId, p_phone: e164 });
     if (res.error) throw res.error;
     return res.data || {};
+  }
+  /* "Trova i tuoi amici dalla rubrica": manda al server i numeri (gia' normalizzati) e torna chi ha seeva. Il server non li salva. */
+  async function matchContactPhones(e164List) {
+    var out = [];
+    for (var i = 0; i < e164List.length; i += 300) {
+      var res = await supabase.rpc('match_contacts', { p_phones: e164List.slice(i, i + 300) });
+      if (res.error) throw res.error;
+      out = out.concat(res.data || []);
+    }
+    return out;
   }
   var PHONE_OK_KEY = 'seeva:phoneOk';
   var PHONE_PENDING_KEY = 'seeva:phonePending';
@@ -5534,7 +5544,7 @@
     passwordProblem: passwordProblem,
     usernameProblem: usernameProblem,
     birthDateProblem: birthDateProblem,
-    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, adminPhoneAccounts: adminPhoneAccounts, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
+    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, adminPhoneAccounts: adminPhoneAccounts, matchContactPhones: matchContactPhones, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
     getAdminOverview: getAdminOverview,

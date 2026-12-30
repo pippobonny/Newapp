@@ -78,6 +78,7 @@
            "Invita" che apre Crea con quella persona già spuntata. Le liste
            restano più in basso, come gruppi. -->
       <button type="button" class="cr-search-btn" id="amSearchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>Cerca persone su seeva</button>
+      <a class="am-book" id="amBookBtn" href="trova-amici.html" style="display:none;"><span>Trova amici dalla rubrica</span><span>›</span></a>
       <div class="am-head"><span></span><button type="button" class="am-share" id="amShareBtn">+ Invita su seeva</button></div>
       <div id="amFriends"><div class="sk-wrap" aria-hidden="true"><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div><div class="sk-row" style="padding:9px 8px"><span class="sk sk-circle" style="width:44px;height:44px"></span><div class="sk-col"><span class="sk" style="width:55%;height:14px"></span><span class="sk" style="width:35%"></span></div><span class="sk sk-pill" style="width:74px;height:32px"></span></div></div></div>
 
@@ -282,6 +283,12 @@
           }
         });
       });
+
+      // "Trova amici dalla rubrica": solo nell'app (Android/iPhone), dove si puo' leggere la rubrica
+      (function () {
+        var b = document.getElementById('amBookBtn');
+        if (b && SeevaData.PHONE_FEATURE && window.SeevaIOS && SeevaIOS.contactsSearchAvailable && SeevaIOS.contactsSearchAvailable()) b.style.display = '';
+      })();
 
       function amShare() {
         var text = t('Organizziamo le uscite su seeva: si risponde con un tocco, senza mille messaggi nel gruppo. {url}', { url: SeevaData.SITE_URL });

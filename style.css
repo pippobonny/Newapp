@@ -6547,3 +6547,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 .phone-gate input:focus { border-bottom-color: var(--accent-ink); }
 .phone-gate .field { margin: 4px 0 2px; }
 .phone-gate .form-error { color: var(--err, #C0392B); font-size: 14px; min-height: 20px; }
+
+/* Amici: riga "Trova amici dalla rubrica" (solo app) */
+.am-book { display: flex; align-items: center; justify-content: space-between; min-height: 48px; box-sizing: border-box; padding: 0 16px; margin: 0 0 12px; border: 1.5px solid var(--bar-line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+.am-book:active { transform: scale(0.98); }

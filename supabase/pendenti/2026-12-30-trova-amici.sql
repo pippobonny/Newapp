@@ -1,0 +1,5 @@
+-- APPLICATO il 30/12/2026 (migrazione trova_amici_dalla_rubrica_2026_12_30). Copia di riferimento.
+-- match_contacts(p_phones text[]): dato un elenco di numeri (+39...) torna gli account che li hanno, SENZA salvare i numeri cercati.
+-- Limiti: max 400 numeri a chiamata, 6000 numeri al giorno per account (tabella contact_match_calls, ripulita dopo 3 giorni).
+-- Esclude: te stesso, numeri 'in_contestazione', persone che ti hanno bloccato o che hai bloccato.
+-- Torna solo id, username, foto, stato del numero: mai nome/cognome ne' email.

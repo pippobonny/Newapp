@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="it" translate="no">
+<head>
+<meta charset="UTF-8">
+<!-- Niente traduzione automatica di Chrome (Fil, 2026-10-10): l'app ha già italiano/inglese suoi; con l'app in inglese su un telefono italiano Chrome traduceva sopra, mischiando le lingue. -->
+<meta name="google" content="notranslate">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>seeva — Trova amici</title>
+<link rel="preconnect" href="https://kruphqdahghxuvutonae.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3F7D5C">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="seeva">
+<script>
+  /* Fix navbar tagliata sull'app installata (PWA a schermo intero): su alcuni
+     Android/Chrome 100dvh non combacia col vero window.innerHeight quando
+     l'app gira standalone, e la navbar finisce a metà, sotto la gesture bar.
+     Misuriamo noi lo spazio vero e lo passiamo a style.css via --app-height.
+     Solo in standalone: in Safari normale (scheda del browser) 100dvh da solo
+     si aggiorna già correttamente quando la barra degli indirizzi si nasconde/
+     mostra, mentre un innerHeight misurato una volta e aggiornato solo su
+     resize/orientationchange restava indietro e lasciava una striscia grigia
+     sotto la tab bar (bug notato da Fil su iPhone il 2026-07-05). */
+  (function () {
+    var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (!isStandalone) return;
+    function setAppHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
+    }
+    setAppHeight();
+    window.addEventListener('resize', setAppHeight);
+    window.addEventListener('orientationchange', setAppHeight);
+  })();
+</script>
+</head>
+<body>
+
+  <!-- trova-amici.html (Fil, 2026-12-30): "Trova i tuoi amici dalla rubrica". Solo nell'app (Android/iPhone).
+       La rubrica si legge sul telefono; al server vanno solo i numeri (gia' normalizzati) per sapere chi ha seeva: non li salva.
+       Chi ha seeva si aggiunge agli amici con un tocco; per gli altri c'e' "Invita su seeva". Si apre da Amici. -->
+  <div class="phone">
+   <div class="screen">
+    <div class="header simple">
+      <div class="header-title">Trova amici</div>
+    </div>
+    <a class="back-btn" href="amici.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M15 18l-6-6 6-6"></path></svg></a>
+
+    <div class="content" id="pageContent">
+      <div id="taIntro">
+        <div class="card-date" style="margin:0 2px 16px; line-height:1.5;">Cerco nella tua rubrica chi ha già seeva. Leggo i numeri sul tuo telefono e li confronto al volo: <b>non li salvo</b> e nessuno vede la tua rubrica.</div>
+        <button type="button" class="primary-btn" id="taGo">Cerca nella rubrica</button>
+      </div>
+      <div id="taBody" style="display:none;"></div>
+    </div>
+   </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.min.js"></script>
+  <script src="data.js"></script>
+  <script>
+    (async function () {
+      var introEl = document.getElementById('taIntro'), bodyEl = document.getElementById('taBody'), goBtn = document.getElementById('taGo');
+      var esc = SeevaData.escapeHTML;
+      var gate = SeevaData.checkAccessGate(null);
+      if (gate.action === 'redirect') { window.location.href = gate.url; return; }
+      var IOS = window.SeevaIOS || {};
+      if (!(IOS.contactsSearchAvailable && IOS.contactsSearchAvailable())) {
+        introEl.innerHTML = '<div class="empty-hint">La ricerca nella rubrica funziona solo dall\'app (Android o iPhone).</div>';
+        return;
+      }
+      var DEFAULT_LIST = 'I miei amici';
+      var matched = [], others = 0;
+
+      function inviteShare() {
+        var text = t('Organizziamo le uscite su seeva: si risponde con un tocco, senza mille messaggi nel gruppo. {url}', { url: SeevaData.SITE_URL });
+        if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { SeevaUI.toast('Messaggio copiato ✓'); });
+      }
+      function avatarHTML(m) {
+        return m.avatar ? '<img src="' + esc(m.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' : esc((m.username || '?').charAt(0).toUpperCase());
+      }
+      function rowHTML(m) {
+        var btn = m.already
+          ? '<span style="color:var(--accent-text); font-weight:700; font-size:14px;">Già amici ✓</span>'
+          : '<button type="button" class="am-invite" data-add="' + esc(m.id) + '">Aggiungi</button>';
+        return '<div class="ta-row" data-row="' + esc(m.id) + '" style="display:flex; align-items:center; gap:12px; padding:12px 2px; border-top:1.5px dotted rgba(128,128,128,.45);">'
+          + '<div style="width:44px; height:44px; border-radius:50%; background:var(--accent-ink); color:#fff; display:grid; place-items:center; font-weight:700; overflow:hidden; flex:none;">' + avatarHTML(m) + '</div>'
+          + '<div style="flex:1; min-width:0;"><div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" data-no-i18n>' + esc(m.contactName) + '</div>'
+          + '<div style="font-size:13px; color:var(--ink-soft);" data-no-i18n>' + esc(m.username) + '</div></div>'
+          + '<div>' + btn + '</div></div>';
+      }
+      function draw() {
+        var todo = matched.filter(function (m) { return !m.already; });
+        var html = '';
+        if (matched.length) {
+          html += '<div style="font-weight:800; font-size:20px; margin:4px 2px 6px;">Hanno già seeva (' + matched.length + ')</div>';
+          if (todo.length > 1) html += '<button type="button" class="primary-btn" id="taAddAll" style="margin:6px 0 8px;">Aggiungi tutti (' + todo.length + ')</button>';
+          html += matched.map(rowHTML).join('');
+        } else {
+          html += '<div class="empty-hint">Nessuno dei tuoi contatti ha ancora seeva. Invitali: appena si iscrivono li trovi qui.</div>';
+        }
+        html += '<div style="margin-top:22px; padding:16px 2px; border-top:1.5px dotted rgba(128,128,128,.45);">'
+          + '<div style="font-size:15px; color:var(--ink-soft); margin-bottom:10px;">' + (others === 1 ? 'Un altro contatto non ha ancora seeva.' : others + ' altri contatti non hanno ancora seeva.') + '</div>'
+          + '<button type="button" class="primary-btn" id="taInvite">Invita su seeva</button></div>';
+        bodyEl.innerHTML = html;
+      }
+      async function addFriends(list) {
+        var lists = await SeevaData.getFriendLists();
+        var target = lists.filter(function (l) { return l.name === DEFAULT_LIST; })[0];
+        if (!target) target = await SeevaData.createFriendList(DEFAULT_LIST);
+        var have = {};
+        (target.friends || []).forEach(function (f) { if (f.accountId) have[f.accountId] = true; });
+        var added = 0;
+        for (var i = 0; i < list.length; i++) {
+          if (have[list[i].id]) { list[i].already = true; continue; }
+          await SeevaData.addFriendToList(target.id, list[i].username, list[i].id);
+          list[i].already = true; added++;
+        }
+        return added;
+      }
+
+      goBtn.addEventListener('click', async function () {
+        goBtn.disabled = true; goBtn.textContent = 'Cerco...';
+        var acc = await IOS.contactsAccess();
+        if (!acc.granted) acc = await IOS.requestContactsAccess();
+        if (!acc.granted) {
+          introEl.innerHTML = '<div class="empty-hint">Senza il permesso non posso cercare nella rubrica. Puoi abilitarlo dalle impostazioni del telefono.</div>';
+          return;
+        }
+        var contacts = await IOS.allContacts();
+        if (!contacts) { goBtn.disabled = false; goBtn.textContent = 'Cerca nella rubrica'; SeevaUI.alert('Non riesco a leggere la rubrica. Riprova.'); return; }
+        // numero -> nome in rubrica (il primo)
+        var byPhone = {}, contactCount = 0, list = [];
+        contacts.forEach(function (c) {
+          var any = false;
+          (c.phones || []).forEach(function (raw) {
+            var n = SeevaData.normalizePhone(raw);
+            if (!n.ok) return;
+            any = true;
+            if (!byPhone[n.e164]) { byPhone[n.e164] = c.name; list.push(n.e164); }
+          });
+          if (any) contactCount++;
+        });
+        var res;
+        try { res = await SeevaData.matchContactPhones(list); }
+        catch (err) { goBtn.disabled = false; goBtn.textContent = 'Cerca nella rubrica'; SeevaUI.alert('Non sono riuscito a cercare (' + SeevaData.friendlyErrorMessage(err) + '). Riprova.'); return; }
+        var seen = {}, friendsIds = {};
+        try { (await SeevaData.getFriendLists()).forEach(function (l) { (l.friends || []).forEach(function (f) { if (f.accountId) friendsIds[f.accountId] = true; }); }); } catch (err) { /* ignora */ }
+        res.forEach(function (r) {
+          if (seen[r.id]) return; seen[r.id] = 1;
+          matched.push({ id: r.id, username: r.username, avatar: r.avatar, contactName: byPhone[r.phone] || r.username, already: !!friendsIds[r.id] });
+        });
+        matched.sort(function (a, b) { return String(a.contactName).localeCompare(String(b.contactName)); });
+        others = Math.max(0, contactCount - matched.length);
+        introEl.style.display = 'none'; bodyEl.style.display = '';
+        draw();
+      });
+
+      bodyEl.addEventListener('click', async function (e) {
+        if (e.target.closest('#taInvite')) { inviteShare(); return; }
+        var all = e.target.closest('#taAddAll');
+        if (all) {
+          var todo = matched.filter(function (m) { return !m.already; });
+          var sure = await SeevaUI.ask('Aggiungo ' + todo.length + ' persone ai tuoi amici?\nRiceveranno una richiesta di amicizia.', { okText: 'Sì, aggiungi', cancelText: 'No' });
+          if (!sure) return;
+          all.disabled = true; all.textContent = 'Aggiungo...';
+          try { var n = await addFriends(todo); SeevaUI.toast && SeevaUI.toast(n + ' amici aggiunti ✓'); }
+          catch (err) { SeevaUI.alert('Non sono riuscito ad aggiungere (' + SeevaData.friendlyErrorMessage(err) + ').'); }
+          draw(); return;
+        }
+        var b = e.target.closest('[data-add]');
+        if (b) {
+          var m = matched.filter(function (x) { return x.id === b.getAttribute('data-add'); })[0];
+          if (!m) return;
+          b.disabled = true; b.textContent = '...';
+          try { await addFriends([m]); SeevaUI.toast && SeevaUI.toast(m.username + ' aggiunto ✓'); }
+          catch (err) { b.disabled = false; b.textContent = 'Aggiungi'; SeevaUI.alert('Non sono riuscito ad aggiungere (' + SeevaData.friendlyErrorMessage(err) + ').'); return; }
+          draw();
+        }
+      });
+    })();
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

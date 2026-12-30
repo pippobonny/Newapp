@@ -106,6 +106,57 @@ public class SeevaContactsPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /* Tutta la rubrica (solo contatti con almeno un numero), per "Trova i tuoi amici dalla rubrica".
+       all() -> { contacts: [{ name, phones: [] }] }. Serve il permesso; i dati restano sul telefono:
+       la pagina manda al server solo i numeri, per cercare chi ha seeva, e non li salva. */
+    @PluginMethod
+    public void all(PluginCall call) {
+        if (!hasAccess()) {
+            call.reject("Permesso rubrica mancante");
+            return;
+        }
+        JSArray list = new JSArray();
+        Cursor c = null;
+        try {
+            c = getContext().getContentResolver().query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                new String[] {
+                    ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
+                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                },
+                null, null, ContactsContract.CommonDataKinds.Phone.CONTACT_ID + " ASC"
+            );
+            long last = -1;
+            JSObject cur = null;
+            JSArray phones = null;
+            int n = 0;
+            while (c != null && c.moveToNext() && n < 8000) {
+                long id = c.getLong(0);
+                if (id != last) {
+                    if (cur != null) list.put(cur);
+                    cur = new JSObject();
+                    cur.put("name", c.getString(1));
+                    phones = new JSArray();
+                    cur.put("phones", phones);
+                    last = id;
+                }
+                String num = c.getString(2);
+                if (num != null && !num.isEmpty() && phones != null) phones.put(num);
+                n++;
+            }
+            if (cur != null) list.put(cur);
+        } catch (Exception e) {
+            call.reject("Non riesco a leggere la rubrica");
+            return;
+        } finally {
+            if (c != null) c.close();
+        }
+        JSObject r = new JSObject();
+        r.put("contacts", list);
+        call.resolve(r);
+    }
+
     private JSArray column(android.net.Uri uri, String col, String idCol, String contactId) {
         JSArray out = new JSArray();
         Cursor c = null;

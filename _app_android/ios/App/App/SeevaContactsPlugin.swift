@@ -18,7 +18,8 @@ public class SeevaContactsPlugin: CAPPlugin, CAPBridgedPlugin, CNContactPickerDe
         CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "access", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestAccess", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "search", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "search", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "all", returnType: CAPPluginReturnPromise)
     ]
     private let store = CNContactStore()
 
@@ -53,6 +54,38 @@ public class SeevaContactsPlugin: CAPPlugin, CAPBridgedPlugin, CNContactPickerDe
     @objc func requestAccess(_ call: CAPPluginCall) {
         store.requestAccess(for: .contacts) { granted, _ in
             call.resolve(["granted": granted, "status": granted ? "granted" : "denied"])
+        }
+    }
+
+    /* Tutta la rubrica (solo contatti con un numero), per "Trova i tuoi amici dalla rubrica":
+       all() -> { contacts: [{ name, phones: [] }] }. Serve il permesso; la pagina manda al server solo i numeri, senza salvarli. */
+    @objc func all(_ call: CAPPluginCall) {
+        if (SeevaContactsPlugin.statusObject()["granted"] as? Bool) != true {
+            call.reject("Permesso rubrica mancante")
+            return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let keys: [CNKeyDescriptor] = [
+                CNContactGivenNameKey as CNKeyDescriptor,
+                CNContactFamilyNameKey as CNKeyDescriptor,
+                CNContactOrganizationNameKey as CNKeyDescriptor,
+                CNContactPhoneNumbersKey as CNKeyDescriptor
+            ]
+            let request = CNContactFetchRequest(keysToFetch: keys)
+            var out: [[String: Any]] = []
+            do {
+                try self.store.enumerateContacts(with: request) { c, stop in
+                    if c.phoneNumbers.isEmpty { return }
+                    var name = [c.givenName, c.familyName].filter { !$0.isEmpty }.joined(separator: " ")
+                    if name.isEmpty { name = c.organizationName }
+                    let phones = c.phoneNumbers.map { $0.value.stringValue }
+                    out.append(["name": name, "phones": phones])
+                    if out.count >= 8000 { stop.pointee = true }
+                }
+                call.resolve(["contacts": out])
+            } catch {
+                call.reject("Non riesco a leggere la rubrica")
+            }
         }
     }
 
