@@ -2313,7 +2313,7 @@
     } catch (err) { /* ignora */ }
     Promise.all([wait(MIN), Promise.race([Promise.all([homeReady, Promise.all(warm)]), wait(MAX)])]).then(function () {
       splash.classList.add('splash-hidden');
-      window.setTimeout(function () { splash.style.display = 'none'; }, 450);
+      window.setTimeout(function () { splash.style.display = 'none'; }, 620);
     });
   }
 
