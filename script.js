@@ -833,6 +833,9 @@ window.SeevaIco = function (name, size) {
     window.__seevaUnmount = null;
     var oldExtras = document.getElementById('spa-extras');
     if (oldExtras) oldExtras.remove();
+    // pannelli dal basso aperti (Invita/Altro): stanno nel body e non seguono la pagina, vanno tolti
+    document.querySelectorAll('body > .ev-sheet').forEach(function (n) { n.remove(); });
+    document.documentElement.classList.remove('sheet-open');
 
     // pagina nuova: un nuovo .screen messo PRIMA di quello vecchio (cosi' getElementById/querySelector trovano il nuovo)
     var newScreen;

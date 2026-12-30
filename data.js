@@ -1488,6 +1488,11 @@
   }
   function closeTopPopup() {
     var doc = global.document;
+    // pannelli dal basso (Invita / Altro, Spese, Chi porta cosa): Indietro li chiude, non cambia pagina
+    var evs = doc.querySelectorAll('body > .ev-sheet.is-on');
+    if (evs.length) { var evbg = evs[evs.length - 1].querySelector('.ev-sheet-bg'); if (evbg) { evbg.click(); return true; } }
+    var svs = ['expensesSheet', 'itemsSheet'].map(function (id) { return doc.getElementById(id); }).filter(function (e) { return e && e.style.display !== 'none' && isShown(e) && !e.classList.contains('is-closing'); });
+    if (svs.length) { var svc = svs[svs.length - 1].querySelector('[data-sheet-close]'); if (svc) { svc.click(); return true; } }
     var all = Array.prototype.slice.call(doc.querySelectorAll('.signup-overlay')).filter(isShown);
     if (!all.length) return false;
     var top = all[all.length - 1];
