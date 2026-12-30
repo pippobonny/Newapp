@@ -3214,12 +3214,14 @@
       if (p.avatarUrl) return '<img src="' + esc(p.avatarUrl) + '" alt="" loading="lazy">';
       return esc((String(p.name || '?').trim().charAt(0) || '?').toUpperCase());
     }
-    function rowHTML(p, k) {
+    function rowHTML(p, k, o2) {
       var on = !!selected[k];
+      o2 = o2 || {};
+      var sub = o2.sub !== undefined ? o2.sub : p.sub;
       return '<div class="pp-row' + (on ? ' is-on' : '') + '" data-pp-key="' + esc(k) + '">'
-        + '<div class="pp-av">' + avatarHTML(p) + '</div>'
-        + '<div class="pp-txt"><div class="pp-name" data-no-i18n>' + esc(p.name) + '</div>'
-        + (p.sub ? '<div class="pp-sub" data-no-i18n>' + esc(p.sub) + '</div>' : '') + '</div>'
+        + '<div class="pp-av">' + (o2.av ? esc(o2.av) : avatarHTML(p)) + '</div>'
+        + '<div class="pp-txt"><div class="pp-name" data-no-i18n>' + esc(o2.label || p.name) + '</div>'
+        + (sub ? '<div class="pp-sub" data-no-i18n>' + esc(sub) + '</div>' : '') + '</div>'
         + '<div class="pp-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>'
         + '</div>';
     }
@@ -3231,96 +3233,83 @@
       var knownShown = known.filter(match);
       var knownKeys = {};
       known.forEach(function (p) { knownKeys[keyOf(p)] = true; });
+      /* Lista semplice (30/12, Fil: "super semplice"): solo DUE gruppi.
+         1) chi ha seeva (conosciuti, trovati su seeva, trovati dalla rubrica);
+         2) chi NON ha seeva ("gli mandi il link"), solo dalla rubrica.
+         In fondo, una riga "Aggiungi «nome»" per chi non c'e' in nessuna lista. Niente titoli doppi, niente righe ripetute. */
       var html = '';
-      if (knownShown.length) {
-        html += '<div class="pp-sec">' + esc(q ? 'Tra chi conosci' : 'Persone che conosci') + '</div>';
-        knownShown.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
-      }
-      // Bug Fil, 2026-12-07: chi era GIA tra i conosciuti ma non combaciava
-      // col testo (es. cerchi "Michela Molino", in lista e' "Miki") spariva
-      // anche dai risultati del server. Si nasconde solo chi e' gia mostrato.
-      var shownKeys = {};
-      knownShown.forEach(function (p) { shownKeys[keyOf(p)] = true; });
+      var seevaRows = [], freeRows = [], shownKeys = {}, bookShown = {}, bookHas = false;
+      var addSeeva = function (p) { var k = keyOf(p); if (shownKeys[k]) return; shownKeys[k] = true; lookup[k] = p; seevaRows.push([p, k]); };
+      var addFree = function (p) {
+        var k = keyOf(p);
+        if (shownKeys[k] || bookShown[k]) return;
+        // se una persona con seeva ha lo stesso nome non si ripete senza seeva
+        if (seevaRows.some(function (r) { return String(r[0].name).trim().toLowerCase() === String(p.name).trim().toLowerCase(); })) return;
+        bookShown[k] = true; lookup[k] = p; freeRows.push([p, k]);
+      };
+      var knownKeys = {};
+      known.forEach(function (p) { knownKeys[keyOf(p)] = true; });
+      knownShown.forEach(addSeeva);
+      // Bug Fil, 2026-12-07: chi era GIA tra i conosciuti ma non combaciava col testo (es. "Michela Molino", in lista "Miki") non sparisce dai risultati del server.
       var others = remote.filter(function (p) { return !shownKeys[keyOf(p)]; });
-      if (others.length) {
-        html += '<div class="pp-sec">Su seeva</div>';
-        others.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
-      }
-      if (bookMatched.length) {
-        var bm = bookMatched.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); });
-        if (bm.length) {
-          html += '<div class="pp-sec">Dalla rubrica, già su seeva</div>';
-          bm.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k); });
+      others.forEach(addSeeva);
+      bookMatched.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); }).forEach(addSeeva);
+      if (bookState === 'granted' && bookRes.q && bookRes.q === query.trim()) {
+        bookRes.matched.forEach(function (p) { if (!shownKeys[keyOf(p)]) { bookHas = true; addSeeva(p); } });
+        if (opts.allowFreeName) {
+          bookRes.others.forEach(function (c) {
+            var p = { name: c.name, accountId: null, phone: c.phone || null };
+            if (!shownKeys[keyOf(p)]) { bookHas = true; addFree(p); }
+          });
         }
       }
       if (bookOthers.length) {
         if (opts.allowFreeName) {
-          var bo = bookOthers.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); });
-          if (bo.length) {
-            html += '<div class="pp-sec">Dalla rubrica, non ancora su seeva</div>';
-            bo.forEach(function (p) { var k = keyOf(p); lookup[k] = p; html += rowHTML(p, k).replace('class="pp-av">', 'class="pp-av pp-av-free">'); });
-          }
+          bookOthers.filter(function (p) { return !knownKeys[keyOf(p)] && match(p); }).forEach(addFree);
         } else if (!q) {
           html += '<div class="pp-nores"><div class="pp-nores-title">' + esc(bookOthers.length === 1 ? t('1 contatto non è ancora su seeva') : t('{n} contatti non sono ancora su seeva', { n: bookOthers.length })) + '</div>'
             + '<div class="pp-nores-text">Mandagli il link: si iscrivono in un attimo.</div>'
             + '<button type="button" class="pp-nores-btn" data-pp-invite>Invita col link</button></div>';
         }
       }
-      var bookHas = false;
-      var bookShown = {};
-      if (bookState === 'granted' && bookRes.q && bookRes.q === query.trim()) {
-        var bmR = bookRes.matched.filter(function (p) { return !shownKeys[keyOf(p)]; });
-        if (bmR.length) {
-          bookHas = true;
-          html += '<div class="pp-sec">' + esc(t('Dalla rubrica, già su seeva')) + '</div>';
-          bmR.forEach(function (p) { var k = keyOf(p); bookShown[k] = true; lookup[k] = p; html += rowHTML(p, k); });
-        }
-        if (opts.allowFreeName) {
-          var boR = bookRes.others.filter(function (c) {
-            var p = { name: c.name, accountId: null };
-            return !shownKeys[keyOf(p)] && !bookShown[keyOf(p)];
-          });
-          if (boR.length) {
-            bookHas = true;
-            html += '<div class="pp-sec">' + esc(t('Dalla rubrica')) + '</div>';
-            boR.forEach(function (c) {
-              var p = { name: c.name, accountId: null, phone: c.phone || null, sub: t('Non ha seeva: gli mandi il link') };
-              var k = keyOf(p); bookShown[k] = true; lookup[k] = p;
-              html += rowHTML(p, k).replace('class="pp-av">', 'class="pp-av pp-av-free">');
-            });
-          }
-        }
+      if (seevaRows.length) {
+        html += '<div class="pp-sec">' + esc(q ? t('Su seeva') : t('Persone che conosci')) + '</div>';
+        seevaRows.forEach(function (r) { html += rowHTML(r[0], r[1]); });
       }
-      if (opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length && !bookHas) {
-        html += '<div class="pp-nores"><div class="pp-nores-title">' + esc(t('Non lo trovo su seeva')) + '</div>'
-          + '<div class="pp-nores-text">' + esc(t('Puoi aggiungerlo lo stesso qui sotto: dopo aver creato l\'evento gli mandi il link su WhatsApp.')) + '</div>'
-          + (contactsOn ? '<button type="button" class="pp-nores-btn" data-pp-contacts>' + esc(t('Cerca nella rubrica')) + '</button>' : '')
-          + '</div>';
-      } else if (opts.onShareLink && !opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !knownShown.length && !others.length) {
+      if (freeRows.length) {
+        html += '<div class="pp-sec">' + esc(t('Senza seeva: gli mandi il link')) + '</div>';
+        freeRows.forEach(function (r) { html += rowHTML(r[0], r[1]).replace('class="pp-av">', 'class="pp-av pp-av-free">'); });
+      }
+      if (opts.onShareLink && !opts.allowFreeName && q.length >= 2 && remoteFor === query.trim() && !seevaRows.length) {
         html += '<div class="pp-nores"><div class="pp-nores-title">Nessuno con questo nome su seeva</div>'
           + '<div class="pp-nores-text">Non è ancora iscritto/a? Condividi il link a tutti: chi lo apre entra nell\'evento.</div>'
           + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button></div>';
       }
-      // se la persona e' stata trovata dal NOME IN RUBRICA ("mamma" -> Elena), la riga "aggiungilo lo stesso: mamma" non serve
+      // riga finale "Aggiungi «nome»": solo se quel nome non e' gia' in lista e non e' stato trovato dal nome in rubrica ("mamma" -> Elena)
       var qLow = query.trim().toLowerCase();
       var viaLabel = bookState === 'granted' && bookRes.q === query.trim() && bookRes.matched.some(function (p) { return p.sub && String(p.sub).toLowerCase().indexOf(qLow) !== -1; });
-      if (opts.allowFreeName && query.trim().length >= 2 && !viaLabel) {
-        var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: gli mandi il link' };
+      var noResults = !(seevaRows.length || freeRows.length);
+      if (opts.allowFreeName && query.trim().length >= 2 && (query.trim().length >= 3 || noResults) && !viaLabel) {
+        var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null };
         var fk = keyOf(free);
-        var already = knownShown.concat(others).some(function (p) { return String(p.name).trim().toLowerCase() === free.name.toLowerCase(); }) || !!bookShown[fk];
-        if (!already) { lookup[fk] = free; html += '<div class="pp-sec">Non lo trovi? Aggiungilo lo stesso</div>' + rowHTML(free, fk).replace('class="pp-av">', 'class="pp-av pp-av-free">'); }
+        var sameName = seevaRows.concat(freeRows).some(function (r) { return String(r[0].name).trim().toLowerCase() === free.name.toLowerCase(); });
+        if (!sameName) {
+          lookup[fk] = free;
+          html += '<div class="pp-addrow">' + rowHTML(free, fk, { label: t('Aggiungi «{name}»', { name: free.name }), sub: t('Senza seeva: gli mandi il link'), av: '+' }).replace('class="pp-av">', 'class="pp-av pp-av-free">') + '</div>';
+        }
       }
       if (!html) html = '<div class="pp-empty">' + esc(q ? 'Nessuno trovato con questo nome' : 'Scrivi il nome di chi vuoi aggiungere') + '</div>';
       listEl.innerHTML = html;
       var bookEl = ov.querySelector('.pp-book');
       if (bookEl) {
         if (bookState === 'ask') {
-          bookEl.innerHTML = '<button type="button" class="pp-book-btn" data-pp-bookask><span>📇</span><b>' + esc(t('Cerca anche nella rubrica')) + '</b></button>'
+          bookEl.innerHTML = '<button type="button" class="pp-book-btn" data-pp-bookask><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg><b>' + esc(t('Cerca anche nella rubrica')) + '</b></button>'
             + '<div class="pp-book-note">' + esc(t('Il telefono ti chiede il permesso. I contatti restano sul tuo telefono.')) + '</div>';
         } else if (bookState === 'denied') {
           bookEl.innerHTML = '<div class="pp-book-note">' + esc(t('La rubrica è spenta. Se vuoi cercare anche lì, attivala dalle impostazioni del telefono (seeva > Contatti).')) + '</div>';
         } else bookEl.innerHTML = '';
       }
+      input.placeholder = bookState === 'granted' ? t('Cerca tra amici e rubrica') : t('Scrivi il nome di chi vuoi invitare');
       selEl.innerHTML = order.map(function (k) {
         var p = selected[k];
         return '<button type="button" class="pp-pill" data-pp-unsel="' + esc(k) + '"><span class="pp-pill-av">' + avatarHTML(p) + '</span><span data-no-i18n>' + esc(p.name) + '</span><span class="pp-pill-x">✕</span></button>';
@@ -3430,6 +3419,12 @@
       bookTimer = window.setTimeout(function () {
         SeevaIOS.searchContacts(q).then(function (list) {
           if (mySeq !== bookSeq) return null;
+          // solo nomi di rubrica in cui ogni parola scritta e' l'INIZIO di una parola ("el" trova Elena, non Fra-tel-lo)
+          var toksB = q.toLowerCase().split(/\s+/).filter(Boolean);
+          list = (list || []).filter(function (c) {
+            var words = String(c.name || '').toLowerCase().split(/[\s._-]+/).filter(Boolean);
+            return toksB.every(function (tk) { return words.some(function (w) { return w.indexOf(tk) === 0; }); });
+          });
           // 2026-12-30 (Fil): oltre al vecchio confronto per email, si cerca chi ha seeva dal NUMERO del contatto:
           // cerchi "mamma" e esce l'account seeva con quel numero (es. Elena Pelissero), col nome di rubrica sotto.
           var phoneP = bookPhoneMatch(list).catch(function () { return { people: [], phones: {} }; });

@@ -6553,3 +6553,8 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 .am-book { display: flex; align-items: center; justify-content: space-between; min-height: 48px; box-sizing: border-box; padding: 0 16px; margin: 0 0 12px; border: 1.5px solid var(--bar-line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .am-book:active { transform: scale(0.98); }
 .phone-gate-out { text-align: center; color: var(--ink-soft); font-size: 14px; padding: 10px 0; text-decoration: underline; }
+
+/* Chi inviti: riga "Aggiungi «nome»" piu' leggera (non e' un risultato, e' un'azione) + pulsante rubrica senza emoji */
+.pp-addrow { margin-top: 10px; padding-top: 8px; border-top: 1.5px dotted rgba(128, 128, 128, 0.45); }
+.pp-av-free { font-weight: 700; }
+.pp-book-btn svg { flex: none; }
