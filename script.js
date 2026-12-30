@@ -761,6 +761,11 @@
       }
       return;
     }
+    if (updateHistory === 'replace-tab') {
+      var uNow2 = historyUrl.charAt(0) === '/' ? historyUrl : window.location.pathname.replace(/[^\/]*$/, '') + historyUrl;
+      if (targetFile === spaTrackedFile && uNow2 === spaTrackedUrl) return;
+      updateHistory = 'replace';
+    }
     if (updateHistory === true) {
       // gia' li' (il controllo in spaNavigate guarda dati che si aggiornano solo a fine transizione): niente voce doppia in cronologia
       var uNow = historyUrl.charAt(0) === '/' ? historyUrl : window.location.pathname.replace(/[^\/]*$/, '') + historyUrl;
@@ -977,7 +982,8 @@
   function spaNavigate(historyUrl, targetFile, kind) {
     var url = historyUrl.charAt(0) === '/' ? historyUrl : window.location.pathname.replace(/[^\/]*$/, '') + historyUrl;
     if (targetFile === spaTrackedFile && url === spaTrackedUrl) return;
-    return spaRenderView(targetFile, historyUrl, kind, true);
+    // tra le schede della barra (Home/Eventi/Crea/Amici) la cronologia NON cresce: come in ogni app con barra in basso, Indietro da una scheda esce, non rifa' tutte le schede visitate (prima 50 voci dopo un po' di giri)
+    return spaRenderView(targetFile, historyUrl, kind, kind === 'fade' ? 'replace-tab' : true);
   }
 
   /* Per le pagine che devono andare altrove da codice (dopo aver creato/eliminato un evento...):
