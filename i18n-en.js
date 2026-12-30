@@ -48,6 +48,8 @@
  "Non riesco a leggere la rubrica. Riprova.": "I can't read your contacts. Please try again.",
  "La ricerca nella rubrica funziona solo dall'app (Android o iPhone).": "Searching your contacts only works in the app (Android or iPhone).",
  "In rubrica: {name}": "In your contacts: {name}",
+ "Esci da questo profilo": "Sign out of this profile",
+ "Uscire da questo profilo su questo telefono? Il profilo resta salvato online.": "Sign out of this profile on this phone? The profile stays saved online.",
  "I tuoi prossimi eventi": "Your upcoming events",
  "In programma": "Coming up",
  "Vedi tutti i miei eventi ›": "See all my events ›",

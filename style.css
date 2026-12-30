@@ -1034,6 +1034,7 @@ a.back-btn:active { transform: scale(0.92); }
 .field input[type="date"],
 .field input[type="time"],
 .field input[type="email"],
+.field input[type="tel"],
 .field input[type="password"],
 .field select,
 .field textarea {
@@ -5573,7 +5574,7 @@ html.kb-open .pp-overlay { bottom: 0; }
 .auth-stage { padding-top: 2px; }
 .auth-card { position: relative; z-index: 2; background: var(--card); border-radius: 26px; padding: 22px 18px 18px; box-shadow: 0 8px 28px rgba(16, 20, 17, 0.10); }
 .auth-card .section-title.first { margin-top: 0; }
-.auth-card .field input[type="text"], .auth-card .field input[type="email"], .auth-card .field input[type="password"], .auth-card .field input[type="date"] { background: var(--bg); }
+.auth-card .field input[type="text"], .auth-card .field input[type="email"], .auth-card .field input[type="tel"], .auth-card .field input[type="password"], .auth-card .field input[type="date"] { background: var(--bg); }
 .auth-card .primary-btn { margin-bottom: 0; }
 .auth-alt { margin-top: 18px; }
 .auth-or { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: 12.5px; margin: 0 6px 12px; }
@@ -6030,7 +6031,7 @@ a.notif-item:active { background: transparent; opacity: 0.7; }
 .section-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .card-title { font-size: 18px; font-weight: 700; }
 .field label { font-size: 14.5px; font-weight: 600; }
-.field input[type="text"], .field input[type="number"], .field input[type="date"], .field input[type="time"], .field input[type="email"], .field input[type="password"], .field select { font-size: 17px; }
+.field input[type="text"], .field input[type="number"], .field input[type="date"], .field input[type="time"], .field input[type="email"], .field input[type="tel"], .field input[type="password"], .field select { font-size: 17px; }
 .field-hint, .card-date { font-size: 13.5px; }
 .primary-btn { font-size: 16.5px; }
 
@@ -6289,7 +6290,7 @@ html.vt-morph::view-transition-new(root), html.vt-return::view-transition-new(ro
 .header-title { animation-duration: 0.45s; }
 
 /* Modifica profilo: campi con la sola linea come in Crea */
-.phone:has(#createProfileBtn) .field input[type="text"], .phone:has(#createProfileBtn) .field input[type="email"], .phone:has(#createProfileBtn) .field input[type="password"], .phone:has(#createProfileBtn) .field input[type="date"] { background: transparent; box-shadow: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding-left: 2px; }
+.phone:has(#createProfileBtn) .field input[type="text"], .phone:has(#createProfileBtn) .field input[type="email"], .phone:has(#createProfileBtn) .field input[type="tel"], .phone:has(#createProfileBtn) .field input[type="password"], .phone:has(#createProfileBtn) .field input[type="date"] { background: transparent; box-shadow: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding-left: 2px; }
 
 
 /* ===== Partecipanti: lista di giorni al posto delle barre ===== */
@@ -6551,3 +6552,4 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 /* Amici: riga "Trova amici dalla rubrica" (solo app) */
 .am-book { display: flex; align-items: center; justify-content: space-between; min-height: 48px; box-sizing: border-box; padding: 0 16px; margin: 0 0 12px; border: 1.5px solid var(--bar-line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
 .am-book:active { transform: scale(0.98); }
+.phone-gate-out { text-align: center; color: var(--ink-soft); font-size: 14px; padding: 10px 0; text-decoration: underline; }

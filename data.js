@@ -659,6 +659,8 @@
     var hasPlus = s.charAt(0) === '+';
     var d = s.replace(/\D/g, '');
     if (!hasPlus && d.indexOf('00') === 0) { hasPlus = true; d = d.slice(2); }
+    // "39 333 123 4567" scritto senza il + (11-12 cifre: un cellulare italiano ne ha 9-10 senza il 39)
+    if (!hasPlus && /^39[3]\d{8,9}$/.test(d) && d.length >= 11) hasPlus = true;
     var intl;
     if (hasPlus) intl = d;
     else if (d.charAt(0) === '3') intl = '39' + d;
@@ -694,6 +696,13 @@
     }
     return out;
   }
+  async function getMyPhone() {
+    try {
+      var res = await supabase.rpc('get_my_phone');
+      if (res.error) return null;
+      return (res.data && res.data.phone) || null;
+    } catch (err) { return null; }
+  }
   var PHONE_OK_KEY = 'seeva:phoneOk';
   var PHONE_PENDING_KEY = 'seeva:phonePending';
   async function setMyPhone(e164) {
@@ -705,6 +714,11 @@
       if (acc && acc.id) { try { localStorage.setItem(PHONE_OK_KEY, acc.id); localStorage.removeItem(PHONE_PENDING_KEY); } catch (err) { /* ignora */ } }
       return { status: out.status || 'ok', maskedEmail: out.masked_email || '' };
     } catch (err) {
+      // errori "veri" (numero non valido, troppi tentativi): non si riprova all'infinito
+      if (err && /non valido|troppi|non autenticato/i.test(String(err.message || ''))) {
+        try { localStorage.removeItem(PHONE_PENDING_KEY); } catch (err3) { /* ignora */ }
+        return { status: 'error', permanent: true, message: String(err.message || '') };
+      }
       // database non ancora pronto o rete assente: si ricorda il numero e si riprova al prossimo avvio
       if (acc && acc.id) { try { localStorage.setItem(PHONE_PENDING_KEY, JSON.stringify({ a: acc.id, p: e164 })); } catch (err2) { /* ignora */ } }
       return { status: 'error' };
@@ -5544,7 +5558,7 @@
     passwordProblem: passwordProblem,
     usernameProblem: usernameProblem,
     birthDateProblem: birthDateProblem,
-    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, adminPhoneAccounts: adminPhoneAccounts, matchContactPhones: matchContactPhones, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
+    PHONE_FEATURE: PHONE_FEATURE, normalizePhone: normalizePhone, formatPhone: formatPhone, setMyPhone: setMyPhone, getMyPhone: getMyPhone, adminPhoneAccounts: adminPhoneAccounts, matchContactPhones: matchContactPhones, adminSetPhone: adminSetPhone, flushPendingPhone: flushPendingPhone, phoneNeeded: phoneNeeded,
     fetchOwnAccount: fetchOwnAccount,
     getAdminDashboard: getAdminDashboard,
     getAdminOverview: getAdminOverview,

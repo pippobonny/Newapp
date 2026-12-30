@@ -367,6 +367,7 @@
       var emailInput = document.getElementById('accEmail');
       var phoneInput = document.getElementById('accPhone');
       var phoneFieldEl = document.getElementById('accPhoneField');
+      var myCurrentPhone = null; // il numero gia' salvato (in modifica profilo)
       var passwordInput = document.getElementById('accPassword');
       var birthdateInput = document.getElementById('accBirthdate');
       var createError = document.getElementById('createProfileError');
@@ -881,7 +882,13 @@
       function showCreateView(isEdit, initialAuthMode) {
         if (!isEdit) SeevaData.trackStep('signup_shown', true); // contatore anonimo
         isEditMode = isEdit;
-        if (phoneFieldEl) phoneFieldEl.style.display = (SeevaData.PHONE_FEATURE && !isEdit) ? '' : 'none'; // il numero si chiede solo in registrazione
+        if (phoneFieldEl) phoneFieldEl.style.display = SeevaData.PHONE_FEATURE ? '' : 'none';
+        if (phoneInput) phoneInput.value = '';
+        myCurrentPhone = null;
+        if (isEdit && SeevaData.PHONE_FEATURE) {
+          // modifica profilo: il numero di adesso si vede e si puo' cambiare (nuova SIM)
+          SeevaData.getMyPhone().then(function (ph) { myCurrentPhone = ph; if (ph && isEditMode && !phoneInput.value) phoneInput.value = SeevaData.formatPhone(ph); });
+        }
         if (mascotWrapEl) mascotWrapEl.style.display = isEdit ? 'none' : '';
         hideAllProfileViews();
         createView.style.display = '';
@@ -1143,12 +1150,14 @@
         var bdProblem = SeevaData.birthDateProblem(birthDate, !isEditMode); if (bdProblem) { SeevaUI.fieldError(birthdateInput, bdProblem); return; }
         // Numero di cellulare (solo app nuova): controllo delle cifre + "e' giusto?" (nessun SMS)
         var phoneE164 = null;
-        if (!isEditMode && SeevaData.PHONE_FEATURE) {
+        if (SeevaData.PHONE_FEATURE && (!isEditMode || phoneInput.value.trim())) {
           var phCheck = SeevaData.normalizePhone(phoneInput.value);
           if (!phCheck.ok) { SeevaUI.fieldError(phoneInput, phCheck.error); return; }
+          if (isEditMode && phCheck.e164 === myCurrentPhone) { phoneE164 = null; } else {
           var phSure = await SeevaUI.ask(t('Il tuo numero è\n{n}\nÈ giusto?', { n: phCheck.display }), { okText: 'Sì, è giusto', cancelText: 'Correggi' });
           if (!phSure) { phoneInput.focus(); return; }
           phoneE164 = phCheck.e164;
+          }
         }
 
         createBtn.disabled = true;
@@ -1198,7 +1207,7 @@
         }
 
         createBtn.disabled = false;
-        if (newAccount && phoneE164) {
+        if (phoneE164 && (newAccount || isEditMode)) {
           var phRes = await SeevaData.setMyPhone(phoneE164);
           if (phRes.status === 'conflict') {
             await SeevaUI.alert(phRes.maskedEmail ? t('Questo numero risulta già usato da un altro profilo ({email}).\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.', { email: phRes.maskedEmail }) : t('Questo numero risulta già usato da un altro profilo.\nSe è un tuo vecchio account, esci e accedi con quello: puoi anche recuperare la password.\nSe invece non lo conosci, nessun problema: ci è arrivata la segnalazione e la controlliamo noi.'));

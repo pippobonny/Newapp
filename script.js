@@ -2266,9 +2266,17 @@
       + '<div class="phone-gate-text">Serve ai tuoi amici per trovarti su seeva e a evitare profili doppi. Nessuno lo vede.</div>'
       + '<div class="field"><input type="tel" id="phoneGateInput" inputmode="tel" autocomplete="tel" placeholder="333 123 4567" maxlength="20"></div>'
       + '<div class="form-error" id="phoneGateError"></div>'
-      + '<button type="button" class="primary-btn" id="phoneGateBtn">Continua</button></div>';
+      + '<button type="button" class="primary-btn" id="phoneGateBtn">Continua</button>'
+      + '<a href="#" id="phoneGateOut" class="phone-gate-out">Esci da questo profilo</a></div>';
     host.appendChild(g);
     var input = g.querySelector('#phoneGateInput'), err = g.querySelector('#phoneGateError'), btn = g.querySelector('#phoneGateBtn');
+    g.querySelector('#phoneGateOut').addEventListener('click', async function (ev) {
+      ev.preventDefault();
+      var sure = await SeevaUI.ask(t('Uscire da questo profilo su questo telefono? Il profilo resta salvato online.'), { okText: t('Esci'), cancelText: t('Annulla') });
+      if (!sure) return;
+      await SeevaData.logOut();
+      window.location.href = 'profilo.html';
+    });
     btn.addEventListener('click', async function () {
       err.textContent = '';
       var r = SeevaData.normalizePhone(input.value);
@@ -3292,7 +3300,10 @@
           + '<div class="pp-nores-text">Non è ancora iscritto/a? Condividi il link a tutti: chi lo apre entra nell\'evento.</div>'
           + '<button type="button" class="pp-nores-btn" data-pp-sharelink>Usa il link a tutti</button></div>';
       }
-      if (opts.allowFreeName && query.trim().length >= 2) {
+      // se la persona e' stata trovata dal NOME IN RUBRICA ("mamma" -> Elena), la riga "aggiungilo lo stesso: mamma" non serve
+      var qLow = query.trim().toLowerCase();
+      var viaLabel = bookState === 'granted' && bookRes.q === query.trim() && bookRes.matched.some(function (p) { return p.sub && String(p.sub).toLowerCase().indexOf(qLow) !== -1; });
+      if (opts.allowFreeName && query.trim().length >= 2 && !viaLabel) {
         var free = { name: query.trim().replace(/\s+/g, ' '), accountId: null, sub: 'Non ha seeva: gli mandi il link' };
         var fk = keyOf(free);
         var already = knownShown.concat(others).some(function (p) { return String(p.name).trim().toLowerCase() === free.name.toLowerCase(); }) || !!bookShown[fk];
