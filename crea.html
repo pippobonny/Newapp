@@ -2405,6 +2405,11 @@
           // col tasto nativo del telefono si ricade sul form invece che
           // restare sull'evento appena creato (Fil, 2026-07-17).
           if (window.SeevaNav) SeevaNav.go(href, true); else window.location.replace(href);
+          // il popup sta in .phone, che nell'app SPA resta li' quando cambia
+          // pagina: lo tolgo appena la pagina nuova e' arrivata (max 5s).
+          var n = 0, iv = window.setInterval(function () {
+            if (!/crea\.html/.test(window.location.pathname) || ++n > 60) { window.clearInterval(iv); window.setTimeout(function () { overlay.remove(); }, 120); }
+          }, 80);
         }
         function shareLink() {
           try { SeevaData.trackStep('created_share_other'); } catch (err) { /* contatore anonimo */ }
