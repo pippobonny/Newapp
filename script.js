@@ -2244,19 +2244,31 @@
      significa che va mostrata davvero, quindi la teniamo un attimo e la
      facciamo sparire con una dissolvenza, salvando il momento in cui è
      successo. Fil: "solo per estetica", quindi durata volutamente breve. */
+  /* Splash (Fil, 2026-12-30): i puntini arrivano e poi "respirano" finche' l'app e' pronta. Intanto si prepara tutto:
+     codice di tutte le pagine, liste amici, e si aspetta che la Home abbia disegnato i suoi eventi.
+     Minimo ~1,4 s (si vede l'arrivo dei puntini), massimo ~3,2 s (rete lenta: si entra comunque). */
   function initSplashScreen() {
     var splash = document.getElementById('splashScreen');
     if (!splash) return;
+    if (splash.style.display === 'none') return; // gia' nascosta dallo script inline (gia' vista in questa apertura)
+    try { sessionStorage.setItem('seeva:splashSession', '1'); } catch (err) { /* ignora */ }
 
-    var isVisible = splash.style.display !== 'none';
-    if (!isVisible) return; // già nascosta dallo script inline: nulla da fare
-
-    window.setTimeout(function () {
+    var MIN = 1400, MAX = 3200;
+    var wait = function (ms) { return new Promise(function (r) { window.setTimeout(r, ms); }); };
+    var homeReady = new Promise(function (resolve) {
+      var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
+      if (!hasAcc || window.__seevaHomeReady) { resolve(); return; }
+      document.addEventListener('seeva:home-ready', function () { resolve(); }, { once: true });
+    });
+    var warm = [];
+    try {
+      TAB_ORDER.concat(['evento.html']).forEach(function (f) { if (f !== currentFile()) warm.push(spaPrepare(f).catch(function () { /* ignora */ })); });
+      if (window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount() && SeevaData.getFriendLists) warm.push(Promise.resolve().then(function () { return SeevaData.getFriendLists(); }).catch(function () { /* ignora */ }));
+    } catch (err) { /* ignora */ }
+    Promise.all([wait(MIN), Promise.race([Promise.all([homeReady, Promise.all(warm)]), wait(MAX)])]).then(function () {
       splash.classList.add('splash-hidden');
-      window.setTimeout(function () { splash.style.display = 'none'; }, 400);
-    }, 550);
-
-    try { localStorage.setItem('seeva:splashLastShown', String(Date.now())); } catch (err) { /* ignora */ }
+      window.setTimeout(function () { splash.style.display = 'none'; }, 450);
+    });
   }
 
   /* ---------- invito a installare l'app, al posto del badge presenza ----------

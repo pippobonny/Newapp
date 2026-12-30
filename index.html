@@ -69,13 +69,12 @@
        della pagina venga dipinto, per non avere nessun flash. La vera
        animazione di uscita (fade + timestamp aggiornato) la fa
        initSplashScreen() in script.js, solo quando resta visibile qui. -->
-  <div class="splash-screen" id="splashScreen"><img class="splash-logo" src="splash-logo.png" alt="seeva"></div>
+  <div class="splash-screen" id="splashScreen" role="img" aria-label="seeva"><svg class="sp-grid" viewBox="0 0 5 5" width="170" height="170" aria-hidden="true"><circle class="sp-dot" cx="0.5" cy="0.5" r="0.3" style="--tx:-2.26px;--ty:-2.26px;--d:0.00s"></circle><circle class="sp-dot" cx="1.5" cy="0.5" r="0.3" style="--tx:-1.43px;--ty:-2.86px;--d:0.04s"></circle><circle class="sp-dot" cx="2.5" cy="0.5" r="0.3" style="--tx:0.00px;--ty:-3.20px;--d:0.08s"></circle><circle class="sp-dot" cx="3.5" cy="0.5" r="0.3" style="--tx:1.43px;--ty:-2.86px;--d:0.02s"></circle><circle class="sp-dot" cx="4.5" cy="0.5" r="0.3" style="--tx:2.26px;--ty:-2.26px;--d:0.06s"></circle><circle class="sp-dot" cx="0.5" cy="1.5" r="0.3" style="--tx:-2.86px;--ty:-1.43px;--d:0.06s"></circle><circle class="sp-dot sp-h1" cx="1.5" cy="1.5" r="0.47" style="--tx:-6.00px;--ty:0.00px;--d:0.50s"></circle><circle class="sp-dot" cx="2.5" cy="1.5" r="0.3" style="--tx:0.00px;--ty:-3.20px;--d:0.16s"></circle><circle class="sp-dot" cx="3.5" cy="1.5" r="0.3" style="--tx:2.26px;--ty:-2.26px;--d:0.20s"></circle><circle class="sp-dot" cx="4.5" cy="1.5" r="0.3" style="--tx:2.86px;--ty:-1.43px;--d:0.02s"></circle><circle class="sp-dot" cx="0.5" cy="2.5" r="0.3" style="--tx:-3.20px;--ty:0.00px;--d:0.02s"></circle><circle class="sp-dot" cx="1.5" cy="2.5" r="0.3" style="--tx:-3.20px;--ty:0.00px;--d:0.18s"></circle><circle class="sp-dot" cx="2.5" cy="2.5" r="0.3" style="--tx:0.00px;--ty:0.00px;--d:0.24s"></circle><circle class="sp-dot sp-h2" cx="3.5" cy="2.5" r="0.47" style="--tx:6.00px;--ty:0.00px;--d:0.50s"></circle><circle class="sp-dot" cx="4.5" cy="2.5" r="0.3" style="--tx:3.20px;--ty:0.00px;--d:0.08s"></circle><circle class="sp-dot" cx="0.5" cy="3.5" r="0.3" style="--tx:-2.86px;--ty:1.43px;--d:0.08s"></circle><circle class="sp-dot" cx="1.5" cy="3.5" r="0.3" style="--tx:-2.26px;--ty:2.26px;--d:0.14s"></circle><circle class="sp-dot" cx="2.5" cy="3.5" r="0.3" style="--tx:0.00px;--ty:3.20px;--d:0.18s"></circle><circle class="sp-dot" cx="3.5" cy="3.5" r="0.3" style="--tx:2.26px;--ty:2.26px;--d:0.12s"></circle><circle class="sp-dot" cx="4.5" cy="3.5" r="0.3" style="--tx:2.86px;--ty:1.43px;--d:0.04s"></circle><circle class="sp-dot" cx="0.5" cy="4.5" r="0.3" style="--tx:-2.26px;--ty:2.26px;--d:0.04s"></circle><circle class="sp-dot" cx="1.5" cy="4.5" r="0.3" style="--tx:-1.43px;--ty:2.86px;--d:0.08s"></circle><circle class="sp-dot" cx="2.5" cy="4.5" r="0.3" style="--tx:0.00px;--ty:3.20px;--d:0.02s"></circle><circle class="sp-dot" cx="3.5" cy="4.5" r="0.3" style="--tx:1.43px;--ty:2.86px;--d:0.06s"></circle><circle class="sp-dot" cx="4.5" cy="4.5" r="0.3" style="--tx:2.26px;--ty:2.26px;--d:0.00s"></circle></svg><div class="sp-word" aria-hidden="true">seeva</div></div>
   <script>
     (function () {
       try {
-        var SPLASH_MIN_GAP_MS = 3 * 60 * 60 * 1000; // 3 ore: quanto deve passare prima di rivederla
-        var last = parseInt(localStorage.getItem('seeva:splashLastShown'), 10);
-        if (last && (Date.now() - last) < SPLASH_MIN_GAP_MS) {
+        // una volta per apertura dell'app (non piu' ogni 3 ore): mentre gira, l'app prepara pagine e dati
+        if (sessionStorage.getItem('seeva:splashSession')) {
           document.getElementById('splashScreen').style.display = 'none';
         }
       } catch (e) {}
@@ -293,6 +292,7 @@
         // lascia la striscia "cose da fare" sulla scheda dove eri.
         if (!SeevaData.swapHTML(homeFeed, html)) return;
         lastFeedHTML = html;
+        if (!window.__seevaHomeReady) { window.__seevaHomeReady = true; try { document.dispatchEvent(new Event('seeva:home-ready')); } catch (err) { /* ignora */ } }
         bindSwipeDots();
         if (window.SeevaUI) window.SeevaUI.refresh();
       }
