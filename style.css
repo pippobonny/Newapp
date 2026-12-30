@@ -6519,3 +6519,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 .feat-card { background: transparent !important; box-shadow: none !important; border: 0 !important; border-top: 1.5px dotted rgba(128, 128, 128, 0.45) !important; border-radius: 0 !important; padding: 14px 2px !important; }
 /* "Data da decidere": leggibile, non sembra spenta */
 .hm-row.is-undecided { opacity: 0.9; }
+
+/* pagine tenute vive dal router (Home, Eventi): nascoste ma in memoria */
+.screen.spa-kept { display: none !important; }

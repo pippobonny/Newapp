@@ -680,7 +680,7 @@
   }
 
   function spaAnimate(kind, oldScreen, newScreen, toFile, fromFile, rect) {
-    var done = function () { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e) { /* ignora */ } oldScreen.remove(); ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin'].forEach(function (k) { newScreen.style[k] = ''; }); };
+    var done = function () { if (oldScreen.__seevaKeep) { oldScreen.classList.remove('spa-ghost'); oldScreen.classList.add('spa-kept'); oldScreen.removeAttribute('aria-hidden'); oldScreen.removeAttribute('inert'); ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin', 'opacity', 'transform'].forEach(function (k) { oldScreen.style[k] = ''; }); } else { try { if (oldScreen.__seevaModalObserver) oldScreen.__seevaModalObserver.disconnect(); } catch (e2) { /* ignora */ } oldScreen.remove(); } ['zIndex', 'background', 'willChange', 'boxShadow', 'transformOrigin'].forEach(function (k) { newScreen.style[k] = ''; }); };
     if (REDUCE_MOTION || !newScreen.animate || kind === 'instant') { done(); return Promise.resolve(); }
     // solo transform e opacity: girano sul compositore, restano fluide anche se il telefono e' impegnato a montare la pagina
     var anims = [];
@@ -735,6 +735,17 @@
   }
 
   var spaSnap = {}, spaSnapAcc = null;
+  /* PAGINE VIVE (Fil, 2026-12-30): Home ed Eventi, quando le lasci, restano in memoria (nascoste, col timer in pausa) invece di essere distrutte.
+     Tornandoci non si rimonta niente: la pagina e' gia' li', con lo scroll e i dati di prima, e riparte l'aggiornamento. */
+  var KEEP_ALIVE = ['index.html', 'eventi.html'];
+  var spaKept = {};
+  function spaKeyOf(u) { var m = String(u || '').match(/([^\/?#]*)(\?[^#]*)?(#.*)?$/); return ((m && m[1]) || 'index.html') + ((m && m[2]) || ''); }
+  function spaDisposeKept(key) {
+    var k = spaKept[key]; if (!k) return;
+    delete spaKept[key];
+    try { if (k.unmount) k.unmount(); } catch (err) { /* ignora */ }
+    try { k.screen.remove(); } catch (err) { /* ignora */ }
+  }
   async function spaRenderView(targetFile, historyUrl, kind, updateHistory) {
     if (spaBusy) { window.setTimeout(function () { spaRenderView(targetFile, historyUrl, kind, updateHistory); }, 120); return; }
     spaBusy = true;
@@ -743,20 +754,26 @@
     var phone = document.querySelector('.phone');
     if (!oldScreen || !phone) { spaBusy = false; window.location.href = historyUrl; return; }
 
+    var targetKey = spaKeyOf(historyUrl);
+    var reuse = (spaKept[targetKey] && spaKept[targetKey].file === targetFile && spaKept[targetKey].screen.isConnected) ? spaKept[targetKey] : null;
     var view;
-    try {
-      view = await spaPrepare(targetFile);
-    } catch (err) {
-      spaBusy = false;
-      window.location.href = historyUrl; // rete assente: meglio una navigazione vera che restare a meta'
-      return;
+    if (reuse) {
+      view = { title: reuse.title };
+    } else {
+      try {
+        view = await spaPrepare(targetFile);
+      } catch (err) {
+        spaBusy = false;
+        window.location.href = historyUrl; // rete assente: meglio una navigazione vera che restare a meta'
+        return;
+      }
     }
 
     var fromFile = spaTrackedFile, fromUrl = spaTrackedUrl;
     // foto istantanea di cio' che c'era disegnato (liste gia' pronte): tornando qui non si rivedono le sagome grigie, si parte da quello che c'era e poi si aggiorna in silenzio
     try {
       var snapAcc = (window.SeevaData && SeevaData.getAccount && (SeevaData.getAccount() || {}).id) || '';
-      if (spaSnapAcc !== snapAcc) { spaSnap = {}; spaSnapAcc = snapAcc; }
+      if (spaSnapAcc !== snapAcc) { spaSnap = {}; spaSnapAcc = snapAcc; Object.keys(spaKept).forEach(function (k) { if (spaKept[k].screen !== oldScreen) spaDisposeKept(k); }); }
       var snap = {};
       oldScreen.querySelectorAll('[id]').forEach(function (n) {
         if (typeof n.__seevaHtml === 'string' && n.__seevaHtml.length > 40 && n.querySelector && !n.querySelector('.sk-wrap')) snap[n.id] = n.innerHTML;
@@ -765,22 +782,42 @@
     } catch (err) { /* ignora */ }
     // ricordo dove ero scorso e quale scheda avevo toccato (serve a tornare nello stesso punto)
     var oldContent = oldScreen.querySelector('.content');
-    if (oldContent) spaScroll[fromUrl] = oldContent.scrollTop;
+    if (oldContent) { spaScroll[fromUrl] = oldContent.scrollTop; spaScroll['k:' + spaKeyOf(fromUrl)] = oldContent.scrollTop; }
     if (kind === 'push' && spaTapRect) spaCardRect[fromUrl] = spaTapRect;
     var rect = kind === 'push' ? spaTapRect : (kind === 'pop' ? spaCardRect[historyUrl] : null);
     spaTapRect = null;
 
-    try { if (window.__seevaUnmount) window.__seevaUnmount(); } catch (err) { /* ignora */ }
+    var keepOld = false;
+    try {
+      var um = window.__seevaUnmount;
+      if (um && typeof um.pause === 'function' && KEEP_ALIVE.indexOf(fromFile) !== -1) {
+        // la pagina che lasci resta viva: timer in pausa, schermata nascosta a fine animazione
+        um.pause(); keepOld = true; oldScreen.__seevaKeep = true;
+        var oldKey = spaKeyOf(fromUrl);
+        if (spaKept[oldKey] && spaKept[oldKey].screen !== oldScreen) spaDisposeKept(oldKey);
+        spaKept[oldKey] = { file: fromFile, screen: oldScreen, unmount: um, title: document.title };
+        var keys = Object.keys(spaKept);
+        if (keys.length > 4) spaDisposeKept(keys[0]);
+      } else if (um) { um(); }
+    } catch (err) { /* ignora */ }
     window.__seevaUnmount = null;
     var oldExtras = document.getElementById('spa-extras');
     if (oldExtras) oldExtras.remove();
 
     // pagina nuova: un nuovo .screen messo PRIMA di quello vecchio (cosi' getElementById/querySelector trovano il nuovo)
-    var newScreen = document.createElement('div');
-    newScreen.className = view.screenClass.replace(/\b(slide-[a-z-]+|fade-[a-z-]+|spa-ghost)\b/g, '').trim() || 'screen';
-    newScreen.innerHTML = view.screenHTML;
+    var newScreen;
+    if (reuse) {
+      newScreen = reuse.screen;
+      delete spaKept[targetKey];
+      newScreen.classList.remove('spa-kept', 'spa-ghost');
+      newScreen.removeAttribute('aria-hidden'); newScreen.removeAttribute('inert');
+    } else {
+      newScreen = document.createElement('div');
+      newScreen.className = view.screenClass.replace(/\b(slide-[a-z-]+|fade-[a-z-]+|spa-ghost)\b/g, '').trim() || 'screen';
+      newScreen.innerHTML = view.screenHTML;
+    }
     try {
-      var restore = spaSnap[targetFile];
+      var restore = reuse ? null : spaSnap[targetFile];
       if (restore) Object.keys(restore).forEach(function (id) {
         var el = newScreen.querySelector('#' + id);
         if (!el) return;
@@ -791,12 +828,12 @@
       });
     } catch (err) { /* ignora */ }
     oldScreen.classList.remove('slide-in-active', 'slide-in-from-left', 'slide-in-from-right', 'fade-out', 'fade-in-from');
-    oldScreen.removeAttribute('id');
-    oldScreen.querySelectorAll('[id]').forEach(function (n) { n.setAttribute('data-ghost-id', n.id); n.removeAttribute('id'); });
+    if (!keepOld) oldScreen.removeAttribute('id');
+    if (!keepOld) oldScreen.querySelectorAll('[id]').forEach(function (n) { n.setAttribute('data-ghost-id', n.id); n.removeAttribute('id'); });
     spaGhostify(oldScreen, phone, false);
     phone.insertBefore(newScreen, oldScreen);
 
-    if (view.extras) {
+    if (!reuse && view.extras) {
       var ex = document.createElement('div');
       ex.id = 'spa-extras';
       ex.innerHTML = view.extras;
@@ -834,8 +871,8 @@
 
     // Rete di sicurezza: se lo script appena montato lancia un errore non gestito nei primi istanti, si ricarica davvero.
     // Gli errori di una pagina GIA' lasciata (codice asincrono rimasto in volo) si ignorano.
-    var gen = ++spaGen;
-    window.__seevaViewGen = gen;
+    var gen = reuse ? spaGen : ++spaGen;
+    if (!reuse) window.__seevaViewGen = gen;
     var mountErrorGuard = function (e) {
       var st = (e && ((e.error && e.error.stack) || (e.reason && e.reason.stack))) || '';
       if (gen !== spaGen) return;
@@ -844,7 +881,7 @@
       if (m && parseInt(m[1], 10) !== spaGen) return;
       window.location.href = historyUrl;
     };
-    window.addEventListener('error', mountErrorGuard);
+    if (!reuse) window.addEventListener('error', mountErrorGuard);
     // (solo errori di codice veri: un'operazione di rete fallita (promessa rifiutata) NON deve far ricaricare tutta la pagina: si vedeva un secondo ingresso)
     window.setTimeout(function () {
       window.removeEventListener('error', mountErrorGuard);
@@ -860,10 +897,16 @@
     }
 
     // il montaggio vero e proprio: uno script creato di fresco esegue lo stesso codice di un caricamento vero
-    var s = document.createElement('script');
-    s.textContent = view.pageScript + '\n//# sourceURL=' + targetFile.replace('.html', '') + '-spa-' + gen + '.js';
-    document.body.appendChild(s);
-    s.parentNode.removeChild(s);
+    if (reuse) {
+      // pagina viva: niente da montare, si riattiva il suo aggiornamento (che fa subito un giro di dati freschi)
+      window.__seevaUnmount = reuse.unmount;
+      try { if (reuse.unmount && reuse.unmount.resume) reuse.unmount.resume(); } catch (err) { /* ignora */ }
+    } else {
+      var s = document.createElement('script');
+      s.textContent = view.pageScript + '\n//# sourceURL=' + targetFile.replace('.html', '') + '-spa-' + gen + '.js';
+      document.body.appendChild(s);
+      s.parentNode.removeChild(s);
+    }
 
     if (window.SeevaUI) window.SeevaUI.refresh();
     initTodayDate();
@@ -874,8 +917,9 @@
     initBackBtnModalGuard(newScreen);
 
     // tornando indietro si riparte da dove si era scorso (il contenuto arriva anche dopo: si riprova per un attimo)
-    if ((kind === 'pop' || kind === 'instant') && spaScroll[historyUrl] > 0) {
-      var want = spaScroll[historyUrl], tries = 0;
+    var wantScroll = reuse ? spaScroll['k:' + targetKey] : spaScroll[historyUrl];
+    if ((kind === 'pop' || kind === 'instant' || reuse) && wantScroll > 0) {
+      var want = wantScroll, tries = 0;
       var restore = function () {
         var c = newScreen.querySelector('.content');
         if (c) c.scrollTop = want;

@@ -65,19 +65,24 @@
     intervalMs = intervalMs || 30000;
     if (!global.document) return function () {};
 
+    var paused = false;
     var timer = global.setInterval(function () {
-      if (global.document.visibilityState === 'visible') reload();
+      if (!paused && global.document.visibilityState === 'visible') reload();
     }, intervalMs);
 
     function onVisible() {
-      if (global.document.visibilityState === 'visible') reload();
+      if (!paused && global.document.visibilityState === 'visible') reload();
     }
     global.document.addEventListener('visibilitychange', onVisible);
 
-    return function stopAutoRefresh() {
+    function stopAutoRefresh() {
       global.clearInterval(timer);
       global.document.removeEventListener('visibilitychange', onVisible);
-    };
+    }
+    // pagine "vive" (router SPA): in pausa mentre la pagina e' nascosta, e al ritorno un giro di dati freschi subito
+    stopAutoRefresh.pause = function () { paused = true; };
+    stopAutoRefresh.resume = function () { if (!paused) return; paused = false; try { reload(); } catch (err) { /* ignora */ } };
+    return stopAutoRefresh;
   }
 
   /* Riprova UNA volta un'operazione che scrive su Supabase se il primo
