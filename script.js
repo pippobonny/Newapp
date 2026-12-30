@@ -803,10 +803,11 @@
       document.body.appendChild(ex);
     }
 
-    if (kind === 'pop' || kind === 'instant' || kind === 'fade') {
+    {
+      // in ogni passaggio tra schermate niente effetti d'ingresso a puntini sui titoli: si leggevano, poi ripartiva l'effetto (Fil, 30/12). Restano solo al primo caricamento.
       // tornando indietro la pagina riappare com'era: niente effetti d'ingresso (comparsa a puntini, saluto scritto...)
+      // la classe resta per tutta la sessione: toglierla dopo un po' faceva RIPARTIRE l'effetto sui titoli gia' visibili
       document.documentElement.classList.add('spa-restore');
-      window.setTimeout(function () { document.documentElement.classList.remove('spa-restore'); }, 900);
     }
     document.title = view.title;
     spaTrackedFile = targetFile;

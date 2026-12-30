@@ -6478,9 +6478,7 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .pill:focu
 .seeva-tabbar .nav-item { width: 68px; }
 @media (max-width: 350px) { .seeva-tabbar .nav-item { width: 62px; } }
 
-/* Home: il contenuto sta in basso, vicino al pollice (Fil, 2026-12-30). Se la lista e' lunga scorre come prima. */
-html[data-page="index.html"] .content { display: flex; flex-direction: column; }
-html[data-page="index.html"] #homeFeed { margin-top: auto; }
+/* (2026-12-30) tolto l'ancoraggio in basso del contenuto Home: lasciava un vuoto enorme tra data e prossimo evento (Fil) */
 
 /* Home, stile H (Fil, 2026-12-30): saluto grande a capo, solo il cerchio del profilo a destra e sotto "N novita'" (solo se ce ne sono); niente campanella ne' marchio in alto. La campanella resta nel codice (conta le non lette), ma non si vede. */
 .home-header .bell, .home-header .home-brand { display: none !important; }
