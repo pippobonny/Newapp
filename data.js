@@ -5112,6 +5112,9 @@ window.SeevaIco = function (name, size) {
      input.includedNames, fissi. L'emoji, se non data, si sceglie dalla
      parola (autoExpenseEmoji). Dopo l'aggiunta parte la push a chi è
      incluso (notify-event-expense). */
+  // Il database accetta SOLO queste emoji per le spese (vincolo event_expenses_emoji_check) oppure niente: con le altre (🥩 ecc.) il salvataggio falliva con "problema imprevisto". La lista mostra comunque l'emoji dal nome.
+  var DB_EXPENSE_EMOJI = ['\uD83C\uDF55', '\uD83C\uDF78', '\uD83D\uDE96', '\uD83C\uDFE0', '\uD83C\uDF89', '\uD83D\uDED2'];
+  function dbExpenseEmoji(e) { return e && DB_EXPENSE_EMOJI.indexOf(e) !== -1 ? e : null; }
   async function addEventExpense(eventId, input) {
     var desc = (input.description || '').trim();
     var res = await supabase.rpc('add_event_expense', {
@@ -5120,7 +5123,7 @@ window.SeevaIco = function (name, size) {
       p_amount: input.amount,
       p_paid_by_name: input.paidByName,
       p_included_names: input.splitAll ? null : (input.includedNames || []),
-      p_emoji: input.emoji || autoExpenseEmoji(desc) || '\uD83D\uDCB6', // senza parola riconosciuta (es. "Carne") restava vuoto e il database rifiutava la spesa
+      p_emoji: dbExpenseEmoji(input.emoji || autoExpenseEmoji(desc)),
       p_split_all: !!input.splitAll
     });
     if (res.error) throwSupabaseError(res.error);
@@ -5137,7 +5140,7 @@ window.SeevaIco = function (name, size) {
       p_amount: input.amount,
       p_paid_by_name: input.paidByName,
       p_included_names: input.splitAll ? null : (input.includedNames || []),
-      p_emoji: input.emoji || autoExpenseEmoji(desc) || '\uD83D\uDCB6', // senza parola riconosciuta (es. "Carne") restava vuoto e il database rifiutava la spesa
+      p_emoji: dbExpenseEmoji(input.emoji || autoExpenseEmoji(desc)),
       p_split_all: !!input.splitAll
     });
     if (res.error) throwSupabaseError(res.error);
