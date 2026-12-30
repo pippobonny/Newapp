@@ -271,6 +271,7 @@
      cerchio con la tua iniziale. Le icone sono disegnate a puntini. */
   var TABBAR_ITEMS = [
     ['index.html', 'Home', ['0001000', '0011100', '0111110', '1111111', '0110110', '0110110']],
+    ['eventi.html', 'Eventi', ['1011111', '0000000', '1011111', '0000000', '1011111']],
     ['crea.html', 'Crea evento', ['0001000', '0001000', '0001000', '1111111', '0001000', '0001000', '0001000']],
     ['amici.html', 'Amici', ['011000110', '011000110', '000000000', '111101111', '111101111']]
   ];
@@ -359,7 +360,7 @@
     var hasAcc = !!(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount());
     var off = file === 'profilo.html' || file === 'notifiche.html' || file === 'passati.html' || file === 'evento.html' || !hasAcc;
     phone.classList.toggle('tabbar-compact', file === 'crea.html'); // in Crea la barra e' piu' piccola ma c'e' sempre
-    var tabFile = file === 'eventi.html' ? 'index.html' : file; // l'Agenda sta sotto Home
+    var tabFile = file; // Eventi ha la sua voce nella barra (dal 2026-12-30)
     phone.classList.add('has-tabbar');
     phone.classList.toggle('tabbar-off', off);
     nav.querySelectorAll('.nav-item').forEach(function (n) {
@@ -803,7 +804,7 @@
     var navbarEl = document.querySelector('.navbar');
     if (navbarEl) {
       navbarEl.querySelectorAll('.nav-item').forEach(function (n) {
-        n.classList.toggle('active', n.getAttribute('href') === (targetFile === 'eventi.html' ? 'index.html' : targetFile));
+        n.classList.toggle('active', n.getAttribute('href') === targetFile);
       });
     }
     syncTabbar(targetFile);

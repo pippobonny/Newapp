@@ -133,7 +133,9 @@ const SHELL_SKIP = new Set(['admin.html', 'presentazione.html', 'privacy.html'])
 const shell = pages.filter((f) => !SHELL_SKIP.has(f) && !/^google[0-9a-f]+\.html$/.test(f))
   .concat(['script.js', 'evento.js', 'data.js', 'style.css', 'i18n.js', 'i18n-en.js', 'manifest.json',
     'vendor/supabase.js', 'vendor/fonts.css', 'icon-192.png', 'badge-96.png', 'favicon.ico'])
-  .concat(fontFiles);
+  .concat(fontFiles)
+  // 2026-12-30: Inter e Doto ora stanno in fonts/ (dichiarati in style.css), anche loro offline
+  .concat((await fs.readdir(path.join(OUT, 'fonts'))).filter((f) => f.endsWith('.woff2')).map((f) => 'fonts/' + f));
 const hash = createHash('sha1');
 for (const f of shell) hash.update(f).update(await fs.readFile(path.join(OUT, f)));
 const buildId = hash.digest('hex').slice(0, 12);
