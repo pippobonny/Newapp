@@ -4393,6 +4393,7 @@ a.back-btn svg { width: 19px; height: 19px; }
 }
 .signup-modal-title { font-size: 20px; font-weight: 700; line-height: 1.25; }
 .signup-modal-text { font-size: 14px; line-height: 1.5; }
+.seeva-dialog { z-index: 9500; } /* sopra la schermata numero (.phone-gate, 9000): senza, il popup "e' giusto?" restava nascosto e Continua pareva morto */
 .seeva-dialog .signup-modal { max-width: 330px; }
 .seeva-dialog .signup-modal-text { color: var(--ink); font-size: 15px; white-space: pre-line; }
 
@@ -5241,7 +5242,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 }
 /* Con un pannello aperto (fixed, z 45) i dialoghi di conferma e i toast,
    che vivono dentro .phone, devono restare sopra. */
-html.sheet-open .seeva-dialog { position: fixed; z-index: 80; }
+html.sheet-open .seeva-dialog { position: fixed; z-index: 9500; }
 html.sheet-open .toast, .toast.at-top { position: fixed; z-index: 85; top: calc(16px + env(safe-area-inset-top, 0px)); bottom: auto !important; }
 /* Versione "meno da leggere" (Fil, 2026-11-01) */
 .exp-who-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 12px; }
