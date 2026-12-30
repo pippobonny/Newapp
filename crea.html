@@ -183,7 +183,7 @@
         <div class="cr-section-title"><span class="cr-num">3</span>Chi inviti?</div>
         <div class="cr-intro" id="crIntro">Quando crei l'evento ti diamo il link da mandare su WhatsApp: chi lo apre risponde con un tocco, anche senza app.</div>
         <div class="cr-group-card" id="crGroupCard">
-          <span class="cr-group-emoji">💬</span>
+          <span class="cr-group-emoji"><svg class="sv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="26" height="26" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 20.5l1.5-4.9A8 8 0 1 1 21 12z"/></svg></span>
           <div class="cr-group-body"><div class="cr-group-title">Manda il link nel gruppo <span class="cr-group-badge">consigliato</span></div>
           <div class="cr-group-sub">Chiunque lo apra risponde con un tocco, anche senza app.</div></div>
           <input type="checkbox" id="crGroupSwitch" class="option-row-switch" aria-label="Link nel gruppo">
@@ -2391,7 +2391,7 @@
         var actions = document.createElement('div');
         actions.style.cssText = 'display:flex; flex-direction:column; gap:8px; margin-top:16px;';
         actions.innerHTML = ''
-          + '<button type="button" class="primary-btn" data-act="wa" style="margin:0; background:var(--confirmed);">💬 ' + t('Manda su WhatsApp') + '</button>'
+          + '<button type="button" class="primary-btn" data-act="wa" style="margin:0; background:var(--confirmed);">' + SeevaIco('chat', 18) + ' ' + t('Manda su WhatsApp') + '</button>'
           + '<button type="button" class="primary-btn" data-act="share" style="margin:0; background:var(--card); color:var(--ink); box-shadow:none; border:1px solid var(--track-soft);">' + t('Altre app o copia il link') + '</button>'
           + '<button type="button" class="primary-btn" data-act="go" style="margin:0; background:var(--mint-soft); color:var(--accent-text); box-shadow:none;">' + t('Vai all\'evento →') + '</button>';
         overlay.querySelector('.signup-modal').appendChild(actions);
@@ -2701,7 +2701,7 @@
           if (!txt) return;
           var hint = document.createElement('div');
           hint.className = 'date-busy-hint';
-          hint.textContent = '⚠️ Quel giorno hai già ' + txt;
+          hint.innerHTML = SeevaIco('warn', 14) + ' ' + SeevaData.escapeHTML('Quel giorno hai già ' + txt);
           row.parentNode.insertBefore(hint, row.nextSibling);
         });
         // range
@@ -2720,7 +2720,7 @@
             var rangeRow = document.getElementById('rangeEnd').closest('.date-row');
             var h = document.createElement('div');
             h.className = 'date-busy-hint';
-            h.textContent = '⚠️ Giorni già impegnati — ' + lines.slice(0, 5).join(' · ') + (lines.length > 5 ? ' · e altri ' + (lines.length - 5) : '');
+            h.innerHTML = SeevaIco('warn', 14) + ' ' + SeevaData.escapeHTML('Giorni già impegnati — ' + lines.slice(0, 5).join(' · ') + (lines.length > 5 ? ' · e altri ' + (lines.length - 5) : ''));
             rangeRow.parentNode.insertBefore(h, rangeRow.nextSibling);
           }
         }

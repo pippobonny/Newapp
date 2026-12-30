@@ -3,6 +3,13 @@
    Tutto vanilla JS, nessuna libreria esterna.
    ========================================================= */
 
+/* Icone a linea (al posto delle emoji): SeevaIco('bell', 18) -> <svg> che prende il colore del testo */
+window.SeevaIco = function (name, size) {
+  var P = {"bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/>", "chat": "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L3 20.5l1.5-4.9A8 8 0 1 1 21 12z\"/>", "tap": "<path d=\"M9 11V5a2 2 0 0 1 4 0v6\"/><path d=\"M13 10.5a2 2 0 0 1 4 .5v3.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.7 1.7 0 0 1 2.7-2L9 14.5\"/>", "wallet": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"3\"/><path d=\"M3 10h18\"/><circle cx=\"16.5\" cy=\"15\" r=\"1\"/>", "bag": "<path d=\"M8 8V6a4 4 0 0 1 8 0v2\"/><rect x=\"4\" y=\"8\" width=\"16\" height=\"13\" rx=\"3\"/><rect x=\"9\" y=\"8\" width=\"6\" height=\"4\" rx=\"1\"/>", "camera": "<path d=\"M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1z\"/><circle cx=\"12\" cy=\"13.5\" r=\"3.5\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.7\"/><path d=\"M21 16l-5-5L5 20\"/>", "warn": "<path d=\"M12 3.5l9.5 16.5h-19z\"/><path d=\"M12 10v4.5\"/><path d=\"M12 17.5v.01\"/>", "receipt": "<path d=\"M6 3h12v18l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 8h6M9 12h6\"/>", "lock": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2.5\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>"};
+  var n = size || 18;
+  return '<svg class="sv-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="' + n + '" height="' + n + '" aria-hidden="true">' + (P[name] || '') + '</svg>';
+};
+
 (function () {
 
   /* t() di sicurezza (Fil, 2026-10-10, errore "t is not defined" segnalato
@@ -2876,7 +2883,7 @@
       overlay.className = 'signup-overlay';
       overlay.innerHTML = ''
         + '<div class="signup-modal">'
-        + '<div class="signup-modal-icon">🔔</div>'
+        + '<div class="signup-modal-icon">' + SeevaIco('bell', 30) + '</div>'
         + '<div class="signup-modal-title">Attiva le notifiche</div>'
         + '<div class="signup-modal-text">Ti avvisiamo quando qualcuno ti invita, conferma o cambia un evento — senza dover controllare l\'app di continuo.</div>'
         + '<button type="button" class="primary-btn" id="pushPromptEnableBtn" style="width:100%;">Attiva notifiche</button>'
@@ -3126,7 +3133,7 @@
       okBtn.style.cssText = 'margin:0; flex:1;';
       var danger = opts.danger != null ? opts.danger : (withCancel && DANGER_RE.test(String(message || '').trim()));
       if (danger) okBtn.style.background = 'var(--cancel)';
-      okBtn.textContent = opts.okText || (withCancel ? 'Sì' : 'OK');
+      okBtn.textContent = opts.okText || (withCancel ? (danger && /^\s*(Eliminare|Elimina)\b/i.test(String(message || '')) ? 'Elimina' : 'Sì') : 'OK');
       if (withCancel) {
         var cancelBtn = document.createElement('div');
         cancelBtn.className = 'add-date-btn';
@@ -3551,8 +3558,8 @@
       overlay.innerHTML = '<div class="signup-modal">'
         + '<div class="signup-modal-title">Aggiungi una foto</div>'
         + '<div style="display:flex; flex-direction:column; gap:8px; margin-top:12px;">'
-        + '<button type="button" class="lang-opt" data-src="camera">📷 Scatta una foto</button>'
-        + '<button type="button" class="lang-opt" data-src="gallery">🖼️ Scegli dalla galleria</button>'
+        + '<button type="button" class="lang-opt" data-src="camera">' + SeevaIco('camera', 20) + '<span>Scatta una foto</span></button>'
+        + '<button type="button" class="lang-opt" data-src="gallery">' + SeevaIco('image', 20) + '<span>Scegli dalla galleria</span></button>'
         + '<button type="button" class="lang-opt" data-src="cancel" style="opacity:.7;">Annulla</button>'
         + '</div></div>';
       host.appendChild(overlay);
@@ -4335,7 +4342,7 @@
     { title: 'Smetti di rincorrere le risposte', text: 'Crei l\'evento, mandi il link nel gruppo e gli amici rispondono con un tocco. Niente chat infinite.',
       art: '<div class="onb-ok"><span class="onb-ok-check">' + (window.SeevaPixel ? SeevaPixel.checkAnimSVG(34) : '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>') + '</span>'
         + '<span class="onb-ok-txt"><b>Sabato sera</b><em>6 ci sono · 2 forse</em></span></div>'
-        + '<div class="onb-chips"><span>💬 Un link nel gruppo</span><span>👆 Un tocco per rispondere</span><span>🔔 Promemoria</span></div>' }
+        + '<div class="onb-chips"><span>' + SeevaIco('chat', 16) + '<i>Un link nel gruppo</i></span><span>' + SeevaIco('tap', 16) + '<i>Un tocco per rispondere</i></span><span>' + SeevaIco('bell', 16) + '<i>Promemoria</i></span></div>' }
   ];
   function needLogin() { return !(window.SeevaData && SeevaData.hasAccount && SeevaData.hasAccount()); }
   function open() {

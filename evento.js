@@ -657,7 +657,7 @@
           return '<div class="busy-note is-hard">🔒 Quel giorno hai già ' + SeevaData.escapeHTML(busyNamesText(b.hard)) + '.</div>';
         }
         var all = b.hard.concat(b.soft);
-        if (all.length) return '<div class="busy-note">⚠️ Quel giorno hai anche ' + SeevaData.escapeHTML(busyNamesText(all)) + '.</div>';
+        if (all.length) return '<div class="busy-note">' + SeevaIco('warn', 14) + ' Quel giorno hai anche ' + SeevaData.escapeHTML(busyNamesText(all)) + '.</div>';
         return '';
       }
       // Chiede conferma prima di un "Ci sono" su un giorno bloccato.
@@ -684,7 +684,7 @@
         chip.classList.remove('is-busy');
         chip.classList.add('is-busy-soft');
         var icon = chip.querySelector('.day-busy-lock');
-        if (icon) icon.textContent = '⚠️';
+        if (icon) icon.innerHTML = SeevaIco('warn', 12);
         chip.classList.add('selected');
         hideBusyPop();
       }
@@ -704,7 +704,7 @@
             + '<div class="busy-pop-meta">' + (e.time ? '🕗 ' + SeevaData.escapeHTML(e.time) : '🕗 orario non indicato') + (e.place ? ' · 📍 ' + SeevaData.escapeHTML(e.place) : '') + '</div>'
             + '</div>';
         }).join('');
-        pop.innerHTML = '<div class="busy-pop-text">' + (locked ? '🔒 ' : '⚠️ ') + 'Quel giorno hai già:</div>' + items
+        pop.innerHTML = '<div class="busy-pop-text">' + (locked ? SeevaIco('lock', 14) : SeevaIco('warn', 14)) + ' Quel giorno hai già:</div>' + items
           + (locked ? '<button type="button" class="busy-pop-btn">Sblocca</button>' : '');
         grid.appendChild(pop);
         // posizione: sotto il giorno, con la punta centrata sul giorno
@@ -870,7 +870,7 @@
           // Niente legenda sotto la griglia (Fil, 2026-10-04): l'avviso
           // compare in un fumetto che esce dal giorno quando lo tocchi.
           return '<div class="chip day-card' + (selected ? ' selected' : '') + (locked ? ' is-busy' : (anyBusy.length ? ' is-busy-soft' : '')) + '" data-option-id="' + opt.id + '" data-date-iso="' + opt.dateISO + '"' + (locked ? ' data-busy="1"' : '') + (anyBusy.length ? ' data-busy-any="1"' : '') + '>'
-            + (locked ? '<div class="day-busy-lock">🔒</div>' : (anyBusy.length ? '<div class="day-busy-lock">⚠️</div>' : ''))
+            + (locked ? '<div class="day-busy-lock">' + SeevaIco('lock', 12) + '</div>' : (anyBusy.length ? '<div class="day-busy-lock">' + SeevaIco('warn', 12) + '</div>' : ''))
             + '<div class="day-dow">' + SeevaData.escapeHTML(parts.dow) + '</div>'
             + '<div class="day-num">' + SeevaData.escapeHTML(parts.day) + '</div>'
             + '<div class="day-month">' + SeevaData.escapeHTML(parts.month) + '</div>'
@@ -1242,7 +1242,7 @@
           var expSub = sum.count ? t('{tot} in totale', { tot: SeevaData.formatEuro(sum.total) }) : t('Tocca per aggiungere');
           cards.push(''
             + '<button type="button" class="feat-card" id="expensesCard">'
-            + '<span class="feat-card-top"><span class="feat-card-emoji">💶</span><span class="feat-card-title">Spese</span><span class="feat-card-chev">›</span></span>'
+            + '<span class="feat-card-top"><span class="feat-card-emoji">' + SeevaIco('wallet', 20) + '</span><span class="feat-card-title">Spese</span><span class="feat-card-chev">›</span></span>'
             + '<span class="feat-card-main' + expTone + '">' + expLine + '</span>'
             + '<span class="feat-card-sub">' + expSub + '</span>'
             + '</button>');
@@ -1258,7 +1258,7 @@
             : (items.length ? t('Tocca per scegliere') : t('Tocca per aggiungere'));
           cards.push(''
             + '<button type="button" class="feat-card" id="itemsCard">'
-            + '<span class="feat-card-top"><span class="feat-card-emoji">🎒</span><span class="feat-card-title">Chi porta cosa</span><span class="feat-card-chev">›</span></span>'
+            + '<span class="feat-card-top"><span class="feat-card-emoji">' + SeevaIco('bag', 20) + '</span><span class="feat-card-title">Chi porta cosa</span><span class="feat-card-chev">›</span></span>'
             + '<span class="feat-card-main' + (items.length && !free ? ' is-even' : '') + '">' + itMain + '</span>'
             + '<span class="feat-card-sub" data-no-i18n>' + SeevaData.escapeHTML(itSub) + '</span>'
             + '</button>');
@@ -1332,7 +1332,7 @@
         }).join('');
 
         var emptyHTML = !expenses.length
-          ? '<div class="exp-empty"><div class="exp-empty-emoji">🧾</div>' + t('Ancora nessuna spesa') + '</div>'
+          ? '<div class="exp-empty"><div class="exp-empty-emoji">' + SeevaIco('receipt', 38) + '</div>' + t('Ancora nessuna spesa') + '</div>'
           : '';
 
         return meHTML + addBtnHTML + emptyHTML + settleHTML
@@ -1393,7 +1393,7 @@
         var rowsHTML = items.length
           ? (toClaim.length ? '<div class="sheet-section-title">' + t('Da prendere') + ' <span class="sheet-count">' + toClaim.length + '</span></div>' + toClaim.map(renderItemRow).join('') : '')
             + (taken.length ? '<div class="sheet-section-title">' + t('Già prese') + ' <span class="sheet-count">' + taken.length + '</span></div>' + taken.map(renderItemRow).join('') : '')
-          : '<div class="exp-empty"><div class="exp-empty-emoji">🎒</div>' + t('Lista vuota') + '</div>';
+          : '<div class="exp-empty"><div class="exp-empty-emoji">' + SeevaIco('bag', 38) + '</div>' + t('Lista vuota') + '</div>';
 
         var addHTML = canWrite
           ? '<div class="item-add-row"><input type="text" id="newItemInput" maxlength="80" placeholder="' + t('Cosa serve?') + '" enterkeyhint="done"><button type="button" id="addItemBtn" class="item-add-btn" aria-label="Aggiungi">+</button></div>'
@@ -2001,7 +2001,7 @@
         //    (una tantum, non ad ogni visita) -- localStorage ricorda se
         //    l'ospite l'ha già vista, per QUESTO dispositivo.
         var guestExitLinkHTML = isLockedGuest
-          ? '<div style="text-align:center; margin-bottom:14px;"><a href="profilo.html" style="font-size:12.5px; color:var(--ink-soft); text-decoration:none;">← Il tuo profilo</a></div>'
+          ? '<div style="text-align:center; margin-bottom:14px;"><a href="profilo.html" style="font-size:12.5px; color:var(--ink-soft); text-decoration:none;">' + (SeevaData.hasAccount && SeevaData.hasAccount() ? '← Il tuo profilo' : '← Accedi o crea il profilo') + '</a></div>'
           : '';
 
         var GUEST_NUDGE_SEEN_KEY = 'seeva:guestAppNudgeSeen';
@@ -2347,8 +2347,8 @@
           + '<div class="org-addons">'
           + '<div class="org-addons-title">Aggiungi all\'evento</div>'
           + '<div class="org-addons-row">'
-          + (event.expensesEnabled ? '' : '<button type="button" class="org-addon-btn" id="orgAddExpensesBtn">💶 Dividi le spese</button>')
-          + (event.itemsEnabled ? '' : '<button type="button" class="org-addon-btn" id="orgAddItemsBtn">🎒 Chi porta cosa</button>')
+          + (event.expensesEnabled ? '' : '<button type="button" class="org-addon-btn" id="orgAddExpensesBtn">' + SeevaIco('wallet', 18) + '<span>Dividi le spese</span></button>')
+          + (event.itemsEnabled ? '' : '<button type="button" class="org-addon-btn" id="orgAddItemsBtn">' + SeevaIco('bag', 18) + '<span>Chi porta cosa</span></button>')
           + '</div></div>';
 
         // Descrizione (testo o vocale) sotto Partecipanti: prima vengono

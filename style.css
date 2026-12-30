@@ -6651,3 +6651,17 @@ select:focus) [data-ghost-id="crNextBtn"][data-ghost-id="crNextBtn"][data-ghost-
   animation: none !important; transition: none !important; -webkit-mask-image: none !important; mask-image: none !important; opacity: 1 !important; transform: none !important;
 }
 .header.simple:has([data-ghost-id="pageTitle"]) { min-height: 76px; }
+
+
+/* Icone a linea al posto delle emoji (2026-12-30) */
+.sv-ico { flex: none; vertical-align: -0.2em; }
+.lang-opt, .org-addon-btn { display: flex; align-items: center; gap: 10px; }
+.org-addon-btn { justify-content: center; }
+.onb-chips span { display: inline-flex; align-items: center; gap: 6px; }
+.onb-chips span i { font-style: normal; }
+.exp-empty-emoji { color: var(--ink-soft); display: flex; justify-content: center; }
+.feat-card-emoji { display: inline-flex; align-items: center; color: var(--accent-text); }
+.sv-sheet-title { display: flex; align-items: center; gap: 10px; }
+.cr-group-emoji { display: inline-flex; color: var(--accent-text); }
+.day-busy-lock { display: flex; align-items: center; justify-content: center; line-height: 1; }
+.busy-note, .busy-pop-text { display: flex; align-items: center; gap: 6px; }
